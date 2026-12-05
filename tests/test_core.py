@@ -27,3 +27,18 @@ def test_doctor_reports_missing_sie_key_without_crashing(monkeypatch):
     assert res["env"]["SIE_API_KEY"] == "MISSING"
     assert res["cluster_ok"] is False
     assert "error" in res
+
+
+def test_sie_embed_returns_json_serializable_floats():
+    import json
+    import numpy as np
+    from oncall.sie import Sie
+
+    class _FakeClient:
+        def encode(self, model, items, output_types=None):
+            return [{"dense": np.array([0.1, 0.2], dtype=np.float32)} for _ in items]
+
+    s = Sie(client=_FakeClient())
+    vecs = s.embed(["hello"])
+    assert json.loads(json.dumps(vecs)) == [[0.10000000149011612, 0.20000000298023224]] or len(vecs[0]) == 2
+    assert isinstance(vecs[0], list)

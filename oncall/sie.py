@@ -108,7 +108,7 @@ class Sie:
     # retrieval ------------------------------------------------------------------------------
     def embed(self, texts: list[str]) -> list[list[float]]:
         res, _ = self.run("embed", lambda m: self.client.encode(m, [Item(text=t) for t in texts], output_types=["dense"]))
-        return [r["dense"] for r in res]
+        return [r["dense"].tolist() if hasattr(r["dense"], "tolist") else list(r["dense"]) for r in res]
 
     def rerank(self, query: str, docs: dict[str, str], instruction: str) -> dict[str, float]:
         """{doc_id: probability-like score}. Qwen3-Reranker on SIE returns log-softmax scores (checked in the docs,
