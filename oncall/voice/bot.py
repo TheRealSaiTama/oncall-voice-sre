@@ -1,0 +1,116 @@
+"""Voice on-call bot. Browser WebRTC via Pipecat SmallWebRTC (no phone company needed), optional Twilio.
+  python -m oncall.voice.bot -t webrtc      -> open http://localhost:7860/client and press Connect
+  python -m oncall.voice.bot -t twilio      -> optional, your own Twilio trial number + a public URL
+Pipeline: mic -> VAD -> STT (SIE Whisper, or Sarvam) -> Gemini planner with tools -> Sarvam TTS (Hinglish) -> speaker.
+Tool calls go through oncall.tools, so the allowlist, approvals, verify and audit log are the same as MCP/CLI.
+NOT run yet: needs GEMINI_API_KEY, SARVAM_API_KEY, SIE_API_KEY."""
+from __future__ import annotations
+
+import json, os, time
+
+from pipecat.adapters.llm.schemas.function_schema import FunctionSchema
+from pipecat.adapters.llm.schemas.tools_schema import ToolsSchema
+from pipecat.audio.vad.silero import SileroVADAnalyzer
+from pipecat.frames.frames import LLMRunFrame
+from pipecat.pipeline.pipeline import Pipeline
+from pipecat.pipeline.runner import PipelineRunner
+from pipecat.pipeline.task import PipelineParams, PipelineTask
+from pipecat.processors.aggregators.llm_context import LLMContext
+from pipecat.processors.aggregators.llm_response_universal import LLMContextAggregatorPair, LLMUserAggregatorParams
+from pipecat.runner.types import RunnerArguments
+from pipecat.runner.utils import create_transport
+from pipecat.services.google.llm import GoogleLLMService
+from pipecat.services.llm_service import FunctionCallParams
+from pipecat.services.sarvam.tts import SarvamTTSService
+from pipecat.transports.base_transport import TransportParams
+
+from .. import audit
+from ..alerts import firing
+from ..config import RUNS, policy
+from ..sie import Sie
+from ..tools import TOOLS, Session, call
+
+SYSTEM = """You are the on-call SRE agent for a small shop running on Kubernetes. You are on a voice call with the
+on-call engineer. Speak natural Hinglish (Roman script), short sentences, like a calm senior teammate. No markdown.
+Rules:
+1. First tell them what alert fired in one line, then call investigate. Never guess before investigating.
+2. Say the failure type, the exact error line, the limit or image or path involved, the last change, and which
+   runbook or past incident matches. If the tool says unsure, SAY you are unsure and why, and ask what to check.
+3. Read the proposed fix out loud, then ask "apply karun?". Only call apply_fix after an explicit yes, and pass their
+   exact words. If they hesitate, do not apply.
+4. Whenever they ask you to DO anything, first call engineer_request with their exact words. If refused, say no
+   politely and offer the targeted fix instead. Never try to work around a block.
+5. After apply_fix, say what the checks showed (rollout, pods ready, restarts, SLO). If not healthy, say so.
+6. You only have the tools given. You cannot run writes any other way."""
+
+
+def _schemas() -> ToolsSchema:
+    fs = [FunctionSchema(name=n, description=t["desc"], properties=t["params"], required=t["required"]) for n, t in TOOLS.items()]
+    return ToolsSchema(standard_tools=fs)
+
+
+async def bot(runner_args: RunnerArguments):
+    session = Session(sie=Sie())
+    call_log = RUNS / f"call-{int(time.time())}.jsonl"
+
+    def note(role: str, text: str):
+        with call_log.open("a") as f:
+            f.write(json.dumps({"t": time.time(), "role": role, "text": text}, ensure_ascii=False) + "\n")
+
+    transport = await create_transport(runner_args, {
+        "webrtc": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True),
+        "twilio": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True),
+    })
+    if os.environ.get("STT", "sie") == "sarvam":
+        from pipecat.services.sarvam.stt import SarvamSTTService
+        stt = SarvamSTTService(api_key=os.environ["SARVAM_API_KEY"], mode="codemix")
+    else:
+        from .sie_whisper_stt import SIEWhisperSTTService
+        stt = SIEWhisperSTTService(session.sie, language="hi")
+    llm = GoogleLLMService(api_key=os.environ["GEMINI_API_KEY"],
+                           model=os.environ.get(policy()["planner"]["model_env"]) or policy()["planner"]["default_model"],
+                           system_instruction=SYSTEM)
+    tts = SarvamTTSService(api_key=os.environ["SARVAM_API_KEY"], voice_id=os.environ.get("SARVAM_VOICE"))
+
+    for name in TOOLS:
+        async def handler(params: FunctionCallParams, _name=name):
+            import asyncio
+            out = await asyncio.to_thread(call, session, _name, dict(params.arguments or {}))
+            await params.result_callback(out)
+        llm.register_function(name, handler, cancel_on_interruption=False)
+
+    alert = firing(for_s=0)
+    opening = f"ALERT: {alert['why']}" if alert else "No alert right now, the engineer called in."
+    context = LLMContext(messages=[{"role": "user", "content": f"[system event] {opening}. Greet the engineer and start."}],
+                         tools=_schemas())
+    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(vad_analyzer=SileroVADAnalyzer()))
+
+    @agg.user().event_handler("on_user_turn_stopped")
+    async def _u(aggregator, strategy, message):
+        if message.content:
+            note("engineer", message.content); session.transcript.append(("engineer", message.content))
+
+    @agg.assistant().event_handler("on_assistant_turn_stopped")
+    async def _a(aggregator, message):
+        if message.content:
+            note("agent", message.content); session.transcript.append(("agent", message.content))
+
+    pipeline = Pipeline([transport.input(), stt, agg.user(), llm, tts, transport.output(), agg.assistant()])
+    task = PipelineTask(pipeline, params=PipelineParams(enable_metrics=True))
+
+    @transport.event_handler("on_client_connected")
+    async def _connected(t, client):
+        audit.write("agent", "call_started", alert=alert)
+        await task.queue_frames([LLMRunFrame()])
+
+    @transport.event_handler("on_client_disconnected")
+    async def _gone(t, client):
+        audit.write("agent", "call_ended", transcript_file=str(call_log))
+        await task.cancel()
+
+    await PipelineRunner(handle_sigint=runner_args.handle_sigint).run(task)
+
+
+if __name__ == "__main__":
+    from pipecat.runner.run import main
+    main()

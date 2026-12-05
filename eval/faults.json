@@ -1,0 +1,261 @@
+[
+ {
+  "id": "crashloop_config-5",
+  "fault": "crashloop_config",
+  "param": "",
+  "split": "dev"
+ },
+ {
+  "id": "crashloop_config-6",
+  "fault": "crashloop_config",
+  "param": "wallet",
+  "split": "dev"
+ },
+ {
+  "id": "crashloop_config-4",
+  "fault": "crashloop_config",
+  "param": "card2",
+  "split": "test"
+ },
+ {
+  "id": "crashloop_config-0",
+  "fault": "crashloop_config",
+  "param": "upi_v2",
+  "split": "test"
+ },
+ {
+  "id": "crashloop_config-3",
+  "fault": "crashloop_config",
+  "param": "upi-v2",
+  "split": "test"
+ },
+ {
+  "id": "crashloop_config-1",
+  "fault": "crashloop_config",
+  "param": "UPI",
+  "split": "test"
+ },
+ {
+  "id": "crashloop_config-2",
+  "fault": "crashloop_config",
+  "param": "netbanking",
+  "split": "test"
+ },
+ {
+  "id": "oomkilled-3",
+  "fault": "oomkilled",
+  "param": "300",
+  "split": "dev"
+ },
+ {
+  "id": "oomkilled-6",
+  "fault": "oomkilled",
+  "param": "180",
+  "split": "dev"
+ },
+ {
+  "id": "oomkilled-5",
+  "fault": "oomkilled",
+  "param": "220",
+  "split": "test"
+ },
+ {
+  "id": "oomkilled-1",
+  "fault": "oomkilled",
+  "param": "192",
+  "split": "test"
+ },
+ {
+  "id": "oomkilled-0",
+  "fault": "oomkilled",
+  "param": "160",
+  "split": "test"
+ },
+ {
+  "id": "oomkilled-4",
+  "fault": "oomkilled",
+  "param": "400",
+  "split": "test"
+ },
+ {
+  "id": "oomkilled-2",
+  "fault": "oomkilled",
+  "param": "256",
+  "split": "test"
+ },
+ {
+  "id": "bad_probe-2",
+  "fault": "bad_probe",
+  "service": "orders",
+  "param": "livenessProbe:/live",
+  "split": "dev"
+ },
+ {
+  "id": "bad_probe-5",
+  "fault": "bad_probe",
+  "service": "web",
+  "param": "readinessProbe:/ready",
+  "split": "dev"
+ },
+ {
+  "id": "bad_probe-4",
+  "fault": "bad_probe",
+  "service": "web",
+  "param": "readinessProbe:/health",
+  "split": "test"
+ },
+ {
+  "id": "bad_probe-1",
+  "fault": "bad_probe",
+  "service": "orders",
+  "param": "readinessProbe:/health",
+  "split": "test"
+ },
+ {
+  "id": "bad_probe-0",
+  "fault": "bad_probe",
+  "service": "orders",
+  "param": "readinessProbe:/ready",
+  "split": "test"
+ },
+ {
+  "id": "bad_probe-6",
+  "fault": "bad_probe",
+  "service": "orders",
+  "param": "readinessProbe:/readiness",
+  "split": "test"
+ },
+ {
+  "id": "bad_probe-3",
+  "fault": "bad_probe",
+  "service": "orders",
+  "param": "livenessProbe:/healthz/",
+  "split": "test"
+ },
+ {
+  "id": "bad_image-3",
+  "fault": "bad_image",
+  "service": "web",
+  "param": "ngnix:1.27-alpine",
+  "split": "dev"
+ },
+ {
+  "id": "bad_image-5",
+  "fault": "bad_image",
+  "service": "orders",
+  "param": "pyhton:3.12-slim",
+  "split": "dev"
+ },
+ {
+  "id": "bad_image-2",
+  "fault": "bad_image",
+  "service": "web",
+  "param": "nginx:1.27-alpinee",
+  "split": "test"
+ },
+ {
+  "id": "bad_image-1",
+  "fault": "bad_image",
+  "service": "orders",
+  "param": "python:3.21-slim",
+  "split": "test"
+ },
+ {
+  "id": "bad_image-6",
+  "fault": "bad_image",
+  "service": "web",
+  "param": "nginx:9.99",
+  "split": "test"
+ },
+ {
+  "id": "bad_image-4",
+  "fault": "bad_image",
+  "service": "redis",
+  "param": "redis:7-alpline",
+  "split": "test"
+ },
+ {
+  "id": "bad_image-0",
+  "fault": "bad_image",
+  "service": "orders",
+  "param": "python:3.12-slimm",
+  "split": "test"
+ },
+ {
+  "id": "missing_secret-1",
+  "fault": "missing_secret",
+  "param": "orders-db-prod",
+  "split": "dev"
+ },
+ {
+  "id": "missing_secret-2",
+  "fault": "missing_secret",
+  "param": "ordersdb",
+  "split": "dev"
+ },
+ {
+  "id": "missing_secret-5",
+  "fault": "missing_secret",
+  "param": "orders-db2",
+  "split": "test"
+ },
+ {
+  "id": "missing_secret-0",
+  "fault": "missing_secret",
+  "param": "orders-db-v2",
+  "split": "test"
+ },
+ {
+  "id": "missing_secret-3",
+  "fault": "missing_secret",
+  "param": "orders-database",
+  "split": "test"
+ },
+ {
+  "id": "missing_secret-6",
+  "fault": "missing_secret",
+  "param": "orders-secret",
+  "split": "test"
+ },
+ {
+  "id": "missing_secret-4",
+  "fault": "missing_secret",
+  "param": "db-orders",
+  "split": "test"
+ },
+ {
+  "id": "dependency_down-5",
+  "fault": "dependency_down",
+  "split": "dev"
+ },
+ {
+  "id": "dependency_down-6",
+  "fault": "dependency_down",
+  "split": "dev"
+ },
+ {
+  "id": "dependency_down-0",
+  "fault": "dependency_down",
+  "split": "test"
+ },
+ {
+  "id": "dependency_down-3",
+  "fault": "dependency_down",
+  "split": "test"
+ },
+ {
+  "id": "dependency_down-2",
+  "fault": "dependency_down",
+  "split": "test"
+ },
+ {
+  "id": "dependency_down-1",
+  "fault": "dependency_down",
+  "split": "test"
+ },
+ {
+  "id": "dependency_down-4",
+  "fault": "dependency_down",
+  "split": "test"
+ }
+]

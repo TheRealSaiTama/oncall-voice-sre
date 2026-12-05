@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Inject the "bad_image" fault into the demo shop. Extra args go to the injector, e.g. --service web --param ...
+cd "$(dirname "$0")/../.." && exec .venv/bin/python -m oncall.chaos inject bad_image "$@"

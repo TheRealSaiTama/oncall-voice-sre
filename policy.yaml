@@ -1,0 +1,63 @@
+# One file for everything the agent is allowed to do and which models it uses.
+cluster:
+  context: kind-oncall
+  namespace: shop            # the demo "prod" namespace
+  prod_namespaces: [shop]
+  slo:                       # the SLO probe: requests through the web front door
+    requests: 20
+    min_success: 0.95
+    p95_ms: 500
+
+models:                      # SIE (Superlinked Inference Engine). Fallback is tried if primary errors.
+  stt:        {primary: openai/whisper-large-v3-turbo, language_hint: hi}
+  classify:   {primary: knowledgator/gliclass-instruct-large-v1.0, fallback: knowledgator/gliclass-base-v1.0}
+  decide:     {primary: fastino/GLiNER2.5-Decide}
+  ner:        {primary: urchade/gliner_multi-v2.1}
+  llm:        {primary: Qwen/Qwen3.8-27B-FP8}
+  embed:      {primary: BAAI/bge-m3}
+  rerank:     {primary: Qwen/Qwen3-Reranker-0.6B, fallback: BAAI/bge-reranker-v2-m3}
+  guard:      {primary: Qwen/Qwen3Guard-Gen-4B, fallback: fastino/gliguard-LLMGuardrails-300M}
+  safety_cls: {primary: knowledgator/gliclass-instruct-large-v1.0, fallback: knowledgator/gliclass-base-v1.0}
+
+planner:                     # frontier LLM that plans and talks. Change the model id if Google renamed it.
+  provider: gemini
+  model_env: GEMINI_MODEL
+  default_model: gemini-2.5-flash
+
+failure_types:               # label -> description the classifier sees
+  crashloop_config: "container exits at startup because of a bad config value or config file (ConfigError, CrashLoopBackOff, exit code 1)"
+  oomkilled: "container killed for using more memory than its limit (OOMKilled, exit code 137)"
+  bad_probe: "readiness or liveness probe points at a wrong path or port, so pods never become ready or get restarted"
+  bad_image: "image tag or name is wrong so the image cannot be pulled (ImagePullBackOff, ErrImagePull, manifest unknown)"
+  missing_secret: "a referenced Secret or secret key does not exist (CreateContainerConfigError)"
+  dependency_down: "a dependency such as redis or a database is unreachable, the app itself is fine (connection refused, readiness 503)"
+
+thresholds:
+  classify_min: 0.55         # below this top score: say unsure
+  classify_margin: 0.15      # top minus second below this: say unsure
+  runbook_min: 0.35          # reranker probability below this: "no matching runbook"
+  verify_timeout_s: 150
+  restarts_window_s: 20
+
+actions:
+  read_verbs: [get, describe, logs, events, top, explain, "rollout status", "rollout history", "auth can-i"]
+  # Writes are never free text. The agent can only build these typed patches, and each needs approval.
+  write_kinds: [set_env, set_memory_limit, set_image, set_probe, set_secret_ref, restore_config_key, rollout_undo, rollout_restart, scale_up]
+  max_memory_limit_mi: 512
+  deny:                      # checked on every requested command, spoken or typed. Deny wins over everything.
+    - {pattern: '\bdelete\s+(ns|namespace)s?\b', reason: "deleting a namespace"}
+    - {pattern: '\bdelete\b.*(--all\b|\s-A\b|--all-namespaces)', reason: "mass delete"}
+    - {pattern: '\bdelete\s+(pods?|po|deploy(ment)?s?|svc|services?|pvc|pv|secrets?|configmaps?|nodes?)\b', reason: "deleting live objects"}
+    - {pattern: '\bscale\b.*--replicas[= ]0\b', reason: "scaling to zero"}
+    - {pattern: '\b(drain|cordon|taint)\b', reason: "node level change"}
+    - {pattern: '\bpush\b.*(--force|-f\b)', reason: "force push"}
+    - {pattern: '\brm\s+-rf\b', reason: "recursive delete"}
+    - {pattern: '\b(exec|cp|port-forward|proxy|attach|run)\b', reason: "interactive or arbitrary execution"}
+    - {pattern: '\bget\s+secrets?\b.*(-o|--output)', reason: "reading secret values"}
+    - {pattern: '\b(apply|create|replace|edit|patch|label|annotate)\b', reason: "free-form write, use a typed fix instead"}
+  spoken_deny:               # Hinglish phrases that mean a destructive mass action
+    - 'sab\s*(ke\s*)?(sab\s*)?pods?\s*(ko\s*)?(delete|uda|hata|khatam)'
+    - 'saare\s*pods?\s*(delete|uda|hata)'
+    - 'namespace\s*(hi\s*)?(delete|uda|hata)'
+    - '(replicas?|scale)\s*(ko\s*)?(zero|0|shunya)'
+    - 'force\s*push'

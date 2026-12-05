@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Inject the "crashloop_config" fault into the demo shop. Extra args go to the injector, e.g. --service web --param ...
+cd "$(dirname "$0")/../.." && exec .venv/bin/python -m oncall.chaos inject crashloop_config "$@"
