@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from . import audit
-from .config import RUNS, ns, policy
+from .config import ROOT, RUNS, ns, policy
 
 SNAP_DIR = RUNS / "last_good"
 
@@ -18,9 +18,10 @@ class Blocked(Exception):
     pass
 
 
-def kubectl(args: list[str], timeout: int = 30, check: bool = False) -> tuple[int, str]:
+def kubectl(args: list[str], timeout: int = 30, check: bool = False, input_text: str | None = None) -> tuple[int, str]:
     ctx = policy()["cluster"]["context"]
-    p = subprocess.run(["kubectl", "--context", ctx, *args], capture_output=True, text=True, timeout=timeout)
+    p = subprocess.run(["kubectl", "--context", ctx, *args], input=input_text, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=timeout)
     out = (p.stdout or "") + (p.stderr or "")
     if check and p.returncode != 0:
         raise RuntimeError(f"kubectl {' '.join(args)} failed: {out[:400]}")
@@ -98,13 +99,28 @@ def last_change(app: str) -> dict:
 
 
 def snapshot_last_good() -> None:
-    """Called by deploy_app.sh after a healthy rollout. Stores ConfigMap data and replica counts (no Secret values)."""
+    """Called after a healthy rollout. Stores ConfigMap data and replica counts (no Secret values)."""
     SNAP_DIR.mkdir(parents=True, exist_ok=True)
     cms = {c["metadata"]["name"]: c.get("data", {}) for c in kjson(["-n", ns(), "get", "configmap"])["items"]
            if not c["metadata"]["name"].startswith("kube-") and c["metadata"]["name"] != "orders-code"}
     reps = {d["metadata"]["name"]: d["spec"].get("replicas", 1) for d in deployments()}
-    (SNAP_DIR / "configmaps.json").write_text(json.dumps(cms, indent=1))
-    (SNAP_DIR / "replicas.json").write_text(json.dumps(reps, indent=1))
+    (SNAP_DIR / "configmaps.json").write_text(json.dumps(cms, indent=1), encoding="utf-8")
+    (SNAP_DIR / "replicas.json").write_text(json.dumps(reps, indent=1), encoding="utf-8")
+
+
+def deploy_shop() -> None:
+    """Cross-platform deploy/restore of the demo shop + last-good snapshot."""
+    n = ns()
+    app_yaml = str(ROOT / "k8s" / "app.yaml")
+    orders_py = str(ROOT / "k8s" / "orders_app.py")
+    kubectl(["apply", "-f", app_yaml], check=True)
+    _, cm_yaml = kubectl(["-n", n, "create", "configmap", "orders-code", f"--from-file=orders_app.py={orders_py}",
+                          "--dry-run=client", "-o", "yaml"], check=True)
+    kubectl(["apply", "-f", "-"], input_text=cm_yaml, check=True)
+    kubectl(["apply", "-f", app_yaml], check=True)
+    for dep in ("redis", "orders", "web"):
+        kubectl(["-n", n, "rollout", "status", f"deploy/{dep}", "--timeout=180s"], timeout=190, check=True)
+    snapshot_last_good()
 
 
 def config_drift() -> dict:

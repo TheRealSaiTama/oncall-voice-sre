@@ -3,14 +3,21 @@ import os
 from functools import lru_cache
 from pathlib import Path
 import yaml
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
 
+_TOOLS_BIN = Path(r"D:\tools\bin")
+if _TOOLS_BIN.is_dir() and str(_TOOLS_BIN) not in os.environ.get("PATH", ""):
+    os.environ["PATH"] = str(_TOOLS_BIN) + os.pathsep + os.environ.get("PATH", "")
+
+load_dotenv(ROOT / ".env", override=False)
+
 
 @lru_cache
 def policy() -> dict:
-    return yaml.safe_load((ROOT / "policy.yaml").read_text())
+    return yaml.safe_load((ROOT / "policy.yaml").read_text(encoding="utf-8"))
 
 
 def ns() -> str:

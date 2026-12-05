@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import argparse, json, subprocess, time
 from . import audit
-from .config import ROOT, ns
-from .kube import kubectl
+from .config import ns
+from .kube import deploy_shop, kubectl
 
 FAULTS = ["crashloop_config", "oomkilled", "bad_probe", "bad_image", "missing_secret", "dependency_down"]
 
@@ -58,9 +58,9 @@ def reset() -> None:
     """Back to known good: re-apply manifests (restores config, image, probes, secret refs, replicas), then restart
     orders so it re-reads the restored ConfigMap instead of waiting for the kubelet to sync the volume."""
     n = ns()
-    subprocess.run(["kubectl", "apply", "-f", str(ROOT / "k8s" / "app.yaml")], check=True, capture_output=True)
-    kubectl(["-n", n, "rollout", "restart", "deploy/orders"])
-    subprocess.run([str(ROOT / "scripts" / "deploy_app.sh")], check=True, capture_output=True)
+    deploy_shop()
+    kubectl(["-n", n, "rollout", "restart", "deploy/orders"], check=True)
+    kubectl(["-n", n, "rollout", "status", "deploy/orders", "--timeout=180s"], timeout=190, check=True)
     audit.write("chaos", "reset")
 
 
