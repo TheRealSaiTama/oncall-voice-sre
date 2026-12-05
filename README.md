@@ -13,9 +13,9 @@ Infer-a-Thon with Superlinked (Geek Room), Track 2: Agentic Engineering. Solo pr
 
 | Part | State |
 |---|---|
-| kind cluster, demo shop, 6 fault injectors, reset | built, run on a Linux box |
-| Tool layer: read allowlist, deny list, typed patches, approval bound to the exact patch, server dry run, audit log | built, run on the cluster |
-| Verify until healthy (rollout, Ready, restarts, SLO probe) | built, run (OOM case healed and verified) |
+| `kind` cluster, demo shop, 6 fault injectors, reset | built and verified on local `kind` (`D:\wsl\Ubuntu` + Windows `.venv`) |
+| Tool layer: read allowlist, deny list, typed patches, approval bound to the exact patch, server dry run, audit log | built, tested (`pytest`: 7 passed) |
+| Verify until healthy (rollout, Ready, restarts, SLO probe) | built and verified (`smoke_faults.py`: 6 of 6 healed and verified) |
 | SIE calls (classify, rerank, extract, embed, guard, Whisper) | written, NOT run live yet (no key at time of writing) |
 | Voice bot (Pipecat SmallWebRTC, Gemini planner, Sarvam TTS) | written, NOT run yet |
 | MCP server (mcp 2.x) | built, lists 7 tools |
@@ -45,6 +45,8 @@ The planner and the voice are Gemini (frontier LLM) through Pipecat. Decisions a
 
 ## Run it
 
+**Linux / inside WSL2 Ubuntu:**
+
 ```bash
 python -m venv .venv && . .venv/bin/activate && pip install -e .
 ./scripts/setup_cluster.sh            # kind cluster "oncall" (nftables proxy mode)
@@ -55,6 +57,20 @@ cp .env.example .env                  # SIE_API_KEY, GEMINI_API_KEY, SARVAM_API_
 ./scripts/faults/oomkilled.sh         # break something
 python -m oncall.voice.bot -t webrtc  # open http://localhost:7860/client and talk
 python -m oncall.mcp_server --http    # optional: same tools over MCP
+```
+
+**Windows (Docker + `kind` inside WSL2 on `D:\wsl\Ubuntu`):**
+
+Windows automatically suspends WSL2 a few seconds after the last WSL process exits, which stops the `oncall-control-plane` container and makes `kubectl` fail with connection refused on `127.0.0.1`. Keep one WSL2 session alive while running the cluster:
+
+```powershell
+# Terminal 1 (keep WSL2 and kind active)
+wsl -d Ubuntu -- sleep infinity
+
+# Terminal 2 (Windows PowerShell; config.py auto-wires D:\tools\bin and .kube\config)
+.\.venv\Scripts\python.exe -m oncall.cli deploy
+.\.venv\Scripts\python.exe scripts\smoke_faults.py
+.\.venv\Scripts\python.exe -m oncall.cli doctor
 ```
 
 Eval: `python eval/collect.py test` (real cluster, about 1.5 min per fault), then `python eval/score.py --mode rules|sie|plain`.
