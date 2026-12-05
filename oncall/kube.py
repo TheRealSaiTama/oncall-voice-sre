@@ -158,6 +158,14 @@ def secret_keys() -> dict[str, list[str]]:
 def unhealthy() -> list[dict]:
     """Deployments that are not fully available, or whose rollout is stuck, or whose pods restart."""
     bad = []
+    restarts_by_app: dict[str, int] = {}
+    for p in pods():
+        if p["metadata"].get("deletionTimestamp"):
+            continue
+        app = (p["metadata"].get("labels") or {}).get("app")
+        if app:
+            top_r = max((cs.get("restartCount", 0) for cs in p.get("status", {}).get("containerStatuses", [])), default=0)
+            restarts_by_app[app] = max(restarts_by_app.get(app, 0), top_r)
     for d in deployments():
         st, spec = d.get("status", {}), d["spec"]
         name = d["metadata"]["name"]
@@ -167,9 +175,10 @@ def unhealthy() -> list[dict]:
         stuck = prog.get("reason") == "ProgressDeadlineExceeded"
         updated = st.get("updatedReplicas", 0) < want
         unavailable = st.get("availableReplicas", 0) < want
-        if stuck or unavailable or (updated and st.get("observedGeneration", 0) >= d["metadata"]["generation"]):
+        restarting = restarts_by_app.get(name, 0) >= 2
+        if stuck or unavailable or restarting or (updated and st.get("observedGeneration", 0) >= d["metadata"]["generation"]):
             bad.append({"deployment": name, "available": st.get("availableReplicas", 0), "want": want,
-                        "updated": st.get("updatedReplicas", 0), "stuck": stuck})
+                        "updated": st.get("updatedReplicas", 0), "stuck": stuck, "restarting": restarting})
     return bad
 
 

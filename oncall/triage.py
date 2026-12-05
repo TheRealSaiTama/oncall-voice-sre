@@ -1,8 +1,8 @@
 """Investigate one incident. Evidence comes from real kubectl reads. SIE does the narrow jobs:
-  GLiClass   -> failure type from logs + events (with an abstain rule)
-  reranker   -> which log/event line explains the failure, and which runbook / postmortem matches
-  GLiNER     -> pull the key values (config key, memory size, image tag, secret name, host:port) out of that line
-  bge-m3     -> first-stage retrieval over runbooks and postmortems
+  GLiNER-Decide -> failure type from logs + events (with an abstain rule)
+  reranker      -> which log/event line explains the failure, and which runbook / postmortem matches
+  GLiNER        -> pull the key values (config key, memory size, image tag, secret name, host:port) out of that line
+  bge-m3        -> first-stage retrieval over runbooks and postmortems
 Deterministic code reads the structured fields (exit codes, limits, images, template diff). The two must agree,
 otherwise the agent says it is unsure."""
 from __future__ import annotations
@@ -18,6 +18,7 @@ from .kube import events, last_change, logs, pods, unhealthy, deployments
 REASON_MAP = {"OOMKilled": "oomkilled", "ImagePullBackOff": "bad_image", "ErrImagePull": "bad_image",
               "InvalidImageName": "bad_image", "CreateContainerConfigError": "missing_secret"}
 LINE_HINT = re.compile(r"(FATAL|ERROR|Error|error|failed|Failed|Back-off|OOM|refused|unreachable|not found|404|503|137)")
+NOISE_EVENT = re.compile(r"^Normal\s+(Scheduled|Created|Pulled|Started|Killing|SuccessfulCreate|SuccessfulDelete|ScalingReplicaSet)\b")
 
 
 @dataclass
@@ -63,9 +64,22 @@ def pick_target() -> str | None:
     return bad[0]["deployment"] if bad else None
 
 
+def _relevant_event(line: str, deploy_objs: set[str], active_pods: set[str]) -> bool:
+    parts = line.split(None, 3)
+    if len(parts) < 3:
+        return False
+    obj = parts[2].rstrip(":")
+    if obj in active_pods or obj in deploy_objs:
+        return True
+    if any(obj.startswith(f"{d}-") for d in deploy_objs):
+        return False  # ignore deleted pods / old ReplicaSets from earlier incidents
+    return False
+
+
 def collect(dep: str) -> dict:
     t0 = time.time()
-    ps = pods(dep)
+    raw_ps = pods(dep)
+    ps = [p for p in raw_ps if not p["metadata"].get("deletionTimestamp")] or raw_ps
     facts: dict[str, Any] = {"pods": [], "reasons": set(), "exit_codes": set(), "secret_refs": {}}
     spec = next(d for d in deployments() if d["metadata"]["name"] == dep)["spec"]["template"]["spec"]["containers"][0]
     lim = (spec.get("resources", {}).get("limits", {}) or {}).get("memory")
@@ -78,32 +92,49 @@ def collect(dep: str) -> dict:
         ref = (e.get("valueFrom") or {}).get("secretKeyRef")
         if ref:
             facts["secret_refs"][e["name"]] = ref
-    worst = None
+    worst_score, worst_name = (-1, -1), None
+    bad_reasons, bad_codes = set(), set()
     for p in ps:
         for cs in p.get("status", {}).get("containerStatuses", []):
             w = (cs.get("state", {}).get("waiting") or {}).get("reason")
             lt = (cs.get("lastState", {}).get("terminated") or {})
-            if w: facts["reasons"].add(w)
-            if lt.get("reason"): facts["reasons"].add(lt["reason"])
-            if lt.get("exitCode") is not None: facts["exit_codes"].add(lt["exitCode"])
-            facts["pods"].append({"name": p["metadata"]["name"], "ready": cs.get("ready"), "restarts": cs.get("restartCount"),
+            restarts = cs.get("restartCount", 0)
+            is_bad = (not cs.get("ready")) or bool(w) or restarts > 0
+            if w:
+                facts["reasons"].add(w)
+                if is_bad: bad_reasons.add(w)
+            if lt.get("reason"):
+                facts["reasons"].add(lt["reason"])
+                if not cs.get("ready") or w: bad_reasons.add(lt["reason"])
+            if lt.get("exitCode") is not None:
+                facts["exit_codes"].add(lt["exitCode"])
+                if not cs.get("ready") or w: bad_codes.add(lt["exitCode"])
+            facts["pods"].append({"name": p["metadata"]["name"], "ready": cs.get("ready"), "restarts": restarts,
                                   "waiting": w, "last": lt.get("reason")})
-            if not cs.get("ready") and (worst is None or cs.get("restartCount", 0) > worst[1]):
-                worst = (p["metadata"]["name"], cs.get("restartCount", 0))
+            if is_bad:
+                cand = (1 if not cs.get("ready") else 0, restarts)
+                if cand > worst_score:
+                    worst_score, worst_name = cand, p["metadata"]["name"]
+    if bad_reasons:
+        facts["reasons"] = bad_reasons
+    if bad_codes:
+        facts["exit_codes"] = bad_codes
     log_text = ""
-    if worst:
-        log_text = logs(worst[0], previous=True) or logs(worst[0], previous=False)
+    if worst_name:
+        log_text = logs(worst_name, previous=True) or logs(worst_name, previous=False)
     # a not-ready app often says why in its own logs even when the cause is a dependency
-    callers = []
+    callers, caller_pods = [], []
     if not ps:                     # nothing running (scaled to zero): read the callers that are not ready
         for d in unhealthy():
             if d["deployment"] != dep:
                 callers.append(d["deployment"])
-                cp = pods(d["deployment"])
+                cp = [p for p in pods(d["deployment"]) if not p["metadata"].get("deletionTimestamp")]
+                caller_pods.extend(cp)
                 if cp:
                     log_text += "\n" + logs(cp[0]["metadata"]["name"], previous=False, tail=15)
     facts["callers_not_ready"] = callers
-    ev = [e for e in events(30) if any(f" {n}" in e for n in [dep, *callers])]
+    active_pods = {p["metadata"]["name"] for p in ps + caller_pods}
+    ev = [e for e in events(40) if _relevant_event(e, {dep, *callers}, active_pods)]
     facts["reasons"] = sorted(facts["reasons"]); facts["exit_codes"] = sorted(facts["exit_codes"])
     change = last_change(dep)
     return {"facts": facts, "logs": log_text, "events": ev, "change": change, "collect_s": round(time.time() - t0, 2)}
@@ -111,11 +142,47 @@ def collect(dep: str) -> dict:
 
 def evidence_text(ev: dict) -> str:
     f = ev["facts"]
-    lines = [f"k8s reasons: {', '.join(f['reasons']) or 'none'}; exit codes: {f['exit_codes']}",
-             f"memory limit {f['memory_limit']}; image {f['image']}; readiness {f['readiness_path']}; liveness {f['liveness_path']}"]
-    lines += [l for l in ev["logs"].splitlines() if LINE_HINT.search(l)][-8:]
-    lines += ev["events"][-8:]
-    return "\n".join(lines)[:3000]
+    bad_pods = [p for p in f.get("pods", []) if not p.get("ready") or p.get("waiting") or p.get("restarts", 0) > 0]
+    reasons = sorted({x for p in bad_pods if not p.get("ready") or p.get("waiting")
+                      for x in (p.get("waiting"), p.get("last")) if x}) or f["reasons"]
+    lines = []
+    if not f.get("pods") and f.get("callers_not_ready"):
+        lines.append(f"target has 0 pods (scaled down); callers failing readiness: {', '.join(f['callers_not_ready'])}")
+    if reasons or f["exit_codes"]:
+        lines.append(f"k8s reasons: {', '.join(reasons) or 'none'}; exit codes: {f['exit_codes']}")
+    if "OOMKilled" in reasons or 137 in f.get("exit_codes", []):
+        lines.append(f"memory limit {f['memory_limit']}")
+    elif any(r in ("ErrImagePull", "ImagePullBackOff", "InvalidImageName") for r in reasons):
+        lines.append(f"image {f['image']}")
+    elif not reasons:
+        lines.append(f"image {f['image']}; readiness {f['readiness_path']}; liveness {f['liveness_path']}")
+
+    bad_names = {p["name"] for p in bad_pods}
+    ev_pool = ev.get("events", [])
+    if bad_names:
+        matched = [e for e in ev_pool if any(f" {n}" in e for n in bad_names)]
+        if matched:
+            ev_pool = matched
+
+    seen, warns, others = set(), [], []
+    for e in ev_pool:
+        if NOISE_EVENT.match(e):
+            continue
+        if reasons and "Readiness probe failed" in e and "connection refused" in e:
+            continue
+        msg = re.sub(r"^\S+\s+\S+\s+\S+:\s*", "", e)
+        kind = e.split()[0]
+        if (kind, msg[:80]) in seen:
+            continue
+        seen.add((kind, msg[:80]))
+        (warns if kind == "Warning" else others).append(e)
+    lines += (warns or others)[-5:]
+
+    log_lines = [l for l in ev.get("logs", "").splitlines() if LINE_HINT.search(l)]
+    if not log_lines:
+        log_lines = [l.strip() for l in ev.get("logs", "").splitlines() if l.strip()]
+    lines += log_lines[-4:]
+    return "\n".join(lines)[:2500]
 
 
 def rules_guess(ev: dict) -> str | None:
@@ -146,7 +213,7 @@ def investigate(sie, dep: str | None = None) -> Diagnosis:
     labels = policy()["failure_types"]
 
     t1 = time.time()
-    ranked = sie.classify(text, labels, instruction="What is the root cause of this Kubernetes incident?")
+    ranked = sie.classify(text, labels, task="decide", instruction="What is the root cause of this Kubernetes incident?")
     top, score = ranked[0]
     second = ranked[1][1] if len(ranked) > 1 else 0.0
     guess = rules_guess(ev)

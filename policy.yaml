@@ -36,14 +36,14 @@ planner:                     # LLM that plans and talks. Set LLM_PROVIDER=groq o
 
 failure_types:               # label -> description the classifier sees
   crashloop_config: "container exits at startup because of a bad config value or config file (ConfigError, CrashLoopBackOff, exit code 1)"
-  oomkilled: "container killed for using more memory than its limit (OOMKilled, exit code 137)"
-  bad_probe: "readiness or liveness probe points at a wrong path or port, so pods never become ready or get restarted"
-  bad_image: "image tag or name is wrong so the image cannot be pulled (ImagePullBackOff, ErrImagePull, manifest unknown)"
-  missing_secret: "a referenced Secret or secret key does not exist (CreateContainerConfigError)"
-  dependency_down: "a dependency such as redis or a database is unreachable, the app itself is fine (connection refused, readiness 503)"
+  oomkilled: "container killed for exceeding memory limit (OOMKilled, exit code 137)"
+  bad_probe: "readiness or liveness HTTP probe points at a wrong path (HTTP 404 or failing liveness check)"
+  bad_image: "container image name or tag cannot be pulled (ErrImagePull, ImagePullBackOff, manifest unknown, pull access denied)"
+  missing_secret: "a referenced Secret or secret key does not exist (CreateContainerConfigError, secret not found)"
+  dependency_down: "a backend dependency such as redis is unreachable or scaled to 0, while caller app logs connection refused or 503"
 
 thresholds:
-  classify_min: 0.55         # below this top score: say unsure
+  classify_min: 0.50         # below this top score: say unsure (calibrated on dev split)
   classify_margin: 0.15      # top minus second below this: say unsure
   runbook_min: 0.35          # reranker probability below this: "no matching runbook"
   verify_timeout_s: 150

@@ -58,7 +58,7 @@ def plain(snap, provider: str | None = None):
 def sie_mode(snap, sie):
     ev = snap["evidence"]; th = policy()["thresholds"]
     t0 = time.time(); n0 = len(sie.log)
-    ranked = sie.classify(evidence_text(ev), LABELS, instruction="What is the root cause of this Kubernetes incident?")
+    ranked = sie.classify(evidence_text(ev), LABELS, task="decide", instruction="What is the root cause of this Kubernetes incident?")
     (top, s1), s2 = ranked[0], (ranked[1][1] if len(ranked) > 1 else 0)
     g = rules_guess(ev)
     pred = "unsure" if s1 < th["classify_min"] or s1 - s2 < th["classify_margin"] or (g and g != top) else top
