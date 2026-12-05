@@ -12,6 +12,10 @@ _TOOLS_BIN = Path(r"D:\tools\bin")
 if _TOOLS_BIN.is_dir() and str(_TOOLS_BIN) not in os.environ.get("PATH", ""):
     os.environ["PATH"] = str(_TOOLS_BIN) + os.pathsep + os.environ.get("PATH", "")
 
+_LOCAL_KUBE = ROOT / ".kube" / "config"
+if _LOCAL_KUBE.is_file() and not os.environ.get("KUBECONFIG"):
+    os.environ["KUBECONFIG"] = str(_LOCAL_KUBE)
+
 load_dotenv(ROOT / ".env", override=False)
 
 

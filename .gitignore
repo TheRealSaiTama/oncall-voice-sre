@@ -1,5 +1,7 @@
 .venv/
 .env
+.kube/
+*.egg-info/
 runs/
 __pycache__/
 eval/snapshots/
