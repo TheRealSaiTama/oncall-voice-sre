@@ -51,10 +51,11 @@ def _schemas() -> ToolsSchema:
 
 async def bot(runner_args: RunnerArguments):
     session = Session(sie=Sie())
+    RUNS.mkdir(parents=True, exist_ok=True)
     call_log = RUNS / f"call-{int(time.time())}.jsonl"
 
     def note(role: str, text: str):
-        with call_log.open("a") as f:
+        with call_log.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"t": time.time(), "role": role, "text": text}, ensure_ascii=False) + "\n")
 
     transport = await create_transport(runner_args, {
@@ -70,7 +71,7 @@ async def bot(runner_args: RunnerArguments):
     llm = GoogleLLMService(api_key=os.environ["GEMINI_API_KEY"],
                            model=os.environ.get(policy()["planner"]["model_env"]) or policy()["planner"]["default_model"],
                            system_instruction=SYSTEM)
-    tts = SarvamTTSService(api_key=os.environ["SARVAM_API_KEY"], voice_id=os.environ.get("SARVAM_VOICE"))
+    tts = SarvamTTSService(api_key=os.environ["SARVAM_API_KEY"], voice_id=os.environ.get("SARVAM_VOICE") or None)
 
     for name in TOOLS:
         async def handler(params: FunctionCallParams, _name=name):
