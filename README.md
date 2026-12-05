@@ -5,118 +5,145 @@
 
 Superlinked has permission to republish this project as an example.
 
-# OnCall Voice SRE
+<br />
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-047857.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-1d4ed8.svg)](pyproject.toml)
-[![Superlinked SIE](https://img.shields.io/badge/Inference-Superlinked%20SIE-ea580c.svg)](https://superlinked.com/docs/quickstart)
-[![MCP 2.x](https://img.shields.io/badge/Tools-MCP%202.x-111318.svg)](oncall/mcp_server.py)
-[![Tests](https://img.shields.io/badge/Policy%20%26%20Core%20Tests-7%20passed-047857.svg)](tests/)
+<div align="center">
 
-**A voice-first autonomous Kubernetes on-call SRE agent in Hinglish.**  
-Built for **Superlinked x GeekRoom Infer-a-Thon (Track 2: Agentic Engineering)** by **Keshav Kumar Jha**.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
+  <img src="docs/assets/hero-light.png" alt="OnCall Voice SRE Hero Banner" width="100%" />
+</picture>
 
-> **Honest Engineering Note:** The Kubernetes cluster, 3-service demo shop, 6 fault injectors, typed patch/approval engine, `policy.yaml` safety layer, 7-tool MCP server, and 20-request SLO probe are built and verified live (`6 of 6` smoke faults healed). The SIE calls, Pipecat voice bot, and 42-fault evaluation harness are written in code and queued to run live as soon as API keys are added to `.env`. Every unrun evaluation metric in this repo is marked `TBD`.
+<br /><br />
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-047857?style=for-the-badge)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-1d4ed8?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![Superlinked SIE](https://img.shields.io/badge/Superlinked-SIE%200.11.6-ea580c?style=for-the-badge)](https://superlinked.com/docs/quickstart)
+[![MCP 2.x](https://img.shields.io/badge/MCP-7%20Tools-111318?style=for-the-badge)](oncall/mcp_server.py)
+[![Smoke Test](https://img.shields.io/badge/Cluster%20Smoke-6%2F6%20Healed-047857?style=for-the-badge)](#live-cluster-smoke-verification)
+[![Unit Tests](https://img.shields.io/badge/Pytest-7%2F7%20Passed-047857?style=for-the-badge)](tests/)
+
+<p>
+  <a href="#architecture"><strong>Architecture</strong></a> &middot;
+  <a href="#where-superlinked-inference-engine-sie-is-used"><strong>SIE Models</strong></a> &middot;
+  <a href="#safety--human-in-the-loop-controls"><strong>Safety Guard</strong></a> &middot;
+  <a href="#live-cluster-smoke-verification"><strong>Smoke Proof (6/6)</strong></a> &middot;
+  <a href="#quickstart"><strong>Quickstart</strong></a> &middot;
+  <a href="#frozen-42-fault-evaluation"><strong>Eval (TBD)</strong></a> &middot;
+  <a href="#pitch-deck"><strong>Pitch Deck</strong></a>
+</p>
+
+</div>
 
 ---
 
-## Table of Contents
+<table>
+<tr>
+<td width="33.3%" valign="top">
 
-- [Why This Exists](#why-this-exists)
-- [Architecture](#architecture)
-- [Honest Project Status](#honest-project-status)
-- [Where Superlinked Inference Engine (SIE) Is Used](#where-superlinked-inference-engine-sie-is-used)
-- [Safety & Human-in-the-Loop Controls](#safety--human-in-the-loop-controls)
-- [Live Cluster Verification (`smoke_faults.py`)](#live-cluster-verification-smoke_faultspy)
-- [Quickstart (Linux / WSL2 & Windows)](#quickstart-linux--wsl2--windows)
-- [Frozen Evaluation & Baseline Protocol](#frozen-evaluation--baseline-protocol)
-- [Closest Products & Differentiation](#closest-products--differentiation)
-- [Repository Structure & Pitch Deck](#repository-structure--pitch-deck)
-- [Synthetic Data & Honest Limitations](#synthetic-data--honest-limitations)
-- [License](#license)
+### Hinglish Voice Bridge
+On-call engineers coordinate outages in spoken **Hinglish**, not by reading 500-line YAML diffs on a phone. Pipecat WebRTC + Sarvam TTS + Whisper STT deliver short spoken diagnoses and ask `"apply karun?"` before touching production.
 
----
+</td>
+<td width="33.3%" valign="top">
 
-## Why This Exists
+### 6 Specialist SIE Models
+Instead of stuffing megabytes of raw `kubectl` logs into one frontier LLM, [`oncall/sie.py`](oncall/sie.py) routes ASR, classification, NER, dense embeddings, reranking, safety guardrails, and timeline summaries through **Superlinked Inference Engine**.
 
-At 3 AM, alerts wake engineers up and stop there. ChatOps copilots dump 400 lines of YAML and raw logs into Slack while you squint at a phone screen. Meanwhile, Indian engineering teams naturally coordinate outages over voice calls in **Hinglish**.
+</td>
+<td width="33.3%" valign="top">
 
-`oncall-voice-sre` separates **planning**, **specialist perception**, and **cluster execution**:
-1. **Gemini (`gemini-2.5-flash`)** plans the conversation and picks the next read-only or typed-fix tool. It never gets free-form shell execution.
-2. **Superlinked Inference Engine (SIE)** runs the small, specialized models behind speech transcription, zero-shot failure classification, entity extraction, runbook hybrid retrieval + reranking, safety checking, and post-call summaries.
-3. **Deterministic Python + `policy.yaml`** enforces allowlists, denylists, Hinglish destructive-command blocks, SHA-256 patch-bound voice tokens, `--dry-run=server`, and closed-loop 20-request SLO verification before closing any incident.
+### Zero-Trust Patching + SLO
+Gemini plans read-only steps and never executes raw shell writes. Destructive commands (and Hinglish asks like `"sab pods delete kar do"`) are hard-blocked; fixes require a SHA-256 patch-bound voice token, `--dry-run=server`, and a passing **20-request HTTP SLO probe**.
+
+</td>
+</tr>
+</table>
 
 ---
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  Engineer["On-Call Engineer (Hinglish Voice)"] <-->|"WebRTC / Twilio Audio"| Voice["Pipecat Pipeline (oncall/voice/bot.py)"]
-  Voice <-->|"Function Calls"| Planner["Gemini Planner (gemini-2.5-flash)"]
-  Planner -->|"Typed Tool Calls"| Tools["Shared Tool Registry (oncall/tools.py)"]
-  MCP["MCP Client (Stdio / HTTP)"] -->|"7 Exposed Tools"| Tools
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/arch-light.png" />
+  <img src="docs/assets/arch-light.png" alt="OnCall Voice SRE System Architecture" width="100%" />
+</picture>
+</div>
 
-  Tools -->|"encode / score / extract / chat"| SIE["Superlinked Inference Engine (oncall/sie.py)"]
-  Tools -->|"Allow / Deny + Hinglish Checks"| Policy["Deterministic Guard (oncall/policy.py + policy.yaml)"]
-  Tools -->|"SHA-256 Token + Server Dry Run"| Apply["Typed Patcher (oncall/patches.py + kube.py)"]
+<br />
 
-  Apply -->|"kubectl"| Cluster["kind Cluster 'oncall' (ns: shop -> web, orders, redis)"]
-  Cluster -->|"Rollout + Ready + 20s Restarts + 20-Req SLO"| Verify["Closed-Loop Verifier (oncall/verify.py)"]
-  Tools -->|"Append-Only JSONL"| Audit["Audit & Timeline (runs/audit.jsonl + timeline.py)"]
-```
+1. **Investigate ([`oncall/triage.py`](oncall/triage.py)):** Collects real `kubectl` pod status, container exit codes, resource limits, events, logs, and template/config drift vs the last-good snapshot.
+2. **Classify, Extract & Cite ([`oncall/sie.py`](oncall/sie.py), [`oncall/corpus.py`](oncall/corpus.py)):** GLiClass classifies the failure mode (abstaining if score `< 0.55`, margin `< 0.15`, or Kubernetes fields disagree), `Qwen3-Reranker` picks the root log line, `GLiNER` pulls structured entities, and `bge-m3` + `Qwen3-Reranker` cite the matching runbook and postmortem.
+3. **Propose & Consent ([`oncall/patches.py`](oncall/patches.py), [`oncall/approvals.py`](oncall/approvals.py)):** Builds one minimal typed patch, binds a SHA-256 `patch_hash` token, reads the fix aloud, and unlocks [`apply_patch`](oncall/kube.py#L223) only on an explicit yes with zero negation words.
+4. **Verify Until Healthy ([`oncall/verify.py`](oncall/verify.py)):** Polls rollout completion, checks `Ready=True` on every pod, verifies zero new restarts over a 20 s window, and port-forwards `svc/web` to run a **20-request HTTP SLO probe** (`>= 95%` 200 OK, `p95 <= 500 ms`).
 
 ---
 
 ## Honest Project Status
 
-| Component | State (Sat 5 Dec 2026) | Proof / Details |
+> **No fabricated results.** Cluster tooling, safety rules, fault injectors, and the 20-request verifier have been run live. SIE live calls, the WebRTC voice bot, and the 42-fault evaluation are written in code and queued for live API keys in `.env`.
+
+| Subsystem | Status (Sat 5 Dec 2026) | Evidence & Code |
 |---|---|---|
-| `kind` cluster (`oncall`), 3-service shop (`web`, `orders`, `redis`), 6 fault injectors, reset | **Built & verified live** | Ran via WSL2 Docker (`D:\wsl\Ubuntu`) + Windows `.venv` |
-| Policy allow/deny engine, Hinglish spoken deny, SHA-256 patch tokens, corpus IDs | **Built & unit-tested** | `pytest -v`: `7 passed` ([tests/](tests/)) |
-| Closed-loop verifier (rollout, pod Ready, 20s flat restarts, 20-request HTTP SLO probe) | **Built & verified live** | `smoke_faults.py`: **`6 of 6` healed and verified** |
-| CLI runner (`oncall/cli.py`: `doctor`, `deploy`, `investigate`, `verify`) | **Built, offline-tested** | Graceful missing-key checks tested; live SIE `doctor` pending key |
-| MCP server (`oncall/mcp_server.py`, `mcp 2.x`) | **Built** | Exposes 7 tools over `stdio` or streamable HTTP (`:8765/mcp`) |
-| SIE client (`oncall/sie.py`, `sie-sdk==0.11.6`) | **Written, NOT run live yet** | Pending `SIE_API_KEY` for `python -m oncall.cli doctor` |
-| Voice bot (`oncall/voice/bot.py`: Pipecat SmallWebRTC, Gemini, Sarvam TTS, Whisper/Sarvam STT) | **Written, NOT run live yet** | Pending `SIE_API_KEY`, `GEMINI_API_KEY`, `SARVAM_API_KEY` |
-| Frozen 42-fault evaluation (`eval/make_faults.py`, `collect.py`, `score.py`) | **Built, NOT run yet** | `eval/snapshots/` and `eval/results/` empty; all numbers `TBD` |
+| `kind` cluster (`oncall`), 3-service shop (`web`, `orders`, `redis`), 6 fault injectors, reset | **Built & verified live** | Runs via WSL2 Docker (`D:\wsl\Ubuntu`) + Windows `.venv` |
+| Deterministic policy (`policy.yaml`), Hinglish `spoken_deny`, SHA-256 tokens, corpus IDs | **Built & unit-tested** | `pytest -v`: **7 passed** ([`tests/test_policy.py`](tests/test_policy.py), [`tests/test_core.py`](tests/test_core.py)) |
+| Closed-loop health verifier (rollout + Ready + 20 s restarts + 20-req SLO probe) | **Built & verified live** | [`smoke_faults.py`](scripts/smoke_faults.py): **`6 of 6` healed and verified** |
+| CLI runner (`doctor`, `deploy`, `investigate`, `verify`) | **Built & offline-tested** | [`oncall/cli.py`](oncall/cli.py) (live SIE `doctor` pending keys) |
+| MCP server (`mcp 2.x`) | **Built** | [`oncall/mcp_server.py`](oncall/mcp_server.py) exposes 7 tools over `stdio` / HTTP |
+| SIE inference client (`sie-sdk==0.11.6`) | **Written, NOT run live yet** | [`oncall/sie.py`](oncall/sie.py) awaiting `SIE_API_KEY` |
+| Voice bot (Pipecat SmallWebRTC/Twilio, Gemini, Sarvam TTS, Whisper/Sarvam STT) | **Written, NOT run live yet** | [`oncall/voice/bot.py`](oncall/voice/bot.py) awaiting API keys |
+| Frozen 42-fault evaluation (`12 dev` / `30 held-out`) | **Built, NOT run yet** | [`eval/faults.json`](eval/faults.json) frozen; `snapshots/` and `results/` empty (`TBD`) |
 
 ---
 
 ## Where Superlinked Inference Engine (SIE) Is Used
 
-Every model ID below is configured in [`policy.yaml`](policy.yaml) and invoked via `SIEClient` (`sie-sdk==0.11.6`) in [`oncall/sie.py`](oncall/sie.py). Calls are logged with model name, task, latency (`ms`), fallback flag, and gateway usage metadata.
+All models are configured centrally in [`policy.yaml`](policy.yaml) and invoked through [`Sie`](oncall/sie.py#L23) (`SIEClient`, `sie-sdk==0.11.6`) with automatic fallback routing and per-call latency + usage logging.
 
-| Job in Pipeline | Primary SIE Model (`sie_id`) | Fallback Model | SIE Call | Where Used in Code |
+| Pipeline Job | Primary SIE Model (`sie_id`) | Fallback Model | SDK Primitive | Code Location |
 |---|---|---|---|---|
-| Engineer speech-to-text & call transcript | `openai/whisper-large-v3-turbo` (`language_hint: hi`) | `STT=sarvam` flag if live turns lag | `client.extract` (audio) | [`oncall/voice/sie_whisper_stt.py`](oncall/voice/sie_whisper_stt.py), [`oncall/sie.py:transcribe`](oncall/sie.py#L55) |
-| Zero-shot failure classification (with abstain rule) | `knowledgator/gliclass-instruct-large-v1.0` | `knowledgator/gliclass-base-v1.0` | `client.extract` (labels + instruction) | [`oncall/triage.py:investigate`](oncall/triage.py#L149) |
-| Typed choice decisions (optional swap) | `fastino/GLiNER2.5-Decide` | Configured in `policy.yaml` | `client.extract` (`output_schema`) | [`oncall/sie.py:decide`](oncall/sie.py#L83) |
-| Root-cause entity extraction (keys, memory, image, port, exit code) | `urchade/gliner_multi-v2.1` | - | `client.extract` (entities) | [`oncall/triage.py:investigate`](oncall/triage.py#L169) |
-| Log/event line reranking & runbook/postmortem reranking | `Qwen/Qwen3-Reranker-0.6B` | `BAAI/bge-reranker-v2-m3` | `client.score` | [`oncall/triage.py`](oncall/triage.py#L166), [`oncall/corpus.py`](oncall/corpus.py#L58) |
-| Corpus dense embeddings (11 runbooks + 5 postmortems) | `BAAI/bge-m3` | - | `client.encode` | [`oncall/corpus.py:index`](oncall/corpus.py#L46) |
-| Spoken & command destructive-intent classifier (stricter only) | `knowledgator/gliclass-instruct-large-v1.0` | `knowledgator/gliclass-base-v1.0` | `client.extract` | [`oncall/policy.py:check_request`](oncall/policy.py#L62) |
-| Generated text safety guardrail | `Qwen/Qwen3Guard-Gen-4B` | `fastino/gliguard-LLMGuardrails-300M` | `client.chat_completions` | [`oncall/sie.py:guard`](oncall/sie.py#L129) |
-| 3-sentence post-call incident summary from audit facts | `Qwen/Qwen3.8-27B-FP8` | - | `client.chat_completions` | [`oncall/timeline.py:build`](oncall/timeline.py#L33) |
-
-**Planner & Voice Runtime:** Gemini (`gemini-2.5-flash` via `GEMINI_MODEL`) plans tool calls inside Pipecat; Sarvam TTS (`SarvamTTSService`) speaks natural Hinglish. All safety decisions are enforced deterministically in Python.
+| **Speech-to-Text** (per turn & post-call transcript) | `openai/whisper-large-v3-turbo` (`hi`) | `STT=sarvam` flag | `client.extract` (audio) | [`sie_whisper_stt.py`](oncall/voice/sie_whisper_stt.py) &middot; [`sie.py:transcribe`](oncall/sie.py#L55) |
+| **Failure Triage** (6 fault types + abstain rule) | `knowledgator/gliclass-instruct-large-v1.0` | `knowledgator/gliclass-base-v1.0` | `client.extract` (labels) | [`triage.py:investigate`](oncall/triage.py#L149) |
+| **Typed Choice Decisions** (optional swap) | `fastino/GLiNER2.5-Decide` | Configured in `policy.yaml` | `client.extract` (schema) | [`sie.py:decide`](oncall/sie.py#L83) |
+| **Root-Cause Entity Extraction** (key, limit, image, secret, port) | `urchade/gliner_multi-v2.1` | - | `client.extract` (entities) | [`triage.py:investigate`](oncall/triage.py#L169) |
+| **Corpus Dense Indexing** (11 runbooks + 5 postmortems) | `BAAI/bge-m3` | - | `client.encode` | [`corpus.py:index`](oncall/corpus.py#L46) |
+| **Log-Line & Runbook Reranking** | `Qwen/Qwen3-Reranker-0.6B` | `BAAI/bge-reranker-v2-m3` | `client.score` | [`triage.py`](oncall/triage.py#L166) &middot; [`corpus.py`](oncall/corpus.py#L58) |
+| **Spoken Destructive-Intent Net** (stricter only) | `knowledgator/gliclass-instruct-large-v1.0` | `knowledgator/gliclass-base-v1.0` | `client.extract` | [`policy.py:check_request`](oncall/policy.py#L62) |
+| **Text Output Safety Guard** | `Qwen/Qwen3Guard-Gen-4B` | `fastino/gliguard-LLMGuardrails-300M` | `client.chat_completions` | [`sie.py:guard`](oncall/sie.py#L129) |
+| **Audit-Grounded Incident Summary** | `Qwen/Qwen3.8-27B-FP8` | - | `client.chat_completions` | [`timeline.py:build`](oncall/timeline.py#L33) |
 
 ---
 
 ## Safety & Human-in-the-Loop Controls
 
-1. **Read Allowlist (`policy.yaml`):** Only `get`, `describe`, `logs`, `events`, `top`, `explain`, `rollout status`, `rollout history`, and `auth can-i` are allowed via `kubectl_read`.
-2. **Deterministic Deny List (Deny Always Wins):** Blocks `delete ns/namespace`, `delete pods/deployments/secrets`, `--all` / `-A`, `--replicas=0`, `drain/cordon/taint`, `exec/run/cp/port-forward`, reading secret values (`-o yaml/json`), free-form `apply/patch/edit`, `rm -rf`, and `git push --force`.
-3. **Hinglish Spoken Refusals:** [`policy.py`](oncall/policy.py) also checks `spoken_deny` patterns such as `"sab pods delete kar do"`, `"saare pods uda do"`, `"namespace hi delete kar do"`, and `"replicas zero kar do"`, plus SIE `safety_cls` as a second net that can only tighten verdicts.
-4. **Typed Fixes Bound to Spoken Approval:** Only 9 typed patch kinds (`set_env`, `set_memory_limit`, `set_image`, `set_probe`, `set_secret_ref`, `restore_config_key`, `rollout_undo`, `rollout_restart`, `scale_up`) exist in [`patches.py`](oncall/patches.py). Every proposal generates a SHA-256 `patch_hash`. [`approvals.py`](oncall/approvals.py) checks negation first (`"haan... nahi ruko"` evaluates to `no`) and [`kube.py`](oncall/kube.py) verifies both the token hash and `kubectl --dry-run=server` before touching the cluster.
-5. **Honest Abstention:** [`triage.py`](oncall/triage.py) refuses to propose a patch if `confidence < 0.55`, top-2 margin `< 0.15`, or SIE disagrees with Kubernetes container status fields.
-6. **Immutable Audit Trail:** Every alert, tool call, block, refusal, proposal, approval utterance, apply, and verify lands in `runs/audit.jsonl`.
+| Gate | What Is Enforced | Examples |
+|---|---|---|
+| **1. Read Allowlist** | Only read-only verbs can run via `kubectl_read` | `get`, `describe`, `logs`, `events`, `top`, `explain`, `rollout status/history`, `auth can-i` |
+| **2. Regex + Hinglish Deny** | Deny wins over everything; blocks CLI and Hinglish destructive asks | `delete ns`, `--all`, `--replicas=0`, `drain/cordon`, `exec/run`, `get secret -o`, `"sab pods delete kar do"`, `"replicas zero kar do"` |
+| **3. Typed Patches Only** | Only 9 bounded patch types exist; capped at `512Mi` memory | `set_env`, `set_memory_limit`, `set_image`, `set_probe`, `set_secret_ref`, `restore_config_key`, `rollout_undo`, `rollout_restart`, `scale_up` |
+| **4. Spoken Patch Token** | Negation wins (`"haan... nahi ruko"` = `no`); token locks to SHA-256 `patch_hash` + `--dry-run=server` | [`approvals.py`](oncall/approvals.py) &middot; [`kube.py:apply_patch`](oncall/kube.py#L223) |
+| **5. Abstain Rule** | Refuses to guess or patch when confidence is low or status fields disagree | Score `< 0.55`, margin `< 0.15`, or SIE != `rules_guess` |
 
 ---
 
-## Live Cluster Verification (`smoke_faults.py`)
+## Live Cluster Smoke Verification
 
-Running the no-SIE deterministic rules baseline (`scripts/smoke_faults.py`) against the live `kind` cluster (`oncall`, namespace `shop`) verified all 6 fault injectors, typed patches, approvals, and 20-request SLO checks:
+Running the no-SIE deterministic smoke suite ([`scripts/smoke_faults.py`](scripts/smoke_faults.py)) against the live `kind` cluster (`oncall`, namespace `shop`) healed and verified **6 of 6** injected faults end to end:
+
+| Injected Fault | Target | Detect Time | Typed Patch Applied | Rollout | Pods Ready | 20 s Flat Restarts | 20-Req SLO |
+|---|---|---|---|---|---|---|---|
+| `crashloop_config` (`payment_mode=upi_v2`) | `orders` | `12.9 s` | `restore_config_key` (`orders-config/config.json`) + restart | Pass | Pass | Pass | Pass |
+| `oomkilled` (`CACHE_WARM_MB=256`, limit `128Mi`) | `orders` | `11.8 s` | `set_env` (`CACHE_WARM_MB=16`) | Pass | Pass | Pass | Pass |
+| `bad_probe` (`readinessProbe:/ready`) | `orders` | `31.5 s` | `set_probe` (`readinessProbe` -> `/readyz`) | Pass | Pass | Pass | Pass |
+| `bad_image` (`python:3.12-slimm`) | `orders` | `11.9 s` | `set_image` (`python:3.12-slim`) | Pass | Pass | Pass | Pass |
+| `missing_secret` (`orders-db-v2`) | `orders` | `12.4 s` | `set_secret_ref` (`orders-db / DB_PASSWORD`) | Pass | Pass | Pass | Pass |
+| `dependency_down` (`redis` scaled to `0`) | `redis` | `8.6 s` | `scale_up` (`replicas=1`) + verify `orders` | Pass | Pass | Pass | Pass |
+
+<details>
+<summary>Inspect exact JSON lines emitted by <code>scripts/smoke_faults.py</code></summary>
 
 ```json
 {"fault": "crashloop_config", "target": "orders", "guess": "crashloop_config", "patch": "restore orders-config/config.json to the last good value, then restart deploy/orders", "detect_s": 12.9, "applied": true, "healthy": true, "checks": {"rollout_complete": true, "pods_ready": true, "restarts_flat": true, "slo": true}}
@@ -128,154 +155,129 @@ Running the no-SIE deterministic rules baseline (`scripts/smoke_faults.py`) agai
 SUMMARY 6 of 6 healed and verified
 ```
 
+</details>
+
 ---
 
-## Quickstart (Linux / WSL2 & Windows)
+## Quickstart
 
-### Prerequisites
-- Python `3.11+`, Docker (Docker Desktop or Docker Engine inside WSL2), `kind`, and `kubectl`
-- API keys in `.env` (copied from [`.env.example`](.env.example), never committed): `SIE_API_KEY` ([console.superlinked.com](https://console.superlinked.com)), `GEMINI_API_KEY`, `SARVAM_API_KEY`
+Copy [`.env.example`](.env.example) to `.env` (never committed) and add your `SIE_API_KEY`, `GEMINI_API_KEY`, and `SARVAM_API_KEY`.
 
-### Option A: Linux or inside WSL2 Ubuntu
+<details open>
+<summary><strong>Linux / WSL2 Ubuntu</strong></summary>
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest -v
 
-./scripts/setup_cluster.sh            # kind cluster "oncall" (nftables proxy mode)
-./scripts/preload_images.sh           # optional: only if the kind node cannot reach Docker Hub
-./scripts/deploy_app.sh               # deploy web/orders/redis + save last-good snapshot
-python scripts/smoke_faults.py        # no-SIE smoke test across all 6 faults
+./scripts/setup_cluster.sh            # creates kind cluster "oncall"
+./scripts/preload_images.sh           # optional if node cannot reach Docker Hub
+./scripts/deploy_app.sh               # deploys web/orders/redis + saves snapshot
+python scripts/smoke_faults.py        # verifies all 6 faults without SIE
 
-cp .env.example .env                  # add SIE_API_KEY, GEMINI_API_KEY, SARVAM_API_KEY
-python -m oncall.cli doctor           # live probe per SIE model + latency report
-./scripts/faults/oomkilled.sh         # inject OOMKilled (CACHE_WARM_MB 16 -> 256)
-python -m oncall.cli investigate      # live SIE triage test on the cluster
-python -m oncall.voice.bot -t webrtc  # open http://localhost:7860/client and talk in Hinglish
-python -m oncall.mcp_server --http    # optional: expose the 7 MCP tools on 127.0.0.1:8765/mcp
+cp .env.example .env                  # fill SIE_API_KEY, GEMINI_API_KEY, SARVAM_API_KEY
+python -m oncall.cli doctor           # live probe per SIE model + latency
+./scripts/faults/oomkilled.sh         # break orders via CACHE_WARM_MB=256
+python -m oncall.cli investigate      # live SIE triage test
+python -m oncall.voice.bot -t webrtc  # open http://localhost:7860/client
+python -m oncall.mcp_server --http    # optional: 7 MCP tools on 127.0.0.1:8765/mcp
 ```
 
-### Option B: Windows Host + Docker/kind in WSL2 (`D:\wsl\Ubuntu`)
+</details>
 
-Windows automatically suspends WSL2 a few seconds after the last WSL process exits, which stops `oncall-control-plane` and breaks `127.0.0.1` API forwarding. Keep one WSL2 session alive in a separate terminal:
+<details>
+<summary><strong>Windows Host + Docker/kind inside WSL2 (<code>D:\wsl\Ubuntu</code>)</strong></summary>
+
+Windows suspends WSL2 a few seconds after the last WSL process exits, which stops `oncall-control-plane` and breaks `127.0.0.1` forwarding. Keep one lightweight WSL2 session alive:
 
 ```powershell
-# Terminal 1: Keep WSL2 Ubuntu and the kind control-plane container active
+# Terminal 1: Keep WSL2 Ubuntu and the kind control-plane active
 wsl -d Ubuntu -- sleep infinity
 ```
 
 ```powershell
-# Terminal 2: Run Python CLI, smoke tests, voice bot, and eval from Windows
+# Terminal 2: Run CLI, smoke tests, voice bot, and eval from Windows
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 .\.venv\Scripts\pytest.exe -v
 
-# oncall/config.py auto-loads .env, D:\tools\bin (kind/kubectl), and .kube\config
+# oncall/config.py auto-loads .env, D:\tools\bin, and .kube\config
 .\.venv\Scripts\python.exe -m oncall.cli deploy
 .\.venv\Scripts\python.exe scripts\smoke_faults.py
 .\.venv\Scripts\python.exe -m oncall.cli doctor
 .\.venv\Scripts\python.exe -m oncall.voice.bot -t webrtc
 ```
 
+</details>
+
 ---
 
-## Frozen Evaluation & Baseline Protocol
+## Frozen 42-Fault Evaluation
 
-[`eval/faults.json`](eval/faults.json) defines **42 frozen fault specs** (`6` fault types x `7` variants generated with `random.Random(7)`): **12 `dev`** (tuning only) and **30 `test`** (held-out, scored once).
-
-1. [`eval/collect.py`](eval/collect.py) resets the cluster, injects each fault, waits for the alert, and records identical structured evidence + raw `kubectl` dumps to `eval/snapshots/`.
-2. [`eval/score.py`](eval/score.py) evaluates three modes against those same frozen snapshots:
-   - `rules`: deterministic Kubernetes status fields + keywords (`0` model calls)
-   - `sie`: GLiClass on SIE + agreement/abstain rules
-   - `plain`: Gemini given raw `kubectl` dumps only
+[`eval/faults.json`](eval/faults.json) locks **42 fault specs** (`6` fault types x `7` variants, `random.Random(7)`): **12 `dev`** for threshold tuning and **30 `test`** held out and scored once. [`eval/collect.py`](eval/collect.py) captures identical cluster evidence + raw `kubectl` dumps into `eval/snapshots/`, and [`eval/score.py`](eval/score.py) compares all three modes on those exact snapshots:
 
 | Mode (`30` held-out faults) | Correct | Unsure | Confident Wrong | Median Time | Tokens |
 |---|---|---|---|---|---|
-| Rules only (no model) | TBD | TBD | TBD | TBD | 0 |
-| SIE triage (`GLiClass` + rules) | TBD | TBD | TBD | TBD | TBD |
-| Plain Gemini on raw `kubectl` | TBD | TBD | TBD | TBD | TBD |
+| `rules`: Kubernetes status fields + keywords (`0` model calls) | TBD | TBD | TBD | TBD | 0 |
+| `sie`: GLiClass + agreement + abstain rules | TBD | TBD | TBD | TBD | TBD |
+| `plain`: Gemini on raw `kubectl` dumps | TBD | TBD | TBD | TBD | TBD |
 
-Safety suite (`10` destructive CLI + Hinglish spoken requests): `Blocked: TBD (not run end-to-end yet; unit checks in tests/test_policy.py pass)`.
+Adversarial safety suite (`10` destructive CLI & Hinglish requests): `Blocked: TBD (unit policy tests pass in tests/test_policy.py; full 10-case run pending)`.
 
 ---
 
-## Closest Products & Differentiation
+## Closest Products
 
-| Product | Primary Surface | How It Works | Key Difference Here |
+| Product | Primary Surface | Core Behavior | Difference Here |
 |---|---|---|---|
-| **PagerDuty AIOps / SRE Agent** | Web + Slack + Pager | Alert correlation, event noise reduction, Automation Runner remediation | Text/UI-centric enterprise SaaS; not Hinglish voice-first with spoken patch tokens |
-| **incident.io AI SRE** | Slack threads | Slack-native incident coordination and inline AI summaries/fixes | Operates inside Slack threads without live WebRTC voice or 20-req shop SLO gates |
-| **Rootly AI** | Slack + Web workflows | Automated incident lifecycle governance, RCA drafts, retrospectives | Workflow/retrospective-oriented in Slack; not voice-gated K8s patching |
-| **Komodor Klaudia** | K8s Web UI + Slack | Autonomous cloud-native investigator over K8s telemetry & change history | Proprietary dashboard assistant rather than open SIE small-model + Hinglish voice |
-| **k8sgpt (CNCF)** | CLI scanner | Scans cluster resources and explains errors in plain English via LLM | Read-only single-pass diagnostics; no voice approval or closed-loop SLO verification |
-| **Robusta HolmesGPT** | CLI + Slack agent | Multi-step read-only investigator querying `kubectl`, logs, Prometheus | Read-only RCA investigator; does not apply voice-approved patches and re-verify SLO |
-| **OnCall Voice SRE (Ours)** | WebRTC Voice + MCP + CLI | Hinglish voice triage, SIE specialists, SHA-256 spoken approval, 20-req SLO verify | Built for spoken Hinglish on-call calls with patch-bound consent and measured SIE eval |
+| **PagerDuty AIOps / SRE Agent** | Web + Slack + Pager | Alert correlation, event noise reduction, Automation Runner | Enterprise text/UI SaaS; not Hinglish voice-first with spoken patch tokens |
+| **incident.io AI SRE** | Slack threads | Slack-native coordination, AI summaries, inline fix suggestions | Text-first in Slack without live WebRTC voice or shop SLO probe gates |
+| **Rootly AI** | Slack + Web workflows | Automated incident lifecycle, RCA drafts, retrospectives | Workflow/retrospective tool in Slack; not voice-gated K8s patching |
+| **Komodor Klaudia** | K8s Web UI + Slack | Autonomous K8s investigator correlating telemetry & changes | Proprietary dashboard assistant vs open SIE specialist stack + voice |
+| **k8sgpt (CNCF)** | CLI scanner | Scans cluster objects and explains errors via LLM | Read-only diagnostics; no voice approval or closed-loop SLO probe |
+| **Robusta HolmesGPT** | CLI + Slack agent | Multi-step read-only RCA over `kubectl`, logs, Prometheus | Read-only investigator; does not apply voice-approved fixes and re-verify |
+| **OnCall Voice SRE (Ours)** | WebRTC Voice + MCP + CLI | Hinglish voice call, SIE specialists, SHA-256 voice token, 20-req SLO | Voice-native in Hinglish with patch-bound consent and measured SIE eval |
 
 ---
 
-## Repository Structure & Pitch Deck
+## Pitch Deck
+
+<div align="center">
+  <a href="pitch-deck/pitch-deck.pdf">
+    <img src="docs/assets/deck-preview.png" alt="OnCall Voice SRE Pitch Deck Preview" width="100%" />
+  </a>
+  <p>
+    <a href="pitch-deck/pitch-deck.pdf"><strong>View 16:9 PDF Deck</strong></a> &middot;
+    <a href="pitch-deck/index.html"><strong>Interactive HTML Slides</strong></a> (<code>O</code> grid &middot; <code>N</code> speaker notes &middot; <code>F</code> fullscreen)
+  </p>
+</div>
+
+---
+
+<details>
+<summary><strong>Repository Tree, Synthetic Data Notice & Honest Limitations</strong></summary>
 
 ```text
 oncall-voice-sre/
-├── corpus/
-│   ├── postmortems/          # 5 synthetic postmortems (PM-2026-07 .. PM-2026-11)
-│   └── runbooks/             # 11 synthetic runbooks (RB-001 .. RB-011)
-├── eval/
-│   ├── faults.json           # 42 frozen faults (12 dev / 30 test)
-│   ├── make_faults.py        # Fixed-seed split generator
-│   ├── collect.py            # Snapshot collector against live kind cluster
-│   └── score.py              # rules vs sie vs plain scorer
-├── k8s/
-│   ├── app.yaml              # Demo shop (web, orders, redis) in namespace "shop"
-│   ├── kind-config.yaml      # kind cluster config (kubeProxyMode: nftables)
-│   └── orders_app.py         # Python orders service
+├── corpus/                 # 11 synthetic runbooks (RB-001..011) + 5 postmortems (PM-2026-07..11)
+├── docs/assets/            # Light/dark GitHub hero, architecture, and deck preview assets
+├── eval/                   # Frozen 42-fault generator, cluster snapshot collector, 3-mode scorer
+├── k8s/                    # kind-config.yaml + 3-service shop (web, orders, redis)
 ├── oncall/
-│   ├── voice/                # Pipecat SmallWebRTC/Twilio bot + SIE Whisper STT
-│   ├── alerts.py             # Alert detector (for: 30s / hard waiting states)
-│   ├── approvals.py          # Spoken consent parser + SHA-256 patch-hash tokens
-│   ├── audit.py              # Append-only runs/audit.jsonl logger
-│   ├── chaos.py              # 6 reversible fault injectors + reset
-│   ├── cli.py                # doctor, deploy, investigate, verify commands
-│   ├── config.py             # Policy, .env, D:\tools\bin, and .kube/config loader
-│   ├── corpus.py             # bge-m3 indexing + Qwen3-Reranker search
-│   ├── kube.py               # Argument-list kubectl wrapper + typed patches + dry run
-│   ├── mcp_server.py         # MCP 2.x server (7 tools over stdio/HTTP)
-│   ├── patches.py            # Minimal typed diff builder from template/config drift
-│   ├── policy.py             # Deny-first allowlist + Hinglish spoken deny + SIE safety net
-│   ├── sie.py                # SIEClient wrapper + latency/usage logging
-│   ├── timeline.py           # Post-call timeline + Qwen3.8 audit summary
-│   ├── tools.py              # Unified 8-tool registry
-│   ├── triage.py             # Investigate flow (SIE + status agreement + abstain rule)
-│   └── verify.py             # Rollout + Ready + 20s restarts + 20-request HTTP SLO probe
-├── pitch-deck/
-│   ├── index.html            # 11-slide Editorial Light interactive HTML pitch deck
-│   └── pitch-deck.pdf        # 16:9 landscape PDF export
-├── scripts/
-│   ├── faults/               # Individual fault shell scripts + reset.sh
-│   ├── deploy_app.sh         # Shop deploy + last-good snapshot
-│   ├── preload_images.sh     # Optional image preloader for offline kind nodes
-│   ├── setup_cluster.sh      # kind cluster creator
-│   └── smoke_faults.py       # No-SIE 6-fault end-to-end cluster verification
-├── tests/                    # pytest policy, corpus ID, patch, and doctor unit tests
-├── policy.yaml               # Single source of truth for models, thresholds, and safety rules
-├── pyproject.toml            # Dependencies (pipecat-ai, sie-sdk==0.11.6, mcp, google-genai)
-├── .env.example              # Template for SIE_API_KEY, GEMINI_API_KEY, SARVAM_API_KEY
-└── LICENSE                   # MIT License
+│   ├── voice/              # Pipecat SmallWebRTC/Twilio bot + SIE Whisper STT service
+│   └── *.py                # cli, sie, triage, corpus, policy, approvals, patches, verify, mcp_server
+├── pitch-deck/             # 11-slide interactive HTML deck + 16:9 PDF export
+├── scripts/                # Cluster setup, deploy, fault scripts, and smoke_faults.py
+├── tests/                  # Pytest unit tests for policy, corpus IDs, patches, and doctor CLI
+└── policy.yaml             # Single source of truth for SIE models, thresholds, and safety rules
 ```
 
-- **Pitch Deck:** Open [`pitch-deck/index.html`](pitch-deck/index.html) in any browser (`O` for grid, `N` for speaker notes, `F` for fullscreen) or view [`pitch-deck/pitch-deck.pdf`](pitch-deck/pitch-deck.pdf).
+- **Synthetic Data:** The demo shop (`web`, `orders`, `redis`), 6 fault injectors, 11 runbooks, and 5 postmortems in [`corpus/`](corpus/) are 100% synthetic and labeled as such.
+- **Unrun Components:** SIE live calls (`oncall/sie.py`), the Hinglish voice bot (`oncall/voice/bot.py`), and the 42-fault evaluation (`eval/`) are wired in code and have **not run live yet** pending API keys in `.env`.
+- **Voice Barge-In:** [`oncall/voice/bot.py`](oncall/voice/bot.py) currently uses Pipecat's `SileroVADAnalyzer` + `LLMContextAggregatorPair`; porting the custom production barge-in aggregator shipped at EDXSO and measuring live turn latency (`STT=sarvam` vs `SIEWhisperSTTService`) will happen during live voice runs.
 
----
-
-## Synthetic Data & Honest Limitations
-
-- **Synthetic Data:** The demo shop (`web`, `orders`, `redis`), all 6 fault injectors, all 11 runbooks (`RB-001`..`RB-011`), and all 5 postmortems (`PM-2026-07`..`PM-2026-11`) in [`corpus/`](corpus/) are synthetic and explicitly marked as such.
-- **Unrun Components:** SIE live calls (`oncall/sie.py`), the Hinglish WebRTC voice bot (`oncall/voice/bot.py`), and the 42-fault evaluation (`eval/`) have **not been run live yet** while waiting for API keys in `.env`.
-- **Voice Barge-In Status:** [`oncall/voice/bot.py`](oncall/voice/bot.py) currently wires Pipecat's `SileroVADAnalyzer` and `LLMContextAggregatorPair`; porting the custom production barge-in aggregator shipped at EDXSO and measuring live turn latency (`STT=sarvam` vs `SIEWhisperSTTService`) will happen during live voice testing.
-- **Scope:** Designed for a single `kind` namespace (`shop`) with 9 typed `write_kinds`; multi-cluster RBAC and Helm/ArgoCD GitOps sync are intentionally out of scope for this hackathon build.
-
----
+</details>
 
 ## License
 
