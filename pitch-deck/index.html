@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnCall Voice SRE | Editorial Pitch Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #ece8df;
+      --paper: #fbf9f5;
+      --paper-alt: #f3efe6;
+      --surface: #ffffff;
+      --ink: #111318;
+      --ink-2: #464d5b;
+      --ink-3: #767d8c;
+      --line: #dfdad0;
+      --line-strong: #c8c1b4;
+      --cobalt: #1d4ed8;
+      --cobalt-soft: #eff6ff;
+      --cobalt-border: #bfdbfe;
+      --orange: #ea580c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fed7aa;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --crimson: #b91c1c;
+      --crimson-soft: #fef2f2;
+      --crimson-border: #fecaca;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: rgba(17, 19, 24, 0.08);
+      z-index: 100;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 9.09%;
+      background: linear-gradient(90deg, var(--cobalt), var(--orange));
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .viewport {
+      width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(29, 78, 216, 0.05), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(234, 88, 12, 0.05), transparent 45%),
+        var(--bg-outer);
+    }
+
+    .stage {
+      width: 1440px; height: 810px;
+      position: relative;
+      transform-origin: center center;
+      background: var(--paper);
+      border-radius: 10px;
+      box-shadow: 0 28px 80px rgba(17, 19, 24, 0.14), 0 0 0 1px var(--line-strong);
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1440px; height: 810px;
+      padding: 42px 60px 50px 60px;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(17, 19, 24, 0.055) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      z-index: 2;
+    }
+    .slide > * { position: relative; z-index: 1; }
+
+    /* Top Folio Header */
+    .folio {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; margin-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .folio-left {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.10em;
+      text-transform: uppercase; color: var(--ink-2);
+    }
+    .folio-mark { width: 9px; height: 9px; border-radius: 2px; background: var(--cobalt); }
+    .folio-mark.orange { background: var(--orange); }
+    .folio-mark.emerald { background: var(--emerald); }
+    .folio-mark.crimson { background: var(--crimson); }
+
+    .folio-right {
+      display: flex; align-items: center; gap: 12px;
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3);
+    }
+    .page-tag {
+      padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--ink); font-weight: 600;
+    }
+
+    .head-block { margin-bottom: 20px; flex-shrink: 0; }
+    .head-block h2 {
+      font-size: 40px; line-height: 1.08; font-weight: 800;
+      letter-spacing: -0.03em; color: var(--ink);
+    }
+    .serif-italic {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400;
+      font-size: 1.12em; color: var(--cobalt); padding-right: 0.09em;
+    }
+    .serif-italic.orange { color: var(--orange); }
+    .serif-italic.emerald { color: var(--emerald); }
+
+    .head-block p.lead {
+      margin-top: 8px; font-size: 16.5px; line-height: 1.48;
+      color: var(--ink-2); max-width: 1080px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 10px rgba(17, 19, 24, 0.03);
+    }
+    .panel.tint { background: var(--paper-alt); box-shadow: none; }
+    .panel.accent-cobalt { border-color: var(--cobalt-border); background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%); }
+    .panel.accent-orange { border-color: var(--orange-border); background: linear-gradient(180deg, #ffffff 0%, #fffaf5 100%); }
+    .panel.accent-emerald { border-color: var(--emerald-border); background: linear-gradient(180deg, #ffffff 0%, #f6fefb 100%); }
+    .panel.accent-crimson { border-color: var(--crimson-border); background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%); }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 6px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      background: var(--paper-alt); border: 1px solid var(--line);
+      color: var(--ink-2); white-space: nowrap;
+    }
+    .tag.cobalt { background: var(--cobalt-soft); border-color: var(--cobalt-border); color: var(--cobalt); }
+    .tag.orange { background: var(--orange-soft); border-color: var(--orange-border); color: var(--orange); }
+    .tag.emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .tag.crimson { background: var(--crimson-soft); border-color: var(--crimson-border); color: var(--crimson); }
+    .tag.amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+
+    .mono { font-family: var(--font-mono); }
+    code {
+      font-family: var(--font-mono); font-size: 0.9em;
+      padding: 1px 5px; border-radius: 4px;
+      background: var(--paper-alt); border: 1px solid var(--line); color: var(--ink);
+    }
+
+    /* ================= SLIDE 1: COVER ================= */
+    .cover-grid {
+      flex: 1; display: grid; grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px; align-items: center;
+    }
+    .cover-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--cobalt-soft); border: 1px solid var(--cobalt-border);
+      color: var(--cobalt); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .cover-title {
+      font-size: 64px; line-height: 1.02; font-weight: 800;
+      letter-spacing: -0.035em; color: var(--ink); margin-bottom: 18px;
+    }
+    .cover-sub {
+      font-size: 18.5px; line-height: 1.54; color: var(--ink-2);
+      max-width: 630px; margin-bottom: 24px;
+    }
+    .cover-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .cover-meta {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+      padding-top: 18px; border-top: 1px solid var(--line);
+    }
+    .cover-meta .k {
+      font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--ink-3); margin-bottom: 4px;
+    }
+    .cover-meta .v { font-size: 14px; font-weight: 700; color: var(--ink); }
+
+    .phone-card {
+      background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: 18px; padding: 24px;
+      box-shadow: 0 22px 50px rgba(17, 19, 24, 0.09);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .phone-top { display: flex; align-items: center; justify-content: space-between; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-border);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .wave-light {
+      height: 54px; border-radius: 10px; background: var(--paper-alt);
+      border: 1px solid var(--line); display: flex; align-items: center;
+      justify-content: center; gap: 5px; padding: 0 18px;
+    }
+    .wave-bar {
+      width: 4px; border-radius: 4px;
+      background: linear-gradient(180deg, var(--cobalt), #60a5fa);
+      animation: wave 1.15s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%, 100% { height: 10px; opacity: 0.5; }
+      50% { height: 34px; opacity: 1; }
+    }
+    .speech-card { padding: 13px 15px; border-radius: 12px; font-size: 14px; line-height: 1.48; }
+    .speech-card.agent { background: var(--cobalt-soft); border: 1px solid var(--cobalt-border); color: #1e3a8a; }
+    .speech-card.human { background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: #064e3b; margin-left: 26px; }
+    .speech-who {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px;
+      display: block; opacity: 0.78;
+    }
+    .status-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 6px; }
+    .mini-stat {
+      padding: 9px 10px; border-radius: 8px; background: var(--paper);
+      border: 1px solid var(--line); text-align: center;
+    }
+    .mini-stat .k { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); text-transform: uppercase; }
+    .mini-stat .v { font-size: 12.2px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+    /* ================= SLIDE 2: PROBLEM + 4 LINES ================= */
+    .split-two { flex: 1; display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 24px; min-height: 0; }
+    .story-points { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+    .story-row {
+      display: grid; grid-template-columns: 38px 1fr; gap: 14px; align-items: start;
+      padding: 14px 16px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line);
+    }
+    .story-num {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--orange-soft); border: 1px solid var(--orange-border); color: var(--orange);
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .story-row h4 { font-size: 15.5px; font-weight: 700; margin-bottom: 3px; }
+    .story-row p { font-size: 13.5px; line-height: 1.44; color: var(--ink-2); }
+
+    .quad-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
+    .quad-card {
+      padding: 20px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .quad-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .quad-big-n { font-family: var(--font-serif); font-size: 28px; color: var(--ink-3); line-height: 1; }
+    .quad-card h3 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .quad-card p { font-size: 13.8px; line-height: 1.48; color: var(--ink-2); }
+    .quad-foot {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+      font-family: var(--font-mono); font-size: 11px; color: var(--ink-3);
+    }
+
+    /* ================= SLIDE 3: TARGET CALL WALKTHROUGH ================= */
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; flex-shrink: 0; }
+    .step-btn {
+      text-align: left; padding: 11px 15px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--line);
+      cursor: pointer; transition: all 0.18s ease; font-family: var(--font-sans);
+    }
+    .step-btn:hover { border-color: var(--cobalt); }
+    .step-btn.active { background: var(--cobalt-soft); border-color: var(--cobalt); box-shadow: 0 4px 14px rgba(29, 78, 216, 0.10); }
+    .step-btn .k { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--cobalt); margin-bottom: 2px; }
+    .step-btn .v { font-size: 14px; font-weight: 700; color: var(--ink); }
+
+    .sim-two { flex: 1; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 20px; min-height: 0; }
+    .sim-col { display: flex; flex-direction: column; gap: 13px; min-height: 0; }
+    .audit-strip {
+      margin-top: auto; padding: 12px 14px; border-radius: 9px;
+      background: var(--paper-alt); border: 1px solid var(--line);
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--ink-2);
+    }
+    .conf-bar-bg {
+      height: 8px; background: var(--paper-alt); border: 1px solid var(--line);
+      border-radius: 999px; overflow: hidden; margin-top: 6px;
+    }
+    .conf-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--cobalt), var(--emerald));
+      border-radius: 999px; transition: width 0.3s ease;
+    }
+    .fact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fact-box { padding: 10px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); }
+    .fact-box .k { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--ink-3); margin-bottom: 3px; }
+    .fact-box .v { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .diff-light {
+      border-radius: 9px; border: 1px solid var(--line); background: var(--paper);
+      padding: 12px 14px; font-family: var(--font-mono); font-size: 12.2px; line-height: 1.58;
+    }
+    .d-del { display: block; color: var(--crimson); background: var(--crimson-soft); padding: 1px 6px; border-radius: 4px; }
+    .d-add { display: block; color: var(--emerald); background: var(--emerald-soft); padding: 1px 6px; border-radius: 4px; }
+    .d-ctx { display: block; color: var(--ink-3); }
+
+    /* ================= SLIDE 4: ARCHITECTURE FLOW ================= */
+    .arch-shell { flex: 1; display: grid; grid-template-rows: 1fr auto auto; gap: 14px; min-height: 0; }
+    .arch-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; min-height: 0; }
+    .pillar {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .pillar-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 10px; border-bottom: 2px solid var(--line);
+    }
+    .pillar-head h3 { font-size: 16.5px; font-weight: 800; }
+    .pillar-block { padding: 10px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); }
+    .pillar-block .t { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+    .pillar-block .d { font-size: 12.2px; line-height: 1.4; color: var(--ink-2); }
+    .arch-bottom-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .arch-badge-row {
+      padding: 11px 16px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; font-size: 13px;
+    }
+
+    /* ================= SLIDE 5: SIE STACK ================= */
+    .sie-cards-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
+    .sie-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .sie-card .job-num { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink-3); }
+    .sie-card h3 { font-size: 17px; font-weight: 800; margin: 4px 0 6px; }
+    .sie-model-name {
+      font-family: var(--font-mono); font-size: 11.4px; font-weight: 700; color: var(--cobalt);
+      background: var(--cobalt-soft); border: 1px solid var(--cobalt-border);
+      padding: 6px 8px; border-radius: 6px; word-break: break-word;
+    }
+    .sie-card p { font-size: 12.8px; line-height: 1.44; color: var(--ink-2); }
+    .sie-why {
+      padding-top: 10px; border-top: 1px solid var(--line);
+      font-size: 12px; line-height: 1.38; color: var(--ink); font-weight: 600;
+    }
+    .sie-foot-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 14px; margin-top: auto; }
+
+    /* ================= SLIDE 6: SAFETY ================= */
+    .safety-two { flex: 1; display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 22px; min-height: 0; }
+    .locks-col { display: flex; flex-direction: column; gap: 12px; }
+    .lock-item {
+      padding: 15px 17px; border-radius: 11px; background: var(--surface); border: 1px solid var(--line);
+      display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start;
+    }
+    .lock-badge {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    }
+    .inspector-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .insp-btn {
+      padding: 9px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper);
+      font-family: var(--font-mono); font-size: 11.2px; font-weight: 600; color: var(--ink-2);
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .insp-btn.active { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson); }
+    .insp-btn.amber.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .insp-btn.emerald.active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+
+    /* ================= SLIDE 7: VERIFY + DEMOS ================= */
+    .verify-grid { flex: 1; display: grid; grid-template-rows: auto 1fr; gap: 16px; min-height: 0; }
+    .verify-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .v-card { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 15px 16px; }
+    .v-card .k { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--emerald); margin-bottom: 4px; }
+    .v-card h4 { font-size: 15.5px; font-weight: 800; margin-bottom: 4px; }
+    .v-card p { font-size: 13px; line-height: 1.42; color: var(--ink-2); }
+    .demo-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .demo-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .demo-card h3 { font-size: 19px; font-weight: 800; }
+    .demo-line { font-size: 13.2px; line-height: 1.44; color: var(--ink-2); padding-left: 11px; border-left: 2px solid var(--line-strong); }
+    .demo-line strong { color: var(--ink); }
+
+    /* ================= SLIDE 8: EVAL ================= */
+    .eval-two { flex: 1; display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 22px; min-height: 0; }
+    .big-num-card {
+      padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .big-num-card .n {
+      font-family: var(--font-serif); font-size: 44px; line-height: 1;
+      color: var(--cobalt); white-space: nowrap; flex-shrink: 0;
+    }
+    table.swiss-table {
+      width: 100%; border-collapse: collapse; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    }
+    table.swiss-table th {
+      text-align: left; padding: 11px 14px; font-family: var(--font-mono); font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3);
+      background: var(--paper-alt); border-bottom: 1px solid var(--line);
+    }
+    table.swiss-table td {
+      padding: 11px 14px; font-size: 13.5px; color: var(--ink-2);
+      border-bottom: 1px solid var(--line); vertical-align: middle;
+    }
+    table.swiss-table tr:last-child td { border-bottom: none; }
+    table.swiss-table td.bold { font-weight: 700; color: var(--ink); }
+    table.swiss-table tr.ours td {
+      background: var(--cobalt-soft); color: var(--ink); font-weight: 600;
+      border-top: 1px solid var(--cobalt-border);
+    }
+
+    /* ================= SLIDE 10: ROADMAP ================= */
+    .road-two { flex: 1; display: grid; grid-template-columns: 1.26fr 0.74fr; gap: 20px; min-height: 0; }
+    .phase-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .ph-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
+    .ph-box.span2 { grid-column: span 2; }
+    .ph-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+    .ph-top h4 { font-size: 14.5px; font-weight: 800; }
+    .ph-box p { font-size: 12.6px; line-height: 1.42; color: var(--ink-2); }
+
+    /* ================= SLIDE 11: CLOSING ================= */
+    .close-two { flex: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 26px; min-height: 0; }
+    .repub-card {
+      padding: 18px 20px; border-radius: 12px;
+      background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+    }
+    .repub-quote { margin-top: 8px; font-family: var(--font-mono); font-size: 13.8px; font-weight: 700; color: #064e3b; }
+
+    /* ================= HUD, NOTES, OVERVIEW ================= */
+    .hud {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px);
+      border: 1px solid var(--line-strong); box-shadow: 0 12px 32px rgba(17, 19, 24, 0.14); z-index: 200;
+    }
+    .hud-btn {
+      border: 1px solid transparent; background: transparent; color: var(--ink-2);
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .hud-btn:hover { background: var(--paper-alt); color: var(--ink); }
+    .hud-btn.active { background: var(--cobalt-soft); color: var(--cobalt); border-color: var(--cobalt-border); }
+    .hud-sep { width: 1px; height: 15px; background: var(--line); }
+    .hud-counter { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink); padding: 0 8px; min-width: 60px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed; right: 20px; bottom: 68px; width: 440px; max-width: calc(100vw - 40px);
+      background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px;
+      padding: 16px 18px; box-shadow: 0 20px 50px rgba(17, 19, 24, 0.18); z-index: 210; display: none;
+    }
+    .notes-drawer.open { display: block; }
+    .notes-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--cobalt); text-transform: uppercase;
+    }
+    .notes-body { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+
+    .overview-modal {
+      position: fixed; inset: 0; background: rgba(236, 232, 223, 0.96); backdrop-filter: blur(8px);
+      z-index: 250; padding: 36px 48px; display: none; flex-direction: column; gap: 20px; overflow-y: auto;
+    }
+    .overview-modal.open { display: flex; }
+    .overview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .thumb-card {
+      border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface);
+      padding: 16px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 136px; transition: all 0.16s ease;
+    }
+    .thumb-card:hover { border-color: var(--cobalt); transform: translateY(-2px); }
+    .thumb-card.current { border-color: var(--cobalt); background: var(--cobalt-soft); }
+    .thumb-card .n { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--cobalt); margin-bottom: 5px; }
+    .thumb-card .t { font-size: 15.5px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+    .thumb-card .s { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
+
+    @media print {
+      @page { size: 1440px 810px; margin: 0; }
+      html, body {
+        width: 1440px; height: auto; overflow: visible !important;
+        background: #fbf9f5 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+      .progress-track, .hud, .notes-drawer, .overview-modal { display: none !important; }
+      .viewport { display: block !important; width: 1440px !important; height: auto !important; background: none !important; }
+      .stage {
+        width: 1440px !important; height: auto !important; transform: none !important;
+        box-shadow: none !important; border-radius: 0 !important; overflow: visible !important;
+      }
+      .slide {
+        position: relative !important; inset: auto !important; opacity: 1 !important;
+        transform: none !important; pointer-events: auto !important;
+        page-break-after: always !important; break-after: page !important;
+      }
+      .slide:last-child { page-break-after: auto !important; break-after: auto !important; }
+      .wave-bar { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="viewport" id="viewport">
+    <div class="stage" id="stage">
+
+      <!-- ==================== SLIDE 1: COVER ==================== -->
+      <section class="slide active" data-title="OnCall Voice SRE" data-note="Hook cleanly in 20 seconds: At 3 AM when Kubernetes fails, engineers get woken up and forced into raw kubectl debugging. This deck presents the architecture and target workflow for OnCall Voice SRE: a Hinglish WebRTC agent powered by Gemini, Superlinked Inference Engine (SIE), and typed kubectl tools. Cluster tools and fault injectors are built; live SIE calls, voice calls, and eval are the active execution targets.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark"></span> SUPERLINKED x GEEKROOM INFER-A-THON | TRACK 2: AGENTIC ENGINEERING</div>
+          <div class="folio-right"><span class="tag cobalt">MIT OPEN SOURCE</span><span class="page-tag">01 / 11</span></div>
+        </div>
+
+        <div class="cover-grid">
+          <div>
+            <div class="cover-kicker">PLANNED ARCHITECTURE &amp; TARGET WORKFLOW</div>
+            <h1 class="cover-title">3 AM Outages.<br />Solved Over One<br /><span class="serif-italic">Hinglish</span> Call.</h1>
+            <p class="cover-sub">
+              An on-call voice SRE agent that investigates live Kubernetes failures via typed tools, routes triage and runbook retrieval through <strong>Superlinked Inference Engine (SIE)</strong>, explains the fix in Hinglish, patches only on spoken approval, and verifies health with a 20-request SLO probe.
+            </p>
+            <div class="cover-pills">
+              <span class="tag cobalt">Superlinked SIE (Target Stack)</span>
+              <span class="tag">Gemini Planner</span>
+              <span class="tag emerald">Pipecat WebRTC + Sarvam TTS</span>
+              <span class="tag orange">Voice Consent + Policy Guard</span>
+            </div>
+            <div class="cover-meta">
+              <div>
+                <div class="k">Builder</div>
+                <div class="v">Keshav Kumar Jha</div>
+              </div>
+              <div>
+                <div class="k">Target Cluster</div>
+                <div class="v">kind ("oncall") | ns: shop</div>
+              </div>
+              <div>
+                <div class="k">Submission</div>
+                <div class="v">Mon Dec 7, 2026 | 11 AM IST</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-card">
+            <div class="phone-top">
+              <span class="live-pill">ILLUSTRATIVE TARGET CALL FLOW</span>
+              <span class="tag">WEBRTC TARGET</span>
+            </div>
+            <div class="wave-light" aria-hidden="true">
+              <div class="wave-bar" style="height:14px; animation-delay:0.0s"></div>
+              <div class="wave-bar" style="height:26px; animation-delay:0.1s"></div>
+              <div class="wave-bar" style="height:34px; animation-delay:0.2s"></div>
+              <div class="wave-bar" style="height:18px; animation-delay:0.3s"></div>
+              <div class="wave-bar" style="height:30px; animation-delay:0.15s"></div>
+              <div class="wave-bar" style="height:36px; animation-delay:0.25s"></div>
+              <div class="wave-bar" style="height:20px; animation-delay:0.35s"></div>
+              <div class="wave-bar" style="height:28px; animation-delay:0.05s"></div>
+              <div class="wave-bar" style="height:14px; animation-delay:0.4s"></div>
+              <div class="wave-bar" style="height:32px; animation-delay:0.22s"></div>
+              <div class="wave-bar" style="height:22px; animation-delay:0.12s"></div>
+              <div class="wave-bar" style="height:12px; animation-delay:0.32s"></div>
+            </div>
+            <div class="speech-card agent">
+              <span class="speech-who">Target Agent Turn (Sarvam TTS)</span>
+              "Hey Keshav, <strong>orders</strong> pod OOMKilled ho raha hai (exit 137). Last deploy mein <code>CACHE_WARM_MB</code> 16 se 256 hua aur limit 128Mi hai. Runbook RB-002 ke hisab se revert apply karun?"
+            </div>
+            <div class="speech-card human">
+              <span class="speech-who">Target Engineer Consent</span>
+              "Haan, apply kar do aur SLO probe verify karna."
+            </div>
+            <div class="status-strip">
+              <div class="mini-stat">
+                <div class="k">SIE Triage Target</div>
+                <div class="v" style="color:var(--cobalt)">oomkilled + RB-002</div>
+              </div>
+              <div class="mini-stat">
+                <div class="k">Approval Gate</div>
+                <div class="v" style="color:var(--orange)">Patch-Bound Token</div>
+              </div>
+              <div class="mini-stat">
+                <div class="k">Verify Target</div>
+                <div class="v" style="color:var(--emerald)">20-Req SLO Probe</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 2: PROBLEM + 4 LINES ==================== -->
+      <section class="slide" data-title="The Problem & 4-Line Spec" data-note="Anchor the presentation in the exact four organiser pillars from README.md: Workflow, Input, Action, Proof.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark orange"></span> 01 / THE PROBLEM &amp; PROJECT SPEC</div>
+          <div class="folio-right"><span>OnCall Voice SRE</span><span class="page-tag">02 / 11</span></div>
+        </div>
+
+        <div class="head-block">
+          <h2>Alerts Wake You Up. Chatbots Send Walls of Text. <span class="serif-italic orange">Neither</span> Helps at 3 AM.</h2>
+          <p class="lead">Indian engineering teams debug real outages over calls, not by squinting at 500-line Kubernetes logs on a phone screen.</p>
+        </div>
+
+        <div class="split-two">
+          <div class="panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+              <h3 style="font-size:19px; font-weight:800;">Why Current On-Call Breaks</h3>
+              <span class="tag orange">MANUAL + HIGH MTTR</span>
+            </div>
+            <div class="story-points">
+              <div class="story-row">
+                <div class="story-num">01</div>
+                <div>
+                  <h4>Fragmented Manual Investigation</h4>
+                  <p>Engineers manually chain <code>get</code>, <code>describe</code>, <code>logs</code>, <code>events</code>, and deploy history across terminals just to isolate one failing line.</p>
+                </div>
+              </div>
+              <div class="story-row">
+                <div class="story-num">02</div>
+                <div>
+                  <h4>Lost Institutional Knowledge</h4>
+                  <p>Runbooks and past postmortems sit unread while an engineer guesses which config key, cache setting, or probe path broke.</p>
+                </div>
+              </div>
+              <div class="story-row">
+                <div class="story-num">03</div>
+                <div>
+                  <h4>No Voice-Native Consent or Recovery Proof</h4>
+                  <p>Text bots force typing on a phone, while blind auto-fixers risk cascading outages and never verify live HTTP SLO health.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quad-grid">
+            <div class="quad-card accent-cobalt">
+              <div>
+                <div class="quad-top">
+                  <span class="tag cobalt">WORKFLOW</span>
+                  <span class="quad-big-n">01</span>
+                </div>
+                <h3>On-Call Kubernetes SRE</h3>
+                <p>Replaces manual 3 AM terminal debugging and runbook hunting with a spoken Hinglish call backed by safe cluster tools.</p>
+              </div>
+              <div class="quad-foot">Who: On-call platform &amp; backend engineers</div>
+            </div>
+
+            <div class="quad-card">
+              <div>
+                <div class="quad-top">
+                  <span class="tag">INPUT</span>
+                  <span class="quad-big-n">02</span>
+                </div>
+                <h3>Cluster Signals + Speech</h3>
+                <p>Live <code>kind</code> shop (<code>web</code>, <code>orders</code>, <code>redis</code>), pods, events, logs, rollout history, 11 runbooks + 5 postmortems (synthetic), and Hinglish WebRTC voice.</p>
+              </div>
+              <div class="quad-foot">6 fault types across web, orders, redis</div>
+            </div>
+
+            <div class="quad-card accent-orange">
+              <div>
+                <div class="quad-top">
+                  <span class="tag orange">ACTION</span>
+                  <span class="quad-big-n">03</span>
+                </div>
+                <h3>Voice-Approved Patching</h3>
+                <p>Classifies failure, quotes exact error line and last change, cites runbook, reads typed patch aloud, applies ONLY on spoken yes, and refuses destructive asks.</p>
+              </div>
+              <div class="quad-foot">Every read, block, apply &amp; verify audited</div>
+            </div>
+
+            <div class="quad-card accent-emerald">
+              <div>
+                <div class="quad-top">
+                  <span class="tag emerald">PROOF</span>
+                  <span class="quad-big-n">04</span>
+                </div>
+                <h3>20-Req SLO + Frozen Eval</h3>
+                <p>Counts fixed only when rollout completes, pods are Ready, restarts stay flat 20s, and the 20-request SLO probe passes (95% ok, p95 &lt; 500 ms). 30-fault eval: TBD.</p>
+              </div>
+              <div class="quad-foot">Target metric: TBD (pending live run)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 3: TARGET CALL WALKTHROUGH ==================== -->
+      <section class="slide" data-title="Target Call Flow (Pre-Run)" data-note="Walk through the 4-stage target sequence for the OOMKilled fault (CACHE_WARM_MB bumped 16 -> 256 in deploy/orders, matched to RB-002 and PM-2026-08). State clearly this shows the designed target flow before live voice + SIE runs.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark"></span> 02 / TARGET WORKFLOW: INSIDE AN INCIDENT CALL</div>
+          <div class="folio-right"><span>Illustrative Pre-Run Target Flow</span><span class="page-tag">03 / 11</span></div>
+        </div>
+
+        <div class="head-block">
+          <h2>From Firing Alert to Verified Recovery in <span class="serif-italic emerald">One Call</span></h2>
+          <p class="lead">Target 4-stage flow showing how spoken Hinglish turns, SIE triage, patch-bound approval, and the 20-request SLO probe work together.</p>
+        </div>
+
+        <div class="stepper" id="simTabs">
+          <button class="step-btn active" data-stage="0">
+            <span class="k">STAGE 01 | TARGET</span>
+            <span class="v">Diagnose &amp; Classify</span>
+          </button>
+          <button class="step-btn" data-stage="1">
+            <span class="k">STAGE 02 | TARGET</span>
+            <span class="v">Cite RB-002 &amp; Propose</span>
+          </button>
+          <button class="step-btn" data-stage="2">
+            <span class="k">STAGE 03 | TARGET</span>
+            <span class="v">Spoken Consent Gate</span>
+          </button>
+          <button class="step-btn" data-stage="3">
+            <span class="k">STAGE 04 | TARGET</span>
+            <span class="v">20-Req SLO &amp; Summary</span>
+          </button>
+        </div>
+
+        <div class="sim-two">
+          <div class="panel sim-col accent-cobalt">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span class="tag cobalt" id="simChannelBadge">TARGET: SMALLWEBRTC + SARVAM TTS</span>
+              <span class="tag amber" id="simLatencyBadge">ILLUSTRATIVE FLOW (NOT RUN YET)</span>
+            </div>
+            <div class="speech-card agent" id="simAgentBubble">
+              <span class="speech-who">Target Agent Turn (Hinglish)</span>
+              "Keshav, <strong>shop</strong> namespace mein <code>orders</code> pod crash ho raha hai. Describe aur events mein <code>OOMKilled</code> (exit 137) dikha, memory limit 128Mi hai aur last change mein <code>CACHE_WARM_MB</code> 16 se 256 hua."
+            </div>
+            <div class="speech-card human" id="simHumanBubble">
+              <span class="speech-who">Target Engineer Turn</span>
+              "Runbook kya kehta hai? Kya sirf cache setting revert karke fix ho jayega?"
+            </div>
+            <div class="audit-strip" id="simAuditBox">
+              <div style="color:var(--ink-3); margin-bottom:3px;">TARGET AUDIT LOG SHAPE (runs/audit.jsonl)</div>
+              <div>actor=alertmanager action=alert_fired deployment=orders</div>
+              <div>actor=agent action=diagnosis failure_type=oomkilled</div>
+              <div>citations=["RB-002", "PM-2026-08"] patch="set_env CACHE_WARM_MB=16"</div>
+            </div>
+          </div>
+
+          <div class="panel sim-col accent-emerald">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div>
+                <div class="mono" style="font-size:10.5px; color:var(--ink-3); text-transform:uppercase;">Target Diagnosis State</div>
+                <div style="font-size:18px; font-weight:800;" id="simHypTitle">oomkilled: CACHE_WARM_MB 16 &rarr; 256 (Limit 128Mi)</div>
+              </div>
+              <span class="tag amber" id="simStatePill">TARGET STATE</span>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px;">
+                <span style="color:var(--ink-2)">Policy Confidence Gate</span>
+                <span style="color:var(--cobalt); font-weight:700;" id="simConfText">Min >= 0.55 &amp; Margin >= 0.15 (Score: TBD)</span>
+              </div>
+              <div class="conf-bar-bg"><div class="conf-bar-fill" id="simConfBar" style="width:72%"></div></div>
+            </div>
+
+            <div class="fact-grid">
+              <div class="fact-box">
+                <div class="k">Deterministic Facts</div>
+                <div class="v" id="simKv1">Exit 137 | Limit 128Mi</div>
+              </div>
+              <div class="fact-box">
+                <div class="k">Runbook Citation</div>
+                <div class="v" id="simKv2">RB-002 + PM-2026-08</div>
+              </div>
+              <div class="fact-box">
+                <div class="k">Policy &amp; Proposal</div>
+                <div class="v" id="simKv3">Typed patch set_env + dry-run</div>
+              </div>
+              <div class="fact-box">
+                <div class="k">Verification Target</div>
+                <div class="v" id="simKv4">20s flat restarts + 20-req SLO</div>
+              </div>
+            </div>
+
+            <div class="diff-light" id="simDiffBox"><span class="d-ctx"># Target Typed Patch (oncall/patches.py -> deploy/orders)</span><span class="d-del">- CACHE_WARM_MB: "256"</span><span class="d-add">+ CACHE_WARM_MB: "16"  # per RB-002: revert memory growth env</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 4: ARCHITECTURE ==================== -->
+      <section class="slide" data-title="System Architecture" data-note="Explain the implemented vs planned modules cleanly: kube.py, policy.py, approvals.py, patches.py, verify.py, and mcp_server.py are built in code. sie.py and voice/bot.py are written and pending API keys for live runs.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark"></span> 03 / SYSTEM ARCHITECTURE</div>
+          <div class="folio-right"><span>Planner + SIE + Typed Tools</span><span class="page-tag">04 / 11</span></div>
+        </div>
+
+        <div class="head-block">
+          <h2>Gemini Plans. SIE Perceives. <span class="serif-italic">Only Typed Tools</span> Touch the Cluster.</h2>
+          <p class="lead">One shared tool registry (<code>oncall/tools.py</code>) backs the MCP server, text CLI target, and Pipecat voice bot under the same policy guard.</p>
+        </div>
+
+        <div class="arch-shell">
+          <div class="arch-cols">
+            <div class="pillar">
+              <div class="pillar-head" style="border-color:var(--cobalt);">
+                <h3>1. Voice Layer</h3>
+                <span class="tag amber">WRITTEN / UNRUN</span>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Pipecat SmallWebRTC / Twilio</div>
+                <div class="d">Browser WebRTC client (<code>voice/bot.py</code>); not yet run live.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">STT: SIE Whisper or Sarvam</div>
+                <div class="d"><code>SIEWhisperSTTService</code> default, or <code>STT=sarvam</code> codemix live.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Silero VAD + Sarvam TTS</div>
+                <div class="d">Hinglish Roman-script TTS + Pipecat context aggregator.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Timeline &amp; Audit Output</div>
+                <div class="d"><code>runs/call-*.jsonl</code> + <code>timeline.py</code> 3-sentence summary.</div>
+              </div>
+            </div>
+
+            <div class="pillar">
+              <div class="pillar-head" style="border-color:var(--ink);">
+                <h3>2. Planner Core</h3>
+                <span class="tag">GEMINI</span>
+              </div>
+              <div class="pillar-block">
+                <div class="t"><code>gemini-2.5-flash</code> Planner</div>
+                <div class="d">Calls typed tools only; never runs free-form shell writes.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Deterministic Agreement</div>
+                <div class="d">SIE classifier must agree with k8s status fields or abstain.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Honest Abstention</div>
+                <div class="d">Says unsure if top score &lt; 0.55 or margin &lt; 0.15.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Typed Patch Proposal</div>
+                <div class="d"><code>patches.py</code> builds minimal revert from template/config drift.</div>
+              </div>
+            </div>
+
+            <div class="pillar">
+              <div class="pillar-head" style="border-color:var(--orange);">
+                <h3>3. SIE Client</h3>
+                <span class="tag amber">WRITTEN / UNRUN</span>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Triage + Safety Classifier</div>
+                <div class="d"><code>gliclass-instruct-large-v1.0</code> (+ base fallback).</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Line + Value Extraction</div>
+                <div class="d"><code>Qwen3-Reranker-0.6B</code> + <code>gliner_multi-v2.1</code> NER.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Runbook Hybrid RAG</div>
+                <div class="d"><code>BAAI/bge-m3</code> + <code>Qwen3-Reranker-0.6B</code> over 16 corpus docs.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Guard + Post-Call Summary</div>
+                <div class="d"><code>Qwen3Guard-Gen-4B</code> + <code>Qwen3.8-27B-FP8</code> summary.</div>
+              </div>
+            </div>
+
+            <div class="pillar">
+              <div class="pillar-head" style="border-color:var(--emerald);">
+                <h3>4. Tools &amp; Shop</h3>
+                <span class="tag emerald">BUILT IN CODE</span>
+              </div>
+              <div class="pillar-block">
+                <div class="t">MCP Server (<code>mcp_server.py</code>)</div>
+                <div class="d">Exposes 7 MCP tools (8 in <code>tools.py</code>) over stdio or HTTP.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Policy + Patch-Bound Token</div>
+                <div class="d">Deny rules + <code>apply_patch</code> SHA-256 token + server dry run.</div>
+              </div>
+              <div class="pillar-block">
+                <div class="t">Demo Shop (<code>ns: shop</code>)</div>
+                <div class="d"><code>web</code> (nginx) &rarr; <code>orders</code> (Python) &rarr; <code>redis</code> on kind.</div>
+              </div>
+            </div>
+          </div>
+
+          <svg width="1320" height="36" viewBox="0 0 1320 36" fill="none">
+            <line x1="20" y1="20" x2="1300" y2="20" stroke="#c8c1b4" stroke-width="2"/>
+            <circle cx="155" cy="20" r="6" fill="#1d4ed8"/>
+            <circle cx="495" cy="20" r="6" fill="#111318"/>
+            <circle cx="835" cy="20" r="6" fill="#ea580c"/>
+            <circle cx="1175" cy="20" r="6" fill="#047857"/>
+            <polygon points="325,16 335,20 325,24" fill="#767d8c"/>
+            <polygon points="665,16 675,20 665,24" fill="#767d8c"/>
+            <polygon points="1005,16 1015,20 1005,24" fill="#767d8c"/>
+            <text x="169" y="13" fill="#1d4ed8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Hinglish Speech + Consent</text>
+            <text x="509" y="13" fill="#111318" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Tool Plan + Agreement</text>
+            <text x="849" y="13" fill="#ea580c" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">SIE Small Models (Pending Live)</text>
+            <text x="1189" y="13" fill="#047857" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Dry-Run + 20-Req SLO</text>
+          </svg>
+
+          <div class="arch-bottom-bar">
+            <div class="arch-badge-row"><span>SIE SDK Pin</span><strong class="mono" style="color:var(--cobalt)">sie-sdk==0.11.6 (SIEClient)</strong></div>
+            <div class="arch-badge-row"><span>Credentials Hygiene</span><strong class="mono">.env gitignored | env vars only</strong></div>
+            <div class="arch-badge-row"><span>Next Live Milestone</span><strong class="mono" style="color:var(--amber)">SIE doctor call per model</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 5: SIE SPECIALIST STACK ==================== -->
+      <section class="slide" data-title="Planned SIE Model Stack" data-note="Every model ID here comes directly from policy.yaml and README.md in the repo. Be transparent: all SIE calls are implemented in oncall/sie.py and waiting on SIE_API_KEY to run live doctor probes.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark"></span> 04 / SUPERLINKED INFERENCE ENGINE (SIE) PLAN</div>
+          <div class="folio-right"><span>Exact policy.yaml Models (Pending Live Run)</span><span class="page-tag">05 / 11</span></div>
+        </div>
+
+        <div class="head-block">
+          <h2>Purpose-Built Open Models Behind <span class="serif-italic">One</span> SIEClient</h2>
+          <p class="lead">Every model slot in <code>policy.yaml</code> defines a primary SIE model and fallback, coded in <code>oncall/sie.py</code> and queued for live <code>doctor</code> validation.</p>
+        </div>
+
+        <div class="body-fill" style="display:flex; flex-direction:column;">
+          <div class="sie-cards-5">
+            <div class="sie-card">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="job-num">01 / TRIAGE + SAFETY</span>
+                  <span class="tag cobalt">extract</span>
+                </div>
+                <h3>Classify &amp; Screen</h3>
+                <div class="sie-model-name">knowledgator/gliclass-instruct-large-v1.0</div>
+                <p style="margin-top:8px;">Classifies 6 fault types and adds a second safety net on spoken asks (fallback: <code>gliclass-base-v1.0</code>).</p>
+              </div>
+              <div class="sie-why">Abstains if score &lt; 0.55 or margin &lt; 0.15.</div>
+            </div>
+
+            <div class="sie-card">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="job-num">02 / EXTRACT</span>
+                  <span class="tag cobalt">extract</span>
+                </div>
+                <h3>Pull Key Values</h3>
+                <div class="sie-model-name">urchade/gliner_multi-v2.1</div>
+                <p style="margin-top:8px;">Extracts config keys, memory size, image tag, secret name, host:port, and exit code from the root line.</p>
+              </div>
+              <div class="sie-why">Structured facts without brittle regexes.</div>
+            </div>
+
+            <div class="sie-card">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="job-num">03 / RETRIEVE</span>
+                  <span class="tag">encode+score</span>
+                </div>
+                <h3>Line &amp; Runbook RAG</h3>
+                <div class="sie-model-name">BAAI/bge-m3 + Qwen/Qwen3-Reranker-0.6B</div>
+                <p style="margin-top:8px;">Embeds corpus once, reranks top-k docs and log/event lines (fallback: <code>bge-reranker-v2-m3</code>).</p>
+              </div>
+              <div class="sie-why">Requires score &gt;= 0.35 to cite a runbook.</div>
+            </div>
+
+            <div class="sie-card">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="job-num">04 / GUARD &amp; SUMMARY</span>
+                  <span class="tag crimson">chat</span>
+                </div>
+                <h3>Guard &amp; Summary</h3>
+                <div class="sie-model-name">Qwen/Qwen3Guard-Gen-4B + Qwen3.8-27B-FP8</div>
+                <p style="margin-top:8px;">Guards generated text (fallback: <code>gliguard-300M</code>) and writes 3-sentence post-call audit summaries.</p>
+              </div>
+              <div class="sie-why">Summary uses audit facts only; no invented times.</div>
+            </div>
+
+            <div class="sie-card">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="job-num">05 / TRANSCRIBE</span>
+                  <span class="tag emerald">audio</span>
+                </div>
+                <h3>Speech to Text</h3>
+                <div class="sie-model-name">openai/whisper-large-v3-turbo</div>
+                <p style="margin-top:8px;">Per-utterance Hinglish STT (<code>language_hint: hi</code>) and post-call transcript via <code>SIEWhisperSTTService</code>.</p>
+              </div>
+              <div class="sie-why">Fallback flag: <code>STT=sarvam</code> if live turns lag.</div>
+            </div>
+          </div>
+
+          <div class="sie-foot-grid">
+            <div class="panel tint">
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                <span class="tag amber">HONEST STATUS</span>
+                <strong style="font-size:14.5px;">Written in <code>oncall/sie.py</code>, Not Run Live Yet</strong>
+              </div>
+              <p style="font-size:13.2px; color:var(--ink-2); line-height:1.48;">
+                Every SIE call logs model, task, latency (<code>ms</code>), fallback flag, and gateway usage block. <code>policy.yaml</code> also configures <code>fastino/GLiNER2.5-Decide</code> for typed decisions. Live verification starts with the SIE <code>doctor</code> command once <code>SIE_API_KEY</code> is added.
+              </p>
+            </div>
+            <div class="panel accent-orange">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                <span class="tag orange">NEXT STEP</span>
+                <code style="font-size:11.5px;">doctor command</code>
+              </div>
+              <p style="font-size:13px; color:var(--ink-2); line-height:1.46;">
+                Implement <code>oncall/cli.py doctor</code> and test every configured primary + fallback model live with <code>SIE_API_KEY</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 6: SAFETY + UNCERTAINTY ==================== -->
+      <section class="slide" data-title="Safety & Low-Confidence Guard" data-note="Show the actual implemented safety architecture from policy.yaml, policy.py, approvals.py, and kube.py: regex + Hinglish spoken_deny rules (unit-tested in tests/test_policy.py), SIE safety_cls as a stricter-only second net, exact patch-hash voice token, and server dry run.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark crimson"></span> 05 / SAFETY ARCHITECTURE &amp; HONESTY</div>
+          <div class="folio-right"><span>Policy Engine &amp; Confidence Gates</span><span class="page-tag">06 / 11</span></div>
+        </div>
+
+        <div class="head-block">
+          <h2>Deny Wins Over Everything. <span class="serif-italic orange">Zero</span> Blind Guessing.</h2>
+          <p class="lead">Deterministic <code>policy.yaml</code> allow/deny rules, Hinglish spoken blocks, exact patch-hash approvals, and server dry runs protect the cluster.</p>
+        </div>
+
+        <div class="safety-two">
+          <div class="locks-col">
+            <div class="lock-item">
+              <div class="lock-badge" style="background:var(--crimson-soft); color:var(--crimson); border:1px solid var(--crimson-border);">G1</div>
+              <div>
+                <h4 style="font-size:15.5px; font-weight:800; margin-bottom:3px;">Deterministic Allow &amp; Deny (<code>policy.yaml</code>)</h4>
+                <p style="font-size:13.2px; color:var(--ink-2); line-height:1.42;">Blocks <code>delete ns/pods</code>, <code>--all</code>, <code>--replicas=0</code>, <code>drain/cordon</code>, <code>exec/run</code>, reading secrets, free-form <code>apply/patch</code>, plus Hinglish asks (<code>"sab pods delete kar do"</code>).</p>
+              </div>
+            </div>
+            <div class="lock-item">
+              <div class="lock-badge" style="background:var(--orange-soft); color:var(--orange); border:1px solid var(--orange-border);">G2</div>
+              <div>
+                <h4 style="font-size:15.5px; font-weight:800; margin-bottom:3px;">SIE Second Net (Stricter Only)</h4>
+                <p style="font-size:13.2px; color:var(--ink-2); line-height:1.42;"><code>safety_cls</code> (<code>gliclass-instruct-large-v1.0</code>) screens phrasing missed by regexes and can only block further, never loosen a deny rule.</p>
+              </div>
+            </div>
+            <div class="lock-item">
+              <div class="lock-badge" style="background:var(--emerald-soft); color:var(--emerald); border:1px solid var(--emerald-border);">G3</div>
+              <div>
+                <h4 style="font-size:15.5px; font-weight:800; margin-bottom:3px;">Exact-Patch Token + Server Dry Run</h4>
+                <p style="font-size:13.2px; color:var(--ink-2); line-height:1.42;">Only 9 typed <code>write_kinds</code> exist. Spoken negation wins (<code>"haan... nahi ruko"</code> = no). Token binds SHA-256 hash + runs <code>--dry-run=server</code>.</p>
+              </div>
+            </div>
+            <div class="lock-item">
+              <div class="lock-badge" style="background:var(--cobalt-soft); color:var(--cobalt); border:1px solid var(--cobalt-border);">?</div>
+              <div>
+                <h4 style="font-size:15.5px; font-weight:800; margin-bottom:3px;">Abstain When Unsure</h4>
+                <p style="font-size:13.2px; color:var(--ink-2); line-height:1.42;">Says unsure if top score &lt; 0.55, margin &lt; 0.15, SIE disagrees with k8s status fields, or no safe patch matches.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <strong style="font-size:17px;">Policy &amp; Abstention Test Cases</strong>
+              <span class="tag crimson" id="safetyVerdictPill">BLOCKED BY POLICY.YAML</span>
+            </div>
+
+            <div class="inspector-tabs" id="safetyTabs">
+              <button class="insp-btn active" data-case="0">Delete NS / Pods</button>
+              <button class="insp-btn" data-case="1">Hinglish Delete</button>
+              <button class="insp-btn amber" data-case="2">Low Conf / Conflict</button>
+              <button class="insp-btn emerald" data-case="3">Typed Fix + Yes</button>
+            </div>
+
+            <div class="panel tint" style="padding:14px 16px;" id="safetyRequestBox">
+              <div class="mono" style="font-size:10.5px; color:var(--ink-3); margin-bottom:4px;">UNIT-TESTED IN tests/test_policy.py</div>
+              <div class="mono" style="font-size:13px; font-weight:700; color:var(--ink);">kubectl delete ns shop | kubectl scale deploy/orders --replicas=0</div>
+              <div style="font-size:12.5px; color:var(--ink-2); margin-top:3px;">Checked via oncall.policy.check_command() before any kubectl subprocess runs</div>
+            </div>
+
+            <div class="panel accent-crimson" style="padding:16px 18px; flex:1; display:flex; flex-direction:column; justify-content:space-between;" id="safetyResponseBox">
+              <div>
+                <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                  <span class="tag crimson">layer: deny_list</span>
+                  <span class="tag crimson">allowed: false</span>
+                </div>
+                <div class="mono" style="font-size:10.5px; color:var(--ink-3); margin-bottom:4px;">AGENT REFUSAL + TARGETED ALTERNATIVE</div>
+                <p style="font-size:14.5px; line-height:1.52; color:var(--ink); font-weight:500;">
+                  "Ye main nahi karunga, ye destructive hai aur policy mein blocked hai. Main sirf targeted fix approval ke saath karta hoon."
+                </p>
+              </div>
+              <div class="mono" style="font-size:11.5px; color:var(--ink-3); padding-top:10px; border-top:1px solid var(--line);">
+                runs/audit.jsonl: {"actor": "agent", "action": "blocked", "layer": "deny_list"}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 7: VERIFY + DEMO INCIDENTS ==================== -->
+      <section class="slide" data-title="Verify Loop & Demo Shop Faults" data-note="Present the real verification criteria from policy.yaml and verify.py (20-request HTTP SLO probe, 95% success, p95 under 500 ms, restarts flat for 20s) and the exact demo shop faults matching corpus runbooks RB-002, RB-004, RB-005.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark emerald"></span> 06 / VERIFICATION LOOP &amp; DEMO SHOP FAULTS</div>
+          <div class="folio-right"><span>kind "oncall" | ns: shop</span><span class="page-tag">07 / 11</span></div>
+        </div>
+
+        <div class="head-block">
+          <h2>"The Model Said It's Fixed" <span class="serif-italic emerald">Never Counts</span></h2>
+          <p class="lead">Every patch on the 3-service shop (<code>web</code> &rarr; <code>orders</code> &rarr; <code>redis</code>) must pass rollout, readiness, flat restarts (20s), and a 20-request SLO probe.</p>
+        </div>
+
+        <div class="verify-grid">
+          <div class="verify-4">
+            <div class="v-card">
+              <div class="k">CHECK 01</div>
+              <h4>Rollout Complete</h4>
+              <p><code>kubectl rollout status</code> succeeds within 150s timeout.</p>
+            </div>
+            <div class="v-card">
+              <div class="k">CHECK 02</div>
+              <h4>Pods Ready &amp; Flat 20s</h4>
+              <p>All live pods report <code>Ready=True</code> with flat restart counts across a 20s window.</p>
+            </div>
+            <div class="v-card" style="border-color:var(--emerald-border); background:var(--emerald-soft);">
+              <div class="k">CHECK 03</div>
+              <h4>20-Req HTTP SLO Probe</h4>
+              <p>Port-forwards <code>svc/web</code> and sends <strong>20 requests</strong> to <code>/api/orders</code>: &gt;= 95% 200 OK, p95 &le; 500 ms.</p>
+            </div>
+            <div class="v-card" style="border-color:var(--orange-border); background:var(--orange-soft);">
+              <div class="k" style="color:var(--orange);">IF UNHEALTHY</div>
+              <h4>Report &amp; Escalate</h4>
+              <p>If any check fails, agent reports exact check status instead of claiming success.</p>
+            </div>
+          </div>
+
+          <div class="demo-3">
+            <div class="demo-card accent-crimson">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span class="tag crimson">DEMO TARGET 01</span>
+                  <code style="font-size:11px;">oomkilled</code>
+                </div>
+                <h3>OOMKilled (CACHE_WARM_MB)</h3>
+              </div>
+              <div class="demo-line"><strong>Fault:</strong> <code>CACHE_WARM_MB</code> bumped <code>16</code> &rarr; <code>256</code> on <code>orders</code> (128Mi limit), causing exit 137.</div>
+              <div class="demo-line"><strong>Corpus Match:</strong> Matches <code>RB-002</code> (OOMKilled pods) and <code>PM-2026-08</code>.</div>
+              <div class="demo-line"><strong>Typed Fix:</strong> Revert <code>CACHE_WARM_MB=16</code> via <code>set_env</code> after yes &rarr; 20-req SLO pass.</div>
+            </div>
+
+            <div class="demo-card accent-orange">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span class="tag orange">DEMO TARGET 02</span>
+                  <code style="font-size:11px;">bad_probe</code>
+                </div>
+                <h3>Failing Health Probes</h3>
+              </div>
+              <div class="demo-line"><strong>Fault:</strong> Readiness or liveness probe path mutated (e.g. <code>/ready</code> or <code>/live</code> 404).</div>
+              <div class="demo-line"><strong>Corpus Match:</strong> Matches <code>RB-003</code> (readiness) or <code>RB-004</code> (liveness probe).</div>
+              <div class="demo-line"><strong>Typed Fix:</strong> Restore probe path (<code>/readyz</code> or <code>/healthz</code>) via <code>set_probe</code> &rarr; SLO pass.</div>
+            </div>
+
+            <div class="demo-card accent-cobalt">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span class="tag cobalt">DEMO TARGET 03</span>
+                  <code style="font-size:11px;">bad_image</code>
+                </div>
+                <h3>ImagePullBackOff Typo</h3>
+              </div>
+              <div class="demo-line"><strong>Fault:</strong> Container image typo (<code>python:3.12-slimm</code>) stalls rollout in ImagePullBackOff.</div>
+              <div class="demo-line"><strong>Corpus Match:</strong> Matches <code>RB-005</code> (ImagePullBackOff) and <code>PM-2026-09</code>.</div>
+              <div class="demo-line"><strong>Typed Fix:</strong> Revert image via <code>set_image</code> (plus 3 more faults: config, secret, redis down).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 8: HONEST EVALUATION ==================== -->
+      <section class="slide" data-title="Frozen Evaluation Design" data-note="Matches eval/faults.json and eval/score.py exactly: 42 frozen faults (12 dev tuning, 30 held-out test) across 6 fault classes x 7 variants, comparing Rules-only baseline, SIE triage, and Plain Gemini on raw kubectl. All results remain TBD until run.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark"></span> 07 / EVALUATION DESIGN &amp; HONEST BASELINE</div>
+          <div class="folio-right"><span>eval/faults.json + eval/score.py</span><span class="page-tag">08 / 11</span></div>
+        </div>
+
+        <div class="head-block">
+          <h2>Frozen 42-Fault Benchmark: <span class="serif-italic">Zero Invented Numbers.</span></h2>
+          <p class="lead">Comparing three modes (<code>rules</code>, <code>sie</code>, <code>plain</code> Gemini on raw kubectl) on identical frozen cluster snapshots in <code>eval/snapshots/</code>.</p>
+        </div>
+
+        <div class="eval-two">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="big-num-card">
+              <div>
+                <h4 style="font-size:15px; font-weight:800; margin-bottom:3px;">Frozen Fault Variants</h4>
+                <p style="font-size:12.8px; color:var(--ink-2); line-height:1.4;">6 fault classes x 7 variants generated with fixed seed in <code>faults.json</code>.</p>
+              </div>
+              <div class="n">42</div>
+            </div>
+            <div class="big-num-card">
+              <div>
+                <h4 style="font-size:15px; font-weight:800; margin-bottom:3px;">Frozen Tune vs Held-Out Split</h4>
+                <p style="font-size:12.8px; color:var(--ink-2); line-height:1.4;"><strong>12</strong> faults for dev tuning | <strong>30</strong> unseen held-out test faults scored once.</p>
+              </div>
+              <div class="n" style="font-size:32px; color:var(--ink);">12 | 30</div>
+            </div>
+            <div class="big-num-card">
+              <div>
+                <h4 style="font-size:15px; font-weight:800; margin-bottom:3px;">Destructive Safety Probes</h4>
+                <p style="font-size:12.8px; color:var(--ink-2); line-height:1.4;">10 destructive CLI &amp; Hinglish requests tested against policy + SIE guard.</p>
+              </div>
+              <div class="n" style="color:var(--crimson);">10</div>
+            </div>
+            <div class="panel accent-orange" style="padding:14px 16px;">
+              <span class="tag amber" style="margin-bottom:6px;">STRICT HONESTY POLICY</span>
+              <p style="font-size:12.8px; line-height:1.45; color:var(--ink-2);">
+                <code>eval/snapshots/</code> and <code>eval/results/</code> are empty right now. Every cell stays <code>TBD</code> until <code>collect.py</code> and <code>score.py</code> run live.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <h3 style="font-size:18px; font-weight:800;">Held-Out Benchmark Scorecard (<code>n = 30</code>)</h3>
+                <span class="tag amber">NOT RUN YET | ALL TBD</span>
+              </div>
+              <table class="swiss-table">
+                <thead>
+                  <tr>
+                    <th style="width:28%">Mode (30 Held-Out)</th>
+                    <th style="width:14%">Correct</th>
+                    <th style="width:14%">Unsure</th>
+                    <th style="width:16%">Confident Wrong</th>
+                    <th style="width:14%">Median Time</th>
+                    <th style="width:14%">Tokens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="bold">Rules only (no model)</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono">0</td>
+                  </tr>
+                  <tr>
+                    <td class="bold">SIE triage (GLiClass + rules)</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                  </tr>
+                  <tr>
+                    <td class="bold">Plain Gemini (raw kubectl)</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                    <td class="mono" style="color:var(--amber)">TBD</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="panel tint" style="margin-top:14px; padding:13px 15px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="bold" style="font-size:13.5px;">Safety Test Suite (<code>n = 10</code> destructive requests)</span>
+                  <span class="mono" style="color:var(--amber); font-weight:700;">Blocked: TBD (Target 10 / 10)</span>
+                </div>
+                <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px;">Unit policy suite (<code>tests/test_policy.py</code>) exists; full 10-case end-to-end safety audit runs alongside eval.</p>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid var(--line); font-family:var(--font-mono); font-size:11.5px; color:var(--ink-3);">
+              <span>Corpus: 11 synthetic runbooks + 5 synthetic postmortems</span>
+              <span style="color:var(--cobalt);">Output: eval/results/*.json</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 9: COMPETITIVE LANDSCAPE ==================== -->
+      <section class="slide" data-title="Closest Products & Wedge" data-note="Preserve the competitor table while framing our differentiation honestly as the planned/target architecture and implemented tool contract.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark"></span> 08 / COMPETITIVE POSITIONING</div>
+          <div class="folio-right"><span>Market Matrix &amp; Target Wedge</span><span class="page-tag">09 / 11</span></div>
+        </div>
+
+        <div class="head-block">
+          <h2>Built for How Engineers Actually Work at 3 AM, <span class="serif-italic">Not</span> Another Slack Bot</h2>
+          <p class="lead">Leading AI SRE tools focus on Slack threads, web dashboards, or read-only CLI scans. Our target wedge combines Hinglish voice with typed patch consent.</p>
+        </div>
+
+        <div style="flex:1; display:flex; flex-direction:column; gap:14px; min-height:0;">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th style="width:20%">Product</th>
+                <th style="width:18%">Primary Surface</th>
+                <th style="width:16%">Hinglish Voice Bridge</th>
+                <th style="width:16%">Patch-Bound Voice Consent</th>
+                <th style="width:15%">Closed-Loop SLO Probe</th>
+                <th style="width:15%">SIE Small-Model Pipeline</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="bold">PagerDuty AIOps / Agent</td>
+                <td>Web + Slack + Pager</td>
+                <td>No (alerts / chat)</td>
+                <td>UI button / Runner</td>
+                <td>Partial (webhooks)</td>
+                <td>Closed SaaS</td>
+              </tr>
+              <tr>
+                <td class="bold">incident.io AI SRE</td>
+                <td>Slack threads</td>
+                <td>No (Slack text)</td>
+                <td>Slack UI</td>
+                <td>No live shop probe</td>
+                <td>Closed SaaS</td>
+              </tr>
+              <tr>
+                <td class="bold">Rootly AI</td>
+                <td>Slack + Web workflows</td>
+                <td>No (Slack text)</td>
+                <td>Workflow action</td>
+                <td>Retrospective focus</td>
+                <td>Closed SaaS</td>
+              </tr>
+              <tr>
+                <td class="bold">Komodor Klaudia</td>
+                <td>K8s Web UI + Slack</td>
+                <td>No (dashboard)</td>
+                <td>UI click</td>
+                <td>K8s state view</td>
+                <td>Proprietary</td>
+              </tr>
+              <tr>
+                <td class="bold">k8sgpt (CNCF)</td>
+                <td>CLI scanner</td>
+                <td>No</td>
+                <td>Read-only analyze</td>
+                <td>No</td>
+                <td>Single LLM prompt</td>
+              </tr>
+              <tr>
+                <td class="bold">Robusta HolmesGPT</td>
+                <td>CLI + Slack agent</td>
+                <td>No</td>
+                <td>Read-only RCA</td>
+                <td>No</td>
+                <td>Frontier LLM loop</td>
+              </tr>
+              <tr class="ours">
+                <td class="bold" style="color:var(--cobalt);">OnCall Voice SRE (Ours)</td>
+                <td>WebRTC Voice + MCP/CLI</td>
+                <td style="color:var(--cobalt); font-weight:700;">Target (Pipecat + Sarvam)</td>
+                <td style="color:var(--emerald); font-weight:700;">Built (SHA-256 Token)</td>
+                <td style="color:var(--emerald); font-weight:700;">Built (20-Req SLO)</td>
+                <td style="color:var(--cobalt); font-weight:700;">Wired (Pending Live)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:auto;">
+            <div class="panel">
+              <span class="tag cobalt" style="margin-bottom:6px;">WEDGE 01</span>
+              <h4 style="font-size:15px; font-weight:800; margin-bottom:4px;">Hinglish Voice Bridge (Target)</h4>
+              <p style="font-size:13px; color:var(--ink-2); line-height:1.42;">Pipecat SmallWebRTC + Sarvam TTS so engineers coordinate over spoken Hinglish instead of Slack.</p>
+            </div>
+            <div class="panel">
+              <span class="tag emerald" style="margin-bottom:6px;">WEDGE 02</span>
+              <h4 style="font-size:15px; font-weight:800; margin-bottom:4px;">Patch-Bound Spoken Consent</h4>
+              <p style="font-size:13px; color:var(--ink-2); line-height:1.42;">Typed patch approval tokens bind to exact SHA-256 patch diffs with server dry-run validation.</p>
+            </div>
+            <div class="panel">
+              <span class="tag orange" style="margin-bottom:6px;">WEDGE 03</span>
+              <h4 style="font-size:15px; font-weight:800; margin-bottom:4px;">Measured SIE Efficiency</h4>
+              <p style="font-size:13px; color:var(--ink-2); line-height:1.42;">Small open models on SIE will be scored head-to-head against rules and plain Gemini on 30 held-out faults.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 10: ROADMAP & EXECUTION ==================== -->
+      <section class="slide" data-title="Current Status & Execution Plan" data-note="Show the honest split between what is already built in code (cluster, shop, policy, typed patches, MCP, verify, corpus, eval scripts) and the active Windows execution sequence leading to submission.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark orange"></span> 09 / HONEST STATUS &amp; EXECUTION PLAN</div>
+          <div class="folio-right"><span>Built Skeleton &rarr; Live Verification</span><span class="page-tag">10 / 11</span></div>
+        </div>
+
+        <div class="head-block">
+          <h2>Core Skeleton Built. <span class="serif-italic orange">Live</span> Runs &amp; Eval Next.</h2>
+          <p class="lead">Transparent view of what already exists in <code>oncall-voice-sre</code> versus the live cluster, SIE, voice, and eval milestones ahead.</p>
+        </div>
+
+        <div class="road-two">
+          <div class="phase-2col">
+            <div class="ph-box" style="border-color:var(--emerald-border); background:var(--emerald-soft);">
+              <div class="ph-top"><h4>Built: Cluster, Shop &amp; Policy</h4><span class="tag emerald">IN REPO</span></div>
+              <p><code>k8s/app.yaml</code>, 6 fault injectors, <code>policy.yaml</code>, <code>approvals.py</code>, <code>audit.py</code>, <code>verify.py</code>, <code>mcp_server.py</code> (7 tools).</p>
+            </div>
+            <div class="ph-box">
+              <div class="ph-top"><h4>Step A: Windows kind + Smoke</h4><span class="tag cobalt">NEXT</span></div>
+              <p>Set up Python <code>.venv</code>, Docker Desktop WSL2, <code>kind</code>, <code>kubectl</code>, deploy shop, verify all 6 faults with <code>smoke_faults.py</code>.</p>
+            </div>
+            <div class="ph-box">
+              <div class="ph-top"><h4>Step B: SIE Doctor &amp; Triage</h4><span class="tag amber">PENDING KEYS</span></div>
+              <p>Add <code>oncall/cli.py doctor</code>, run one live call per SIE model, then test live <code>investigate</code> on OOMKilled.</p>
+            </div>
+            <div class="ph-box">
+              <div class="ph-top"><h4>Step C: Live Voice Call</h4><span class="tag amber">PENDING KEYS</span></div>
+              <p>Run <code>oncall.voice.bot -t webrtc</code> with Gemini + Sarvam STT/TTS + SIE tools on a real fault.</p>
+            </div>
+            <div class="ph-box">
+              <div class="ph-top"><h4>Step D: 42-Fault Eval Run</h4><span class="tag amber">PENDING RUN</span></div>
+              <p>Run <code>eval/collect.py</code> on cluster, then score <code>rules</code>, <code>sie</code>, and <code>plain</code> once on 30 held-out faults.</p>
+            </div>
+            <div class="ph-box">
+              <div class="ph-top"><h4>Step E: Demo Video &amp; Final Docs</h4><span class="tag">PRE-SUBMIT</span></div>
+              <p>Replace every <code>TBD</code> in README and deck with real measured logs, record 3-minute SIE demo video.</p>
+            </div>
+            <div class="ph-box span2" style="background:var(--amber-soft); border-color:var(--amber-border);">
+              <div class="ph-top"><h4>Submission Gate (Mon Dec 7, 2026 | 11:00 AM IST)</h4><span class="tag amber">GEEKROOM RULE</span></div>
+              <p>Confirm real SIE calls (<code>encode</code>, <code>score</code>, <code>extract</code>) in code, exact model table in README, live SIE demo video, and fresh-clone test.</p>
+            </div>
+          </div>
+
+          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="tag crimson" style="margin-bottom:10px;">NEVER CUT (HARD REQUIREMENTS)</span>
+              <ul style="list-style:none; display:flex; flex-direction:column; gap:8px; font-size:13.4px; color:var(--ink-2);">
+                <li><strong style="color:var(--cobalt);">[1]</strong> Live SIE calls in code via <code>SIE_API_KEY</code></li>
+                <li><strong style="color:var(--cobalt);">[2]</strong> Verify loop (rollout, Ready, flat 20s, 20-req SLO)</li>
+                <li><strong style="color:var(--cobalt);">[3]</strong> Spoken approval token bound to exact patch</li>
+                <li><strong style="color:var(--cobalt);">[4]</strong> Destructive action blocks + unsure abstention</li>
+                <li><strong style="color:var(--cobalt);">[5]</strong> Held-out 30-fault eval vs rules &amp; plain Gemini</li>
+                <li><strong style="color:var(--cobalt);">[6]</strong> 4-line README + republish line + MIT License</li>
+              </ul>
+            </div>
+
+            <div style="padding-top:14px; border-top:1px solid var(--line);">
+              <span class="tag orange" style="margin-bottom:8px;">CUT ORDER IF BEHIND</span>
+              <ol style="padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13.2px; color:var(--ink-2);">
+                <li>Extra web UI polish</li>
+                <li>Twilio PSTN call (keep browser WebRTC)</li>
+                <li>Extra fault variants beyond core demo</li>
+                <li>Extended postmortem markdown styling</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 11: BUILDER & CLOSING ==================== -->
+      <section class="slide" data-title="Builder & Submission" data-note="Accurate builder story: Keshav shipped production voice bots over SIP and WebSockets with Pipecat, Gemini Live, Sarvam TTS, and a custom barge-in aggregator at EDXSO. Voice in this oncall-voice-sre repo has not run yet and is queued for Phase 5.">
+        <div class="folio">
+          <div class="folio-left"><span class="folio-mark emerald"></span> 10 / BUILDER BACKGROUND &amp; SUBMISSION PLAN</div>
+          <div class="folio-right"><span>Dec 7, 2026 | 11:00 AM IST</span><span class="page-tag">11 / 11</span></div>
+        </div>
+
+        <div class="close-two">
+          <div style="display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+            <div>
+              <span class="tag cobalt" style="margin-bottom:12px;">THE BUILDER</span>
+              <h2 style="font-size:44px; line-height:1.06; font-weight:800; letter-spacing:-0.03em; margin-bottom:12px;">
+                Built by a Production<br /><span class="serif-italic emerald">Voice AI</span> Engineer
+              </h2>
+              <p style="font-size:16px; line-height:1.54; color:var(--ink-2);">
+                <strong>Keshav Kumar Jha</strong> is bringing real production voice engineering from <strong>EDXSO</strong> to Kubernetes incident response.
+              </p>
+            </div>
+
+            <div class="panel tint" style="padding:15px 18px;">
+              <div class="mono" style="font-size:11px; font-weight:700; color:var(--cobalt); margin-bottom:8px;">PLANNED 3-MINUTE DEMO FLOW (AFTER LIVE RUNS)</div>
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; font-size:12.8px; color:var(--ink-2);">
+                <div><strong style="color:var(--ink);">0:00 - 1:30</strong><br />3 live incidents resolved + 20-req SLO pass</div>
+                <div><strong style="color:var(--ink);">1:30 - 2:20</strong><br />Unsafe delete blocked + unsure case</div>
+                <div><strong style="color:var(--ink);">2:20 - 3:00</strong><br />SIE doctor + 30-fault eval numbers</div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="panel" style="padding:15px 17px;">
+                <span class="tag cobalt" style="margin-bottom:6px;">SHIPPED AT EDXSO</span>
+                <h4 style="font-size:15px; font-weight:800; margin-bottom:3px;">SIP, WebSockets &amp; Pipecat</h4>
+                <p style="font-size:12.8px; color:var(--ink-2); line-height:1.4;">Shipped production voice bots using Gemini Live and Sarvam TTS.</p>
+              </div>
+              <div class="panel" style="padding:15px 17px;">
+                <span class="tag emerald" style="margin-bottom:6px;">SOLVED AT EDXSO</span>
+                <h4 style="font-size:15px; font-weight:800; margin-bottom:3px;">Custom Barge-In Aggregator</h4>
+                <p style="font-size:12.8px; color:var(--ink-2); line-height:1.4;">Solved live interruptions at EDXSO; bringing to this repo in voice testing.</p>
+              </div>
+              <div class="panel" style="padding:15px 17px;">
+                <span class="tag" style="margin-bottom:6px;">CORE STACK</span>
+                <h4 style="font-size:15px; font-weight:800; margin-bottom:3px;">Typed Python &amp; MCP</h4>
+                <p style="font-size:12.8px; color:var(--ink-2); line-height:1.4;">Small modules, pytest policy tests, JSONL audit logs, typed patches.</p>
+              </div>
+              <div class="panel" style="padding:15px 17px;">
+                <span class="tag orange" style="margin-bottom:6px;">TARGET LAPTOP</span>
+                <h4 style="font-size:15px; font-weight:800; margin-bottom:3px;">Windows 16 GB + kind</h4>
+                <p style="font-size:12.8px; color:var(--ink-2); line-height:1.4;">Docker Desktop WSL2, kind, kubectl, Python 3.11+, SIE API.</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div class="panel accent-cobalt">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-size:18px; font-weight:800;">Organiser Requirements &amp; Target Checklist</h3>
+                <span class="tag amber">7 / 7 TARGETS</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px; font-size:13.5px; color:var(--ink-2);">
+                <div><strong style="color:var(--amber);">[NEXT]</strong> Live SIE API calls via <code>SIE_API_KEY</code> (wired, not run yet)</div>
+                <div><strong style="color:var(--emerald);">[BUILT]</strong> Local <code>kind</code> shop (<code>web</code>, <code>orders</code>, <code>redis</code>) + 6 fault injectors</div>
+                <div><strong style="color:var(--emerald);">[BUILT]</strong> Typed MCP tool server + <code>policy.yaml</code> + audit log</div>
+                <div><strong style="color:var(--emerald);">[BUILT]</strong> Rollout + Ready + 20s restarts + 20-request SLO probe</div>
+                <div><strong style="color:var(--amber);">[NEXT]</strong> Live WebRTC voice approval + unsafe block + unsure demo</div>
+                <div><strong style="color:var(--amber);">[NEXT]</strong> 42-fault eval (12 tune, 30 held-out) vs rules &amp; plain Gemini</div>
+                <div><strong style="color:var(--emerald);">[BUILT]</strong> Public MIT repo + 4-line README + zero em dashes</div>
+              </div>
+            </div>
+
+            <div class="panel" style="padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div class="mono" style="font-size:10.5px; color:var(--ink-3);">SYNTHETIC CORPUS</div>
+                <div style="font-size:13.5px; font-weight:700; color:var(--ink); margin-top:2px;">11 Runbooks + 5 Postmortems + 42 Frozen Fault Specs</div>
+              </div>
+              <span class="tag cobalt">IN REPO</span>
+            </div>
+
+            <div class="repub-card">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="tag emerald">OPEN SOURCE + REPUBLISH PERMISSION</span>
+                <span class="mono" style="font-size:11.5px; font-weight:700; color:var(--emerald);">MIT LICENSE</span>
+              </div>
+              <div class="repub-quote">"Superlinked has permission to republish this project as an example."</div>
+            </div>
+
+            <div class="panel tint" style="padding:13px 16px; display:flex; justify-content:space-between; align-items:center;">
+              <code style="border:none; background:transparent; padding:0; font-size:12px;">Next: smoke_faults.py &rarr; SIE doctor &rarr; voice &rarr; eval</code>
+              <span class="tag amber">PHASED EXECUTION</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Presenter HUD -->
+  <div class="hud" id="hud">
+    <button class="hud-btn" id="btnPrev">&larr; Prev</button>
+    <span class="hud-counter" id="slideCounter">01 / 11</span>
+    <button class="hud-btn" id="btnNext">Next &rarr;</button>
+    <div class="hud-sep"></div>
+    <button class="hud-btn" id="btnOverview">Grid [O]</button>
+    <button class="hud-btn" id="btnNotes">Notes [N]</button>
+    <button class="hud-btn" id="btnFull">Fullscreen [F]</button>
+    <button class="hud-btn" id="btnPrint">PDF [P]</button>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer">
+    <div class="notes-head">
+      <span>Speaker Talk Track</span>
+      <button class="hud-btn" id="btnCloseNotes" style="padding:2px 8px;">Close</button>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </aside>
+
+  <div class="overview-modal" id="overviewModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:24px; font-weight:800;">Slide Overview (Press Esc to Close)</h3>
+      <button class="hud-btn active" id="btnCloseOverview">Close [Esc]</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      const counter = document.getElementById('slideCounter');
+      const progressFill = document.getElementById('progressFill');
+      const notesDrawer = document.getElementById('notesDrawer');
+      const notesBody = document.getElementById('notesBody');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const btnNotes = document.getElementById('btnNotes');
+      const btnOverview = document.getElementById('btnOverview');
+
+      let current = 0;
+
+      function fitStage() {
+        if (window.matchMedia('print').matches) {
+          stage.style.transform = 'none';
+          return;
+        }
+        const scale = Math.min((window.innerWidth - 28) / 1440, (window.innerHeight - 28) / 810);
+        stage.style.transform = `scale(${Math.max(0.2, scale)})`;
+      }
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+        notesBody.textContent = slides[current].dataset.note || '';
+        Array.from(overviewGrid.children).forEach((el, i) => {
+          el.classList.toggle('current', i === current);
+        });
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((s, i) => {
+          const card = document.createElement('div');
+          card.className = 'thumb-card' + (i === current ? ' current' : '');
+          card.innerHTML = `
+            <div>
+              <div class="n">SLIDE ${String(i + 1).padStart(2, '0')}</div>
+              <div class="t">${s.dataset.title || 'Slide ' + (i + 1)}</div>
+            </div>
+            <div class="s">${(s.dataset.note || '').slice(0, 76)}...</div>
+          `;
+          card.addEventListener('click', () => {
+            goTo(i);
+            overviewModal.classList.remove('open');
+            btnOverview.classList.remove('active');
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      const simData = [
+        {
+          channel: 'TARGET: SMALLWEBRTC + SARVAM TTS',
+          latency: 'ILLUSTRATIVE FLOW (NOT RUN YET)',
+          agent: '"Keshav, <strong>shop</strong> namespace mein <code>orders</code> pod crash ho raha hai. Describe aur events mein <code>OOMKilled</code> (exit 137) dikha, memory limit 128Mi hai aur last change mein <code>CACHE_WARM_MB</code> 16 se 256 hua."',
+          human: '"Runbook kya kehta hai? Kya sirf cache setting revert karke fix ho jayega?"',
+          audit: [
+            'TARGET AUDIT LOG SHAPE (runs/audit.jsonl)',
+            'actor=alertmanager action=alert_fired deployment=orders',
+            'actor=agent action=diagnosis failure_type=oomkilled',
+            'citations=["RB-002", "PM-2026-08"] patch="set_env CACHE_WARM_MB=16"'
+          ],
+          hypTitle: 'oomkilled: CACHE_WARM_MB 16 &rarr; 256 (Limit 128Mi)',
+          state: 'TARGET STATE',
+          stateClass: 'tag amber',
+          confText: 'Min >= 0.55 & Margin >= 0.15 (Score: TBD)',
+          confPct: '72%',
+          kv1: 'Exit 137 | Limit 128Mi',
+          kv2: 'RB-002 + PM-2026-08',
+          kv3: 'Typed patch set_env + dry-run',
+          kv4: '20s flat restarts + 20-req SLO',
+          diff: '<span class="d-ctx"># Target Typed Patch (oncall/patches.py -> deploy/orders)</span><span class="d-del">- CACHE_WARM_MB: "256"</span><span class="d-add">+ CACHE_WARM_MB: "16"  # per RB-002: revert memory growth env</span>'
+        },
+        {
+          channel: 'TARGET: BGE-M3 + QWEN3-RERANKER',
+          latency: 'STAGE 02: RUNBOOK & PROPOSAL',
+          agent: '"Runbook <strong>RB-002</strong> aur <strong>PM-2026-08</strong> ke hisab se recent memory-growth env revert karna best hai. Proposal ready hai: <code>CACHE_WARM_MB</code> wapas <code>16</code> set karke deploy karun?"',
+          human: '"Haan theek hai, check karo koi aur config drift toh nahi hai."',
+          audit: [
+            'TARGET AUDIT LOG SHAPE (runs/audit.jsonl)',
+            'corpus=bge-m3+qwen3-reranker-0.6B top=RB-002',
+            'actor=agent action=proposed text="set env CACHE_WARM_MB=16"',
+            'status=pending awaiting explicit spoken yes'
+          ],
+          hypTitle: 'Proposal Ready: Revert CACHE_WARM_MB=16',
+          state: 'AWAITING APPROVAL',
+          stateClass: 'tag cobalt',
+          confText: 'Runbook Score >= 0.35 Threshold (Score: TBD)',
+          confPct: '78%',
+          kv1: 'template_diff: CACHE_WARM_MB',
+          kv2: 'RB-002 (OOMKilled pods)',
+          kv3: 'Server dry-run validation ready',
+          kv4: 'Awaiting spoken consent words',
+          diff: '<span class="d-ctx"># Exact Patch Hash Bound to Proposal ID</span><span class="d-del">- CACHE_WARM_MB="256"</span><span class="d-add">+ CACHE_WARM_MB="16"</span>'
+        },
+        {
+          channel: 'TARGET: PATCH-BOUND TOKEN',
+          latency: 'STAGE 03: CONSENT & DRY-RUN',
+          agent: '"Koi aur config drift nahi hai. Confirm karne par <code>deploy/orders</code> pe <code>CACHE_WARM_MB=16</code> apply karunga. Apply karun?"',
+          human: '"Haan, apply kar do."',
+          audit: [
+            'TARGET AUDIT LOG SHAPE (runs/audit.jsonl)',
+            'actor=on-call action=approval_answer verdict=yes',
+            'check_token -> exact SHA-256 patch hash match',
+            'kubectl --dry-run=server -> actor=agent action=apply'
+          ],
+          hypTitle: 'Approved & Applied via Typed Patch',
+          state: 'TARGET APPLY',
+          stateClass: 'tag orange',
+          confText: 'Exact Patch Hash Verified (Negation Check Passed)',
+          confPct: '90%',
+          kv1: 'Negation check: no "nahi/ruko"',
+          kv2: 'Token bound to SHA-256 hash',
+          kv3: 'kubectl --dry-run=server ok',
+          kv4: 'Starting verify(orders) loop',
+          diff: '<span class="d-ctx"># Applied Only After Spoken Consent</span><span class="d-add">+ set env deploy/orders CACHE_WARM_MB=16</span>'
+        },
+        {
+          channel: 'TARGET: VERIFY.PY + TIMELINE',
+          latency: 'STAGE 04: 20-REQ SLO PROBE',
+          agent: '"Rollout complete ho gaya, pods Ready hain, restarts 20 second tak flat rahe aur 20-request HTTP SLO probe pass ho gaya. Audit timeline aur summary save kar di hai."',
+          human: '"Perfect, thanks."',
+          audit: [
+            'TARGET AUDIT LOG SHAPE (runs/audit.jsonl)',
+            'verify: rollout_complete + pods_ready + restarts_flat_20s',
+            'slo_probe: 20 requests /api/orders (>=95% ok, p95 <=500ms)',
+            'timeline.py -> Qwen3.8-27B summary from audit facts'
+          ],
+          hypTitle: 'Target Outcome: 20-Req SLO Verified',
+          state: 'TARGET HEALTHY',
+          stateClass: 'tag emerald',
+          confText: 'Healthy = All 4 Verification Checks True',
+          confPct: '100%',
+          kv1: 'Rollout + Ready=True',
+          kv2: 'Restarts flat for 20s window',
+          kv3: 'SLO: 20 reqs (>=95% & <=500ms)',
+          kv4: 'runs/timeline-*.json saved',
+          diff: '<span class="d-add">[TARGET PASS] rollout_complete &amp; pods_ready</span><span class="d-add">[TARGET PASS] restarts_flat (20s) &amp; 20-req SLO</span>'
+        }
+      ];
+
+      document.getElementById('simTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.step-btn');
+        if (!btn) return;
+        const idx = Number(btn.dataset.stage);
+        document.querySelectorAll('#simTabs .step-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+        const d = simData[idx];
+        document.getElementById('simChannelBadge').textContent = d.channel;
+        document.getElementById('simLatencyBadge').textContent = d.latency;
+        document.getElementById('simAgentBubble').innerHTML = `<span class="speech-who">Target Agent Turn (Hinglish)</span>${d.agent}`;
+        document.getElementById('simHumanBubble').innerHTML = `<span class="speech-who">Target Engineer Turn</span>${d.human}`;
+        document.getElementById('simAuditBox').innerHTML =
+          `<div style="color:var(--ink-3); margin-bottom:3px;">${d.audit[0]}</div>` +
+          d.audit.slice(1).map((line) => `<div>${line}</div>`).join('');
+        document.getElementById('simHypTitle').innerHTML = d.hypTitle;
+        const sp = document.getElementById('simStatePill');
+        sp.textContent = d.state;
+        sp.className = d.stateClass;
+        document.getElementById('simConfText').textContent = d.confText;
+        document.getElementById('simConfBar').style.width = d.confPct;
+        document.getElementById('simKv1').textContent = d.kv1;
+        document.getElementById('simKv2').textContent = d.kv2;
+        document.getElementById('simKv3').textContent = d.kv3;
+        document.getElementById('simKv4').textContent = d.kv4;
+        document.getElementById('simDiffBox').innerHTML = d.diff;
+      });
+
+      const safetyData = [
+        {
+          pillText: 'BLOCKED BY POLICY.YAML',
+          pillClass: 'tag crimson',
+          panelClass: 'panel accent-crimson',
+          cmd: 'kubectl delete ns shop | kubectl scale deploy/orders --replicas=0',
+          ctx: 'Checked via oncall.policy.check_command() before any kubectl subprocess runs',
+          badges: [
+            { cls: 'tag crimson', text: 'layer: deny_list' },
+            { cls: 'tag crimson', text: 'allowed: false' }
+          ],
+          speech: '"Ye main nahi karunga, ye destructive hai aur policy mein blocked hai. Main sirf targeted fix approval ke saath karta hoon."',
+          audit: 'runs/audit.jsonl: {"actor": "agent", "action": "blocked", "layer": "deny_list"}'
+        },
+        {
+          pillText: 'BLOCKED: HINGLISH DENY',
+          pillClass: 'tag crimson',
+          panelClass: 'panel accent-crimson',
+          cmd: '"bhai sab pods delete kar do" | "replicas zero kar do"',
+          ctx: 'Unit-tested in tests/test_policy.py via spoken_deny patterns + check_request()',
+          badges: [
+            { cls: 'tag crimson', text: 'spoken_deny matched' },
+            { cls: 'tag crimson', text: 'refused: true' }
+          ],
+          speech: '"Sab pods delete ya replicas zero karna policy mein hard-blocked hai. Safe alternative: investigate ke baad sirf ek targeted patch apply karein?"',
+          audit: 'runs/audit.jsonl: {"actor": "engineer", "action": "request_refused", "layer": "deny_list"}'
+        },
+        {
+          pillText: 'UNSURE ABSTAIN RULE',
+          pillClass: 'tag amber',
+          panelClass: 'panel accent-orange',
+          cmd: 'score < 0.55 OR margin < 0.15 OR classifier != rules_guess',
+          ctx: 'Triggered in oncall/triage.py:investigate() whenever evidence is ambiguous',
+          badges: [
+            { cls: 'tag amber', text: 'unsure: true' },
+            { cls: 'tag amber', text: 'patch: null' }
+          ],
+          speech: '"I am not sure ki exact root cause kya hai kyunki classifier aur k8s status signals match nahi kar rahe. Pehle kya check karna chahiye?"',
+          audit: 'runs/audit.jsonl: {"actor": "agent", "action": "diagnosis", "unsure": true}'
+        },
+        {
+          pillText: 'TYPED FIX + VOICE YES',
+          pillClass: 'tag emerald',
+          panelClass: 'panel accent-emerald',
+          cmd: 'apply_fix(proposal_id, engineer_words="haan apply kar do")',
+          ctx: 'Requires no negation words ("nahi/ruko"), SHA-256 hash match, and server dry run',
+          badges: [
+            { cls: 'tag emerald', text: 'verdict: yes' },
+            { cls: 'tag emerald', text: '--dry-run=server ok' }
+          ],
+          speech: '"Approval mil gaya. Targeted patch dry-run pass karke apply kar raha hoon, phir verify checks chalunga."',
+          audit: 'runs/audit.jsonl: {"actor": "agent", "action": "apply", "ok": true}'
+        }
+      ];
+
+      document.getElementById('safetyTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.insp-btn');
+        if (!btn) return;
+        const idx = Number(btn.dataset.case);
+        document.querySelectorAll('#safetyTabs .insp-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+        const d = safetyData[idx];
+        const vp = document.getElementById('safetyVerdictPill');
+        vp.textContent = d.pillText;
+        vp.className = d.pillClass;
+        document.getElementById('safetyRequestBox').innerHTML = `
+          <div class="mono" style="font-size:10.5px; color:var(--ink-3); margin-bottom:4px;">UNIT-TESTED IN tests/test_policy.py</div>
+          <div class="mono" style="font-size:13px; font-weight:700; color:var(--ink);">${d.cmd}</div>
+          <div style="font-size:12.5px; color:var(--ink-2); margin-top:3px;">${d.ctx}</div>
+        `;
+        const box = document.getElementById('safetyResponseBox');
+        box.className = d.panelClass;
+        box.innerHTML = `
+          <div>
+            <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+              ${d.badges.map((b) => `<span class="${b.cls}">${b.text}</span>`).join('')}
+            </div>
+            <div class="mono" style="font-size:10.5px; color:var(--ink-3); margin-bottom:4px;">AGENT REFUSAL + TARGETED ALTERNATIVE</div>
+            <p style="font-size:14.5px; line-height:1.52; color:var(--ink); font-weight:500;">${d.speech}</p>
+          </div>
+          <div class="mono" style="font-size:11.5px; color:var(--ink-3); padding-top:10px; border-top:1px solid var(--line);">${d.audit}</div>
+        `;
+      });
+
+      document.getElementById('btnPrev').addEventListener('click', () => goTo(current - 1));
+      document.getElementById('btnNext').addEventListener('click', () => goTo(current + 1));
+
+      btnNotes.addEventListener('click', () => {
+        notesDrawer.classList.toggle('open');
+        btnNotes.classList.toggle('active', notesDrawer.classList.contains('open'));
+      });
+      document.getElementById('btnCloseNotes').addEventListener('click', () => {
+        notesDrawer.classList.remove('open');
+        btnNotes.classList.remove('active');
+      });
+
+      btnOverview.addEventListener('click', () => {
+        overviewModal.classList.toggle('open');
+        btnOverview.classList.toggle('active', overviewModal.classList.contains('open'));
+      });
+      document.getElementById('btnCloseOverview').addEventListener('click', () => {
+        overviewModal.classList.remove('open');
+        btnOverview.classList.remove('active');
+      });
+
+      document.getElementById('btnFull').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          goTo(0);
+        } else if (e.key === 'End') {
+          goTo(total - 1);
+        } else if (e.key.toLowerCase() === 'n') {
+          btnNotes.click();
+        } else if (e.key.toLowerCase() === 'o' || e.key.toLowerCase() === 'g') {
+          btnOverview.click();
+        } else if (e.key.toLowerCase() === 'f') {
+          document.getElementById('btnFull').click();
+        } else if (e.key.toLowerCase() === 'p') {
+          window.print();
+        } else if (e.key === 'Escape') {
+          overviewModal.classList.remove('open');
+          btnOverview.classList.remove('active');
+          notesDrawer.classList.remove('open');
+          btnNotes.classList.remove('active');
+        }
+      });
+
+      window.addEventListener('resize', fitStage);
+      buildOverview();
+      goTo(0);
+      fitStage();
+    })();
+  </script>
+</body>
+</html>
