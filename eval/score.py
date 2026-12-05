@@ -12,15 +12,42 @@ from oncall.triage import evidence_text, rules_guess
 LABELS = policy()["failure_types"]
 
 
-def plain(snap):
+def plain(snap, provider: str | None = None):
+    from oncall.planner import resolve_planner
+    cfg = resolve_planner(provider)
+    prompt = ("You are an SRE. From this raw kubectl output, pick the root cause type from: " + ", ".join(LABELS) +
+              ", or 'unsure'. Quote the single line that shows it.\n"
+              'Respond ONLY with valid JSON: {"failure_type": "...", "error_line": "..."}.\n\n' +
+              "\n\n".join(f"## {k}\n{v}" for k, v in snap["raw"].items()))
+    if cfg.provider == "groq":
+        from openai import OpenAI, RateLimitError
+        client = OpenAI(api_key=cfg.api_key, base_url=cfg.base_url or "https://api.groq.com/openai/v1")
+        for attempt in range(4):
+            try:
+                t0 = time.time()
+                r = client.chat.completions.create(
+                    model=cfg.model,
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=0,
+                    response_format={"type": "json_object"},
+                )
+                break
+            except RateLimitError:
+                if attempt == 3:
+                    raise
+                time.sleep(5 * (attempt + 1))
+        j = json.loads(r.choices[0].message.content or "{}")
+        u = r.usage
+        return j.get("failure_type", "unsure"), time.time() - t0, {
+            "in": getattr(u, "prompt_tokens", 0) or 0,
+            "out": getattr(u, "completion_tokens", 0) or 0,
+        }
+
     from google import genai
     from google.genai import types
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    model = os.environ.get("GEMINI_MODEL") or policy()["planner"]["default_model"]
-    prompt = ("You are an SRE. From this raw kubectl output, pick the root cause type from: " + ", ".join(LABELS) +
-              ", or 'unsure'. Quote the single line that shows it.\n\n" + "\n\n".join(f"## {k}\n{v}" for k, v in snap["raw"].items()))
+    client = genai.Client(api_key=cfg.api_key)
     t0 = time.time()
-    r = client.models.generate_content(model=model, contents=prompt, config=types.GenerateContentConfig(
+    r = client.models.generate_content(model=cfg.model, contents=prompt, config=types.GenerateContentConfig(
         response_mime_type="application/json", temperature=0,
         response_schema={"type": "object", "properties": {"failure_type": {"type": "string"}, "error_line": {"type": "string"}},
                          "required": ["failure_type", "error_line"]}))
@@ -38,30 +65,38 @@ def sie_mode(snap, sie):
     return pred, time.time() - t0, {"sie_calls": len(sie.log) - n0}
 
 
-ap = argparse.ArgumentParser(); ap.add_argument("--mode", choices=["rules", "sie", "plain"], required=True)
-ap.add_argument("--split", default="test"); a = ap.parse_args()
-sie = None
-if a.mode == "sie":
-    from oncall.sie import Sie; sie = Sie()
-rows = []
-for f in sorted(glob.glob("eval/snapshots/*.json")):
-    snap = json.load(open(f))
-    if snap["spec"]["split"] != a.split or not snap["evidence"]:
-        continue
-    gold = snap["spec"]["fault"]
-    if a.mode == "rules":
-        t0 = time.time(); pred = rules_guess(snap["evidence"]) or "unsure"; dt, tok = time.time() - t0, {}
-    elif a.mode == "sie":
-        pred, dt, tok = sie_mode(snap, sie)
-    else:
-        pred, dt, tok = plain(snap)
-    rows.append({"id": snap["spec"]["id"], "gold": gold, "pred": pred, "s": round(dt, 2), **tok})
-n = len(rows)
-summ = {"mode": a.mode, "split": a.split, "n": n, "correct": sum(r["pred"] == r["gold"] for r in rows),
-        "unsure": sum(r["pred"] == "unsure" for r in rows),
-        "confident_wrong": sum(r["pred"] not in (r["gold"], "unsure") for r in rows),
-        "median_s": sorted(r["s"] for r in rows)[n // 2] if n else None,
-        "tokens_in": sum(r.get("in", 0) for r in rows), "tokens_out": sum(r.get("out", 0) for r in rows)}
-out = f"eval/results/{a.mode}-{a.split}-{int(time.time())}.json"
-json.dump({"summary": summ, "rows": rows}, open(out, "w"), indent=1)
-print(json.dumps(summ))
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--mode", choices=["rules", "sie", "plain"], required=True)
+    ap.add_argument("--split", default="test"); a = ap.parse_args()
+    sie = None
+    if a.mode == "sie":
+        from oncall.sie import Sie; sie = Sie()
+    rows = []
+    for f in sorted(glob.glob("eval/snapshots/*.json")):
+        with open(f, encoding="utf-8") as fh:
+            snap = json.load(fh)
+        if snap["spec"]["split"] != a.split or not snap["evidence"]:
+            continue
+        gold = snap["spec"]["fault"]
+        if a.mode == "rules":
+            t0 = time.time(); pred = rules_guess(snap["evidence"]) or "unsure"; dt, tok = time.time() - t0, {}
+        elif a.mode == "sie":
+            pred, dt, tok = sie_mode(snap, sie)
+        else:
+            pred, dt, tok = plain(snap)
+        rows.append({"id": snap["spec"]["id"], "gold": gold, "pred": pred, "s": round(dt, 2), **tok})
+    n = len(rows)
+    summ = {"mode": a.mode, "split": a.split, "n": n, "correct": sum(r["pred"] == r["gold"] for r in rows),
+            "unsure": sum(r["pred"] == "unsure" for r in rows),
+            "confident_wrong": sum(r["pred"] not in (r["gold"], "unsure") for r in rows),
+            "median_s": sorted(r["s"] for r in rows)[n // 2] if n else None,
+            "tokens_in": sum(r.get("in", 0) for r in rows), "tokens_out": sum(r.get("out", 0) for r in rows)}
+    out_dir = "eval/results"; os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, f"{a.mode}-{a.split}-{int(time.time())}.json")
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump({"summary": summ, "rows": rows}, fh, indent=1)
+    print(json.dumps(summ))
+
+
+if __name__ == "__main__":
+    main()

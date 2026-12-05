@@ -19,10 +19,20 @@ models:                      # SIE (Superlinked Inference Engine). Fallback is t
   guard:      {primary: Qwen/Qwen3Guard-Gen-4B, fallback: fastino/gliguard-LLMGuardrails-300M}
   safety_cls: {primary: knowledgator/gliclass-instruct-large-v1.0, fallback: knowledgator/gliclass-base-v1.0}
 
-planner:                     # frontier LLM that plans and talks. Change the model id if Google renamed it.
-  provider: gemini
+planner:                     # LLM that plans and talks. Set LLM_PROVIDER=groq or gemini (auto prefers groq when GROQ_API_KEY is set).
+  provider: auto
   model_env: GEMINI_MODEL
   default_model: gemini-2.5-flash
+  providers:
+    groq:
+      api_key_env: GROQ_API_KEY
+      model_env: GROQ_MODEL
+      default_model: openai/gpt-oss-120b
+      base_url: https://api.groq.com/openai/v1
+    gemini:
+      api_key_env: GEMINI_API_KEY
+      model_env: GEMINI_MODEL
+      default_model: gemini-2.5-flash
 
 failure_types:               # label -> description the classifier sees
   crashloop_config: "container exits at startup because of a bad config value or config file (ConfigError, CrashLoopBackOff, exit code 1)"

@@ -28,7 +28,7 @@ def _silent_wav(seconds: float = 0.5, sample_rate: int = 16000) -> bytes:
 
 def run_doctor(sie: Sie | None = None) -> dict:
     env_status = {k: ("SET" if os.environ.get(k) else "MISSING")
-                  for k in ("SIE_API_KEY", "GEMINI_API_KEY", "SARVAM_API_KEY")}
+                  for k in ("SIE_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "SARVAM_API_KEY")}
     try:
         k_code, k_out = kubectl(["cluster-info"], timeout=10)
         cluster_ok = k_code == 0

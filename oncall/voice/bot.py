@@ -20,9 +20,12 @@ from pipecat.processors.aggregators.llm_response_universal import LLMContextAggr
 from pipecat.runner.types import RunnerArguments
 from pipecat.runner.utils import create_transport
 from pipecat.services.google.llm import GoogleLLMService
+from pipecat.services.groq.llm import GroqLLMService
 from pipecat.services.llm_service import FunctionCallParams
 from pipecat.services.sarvam.tts import SarvamTTSService
 from pipecat.transports.base_transport import TransportParams
+
+from ..planner import resolve_planner
 
 from .. import audit
 from ..alerts import firing
@@ -49,6 +52,21 @@ def _schemas() -> ToolsSchema:
     return ToolsSchema(standard_tools=fs)
 
 
+def build_llm(system_instruction: str = SYSTEM):
+    """Instantiate the configured Pipecat LLM service (Groq free tier or Gemini)."""
+    cfg = resolve_planner()
+    if cfg.provider == "groq":
+        return GroqLLMService(
+            api_key=cfg.api_key,
+            base_url=cfg.base_url or "https://api.groq.com/openai/v1",
+            settings=GroqLLMService.Settings(model=cfg.model, system_instruction=system_instruction),
+        )
+    return GoogleLLMService(
+        api_key=cfg.api_key,
+        settings=GoogleLLMService.Settings(model=cfg.model, system_instruction=system_instruction),
+    )
+
+
 async def bot(runner_args: RunnerArguments):
     session = Session(sie=Sie())
     RUNS.mkdir(parents=True, exist_ok=True)
@@ -68,9 +86,7 @@ async def bot(runner_args: RunnerArguments):
     else:
         from .sie_whisper_stt import SIEWhisperSTTService
         stt = SIEWhisperSTTService(session.sie, language="hi")
-    llm = GoogleLLMService(api_key=os.environ["GEMINI_API_KEY"],
-                           model=os.environ.get(policy()["planner"]["model_env"]) or policy()["planner"]["default_model"],
-                           system_instruction=SYSTEM)
+    llm = build_llm(SYSTEM)
     tts = SarvamTTSService(api_key=os.environ["SARVAM_API_KEY"], voice_id=os.environ.get("SARVAM_VOICE") or None)
 
     for name in TOOLS:
