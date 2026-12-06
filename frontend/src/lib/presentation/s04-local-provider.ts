@@ -118,7 +118,8 @@ const s04PresentationState = {
       rootError: {
         label: "Root error line · Qwen3-Reranker",
         code: "orders-5d458986d4-p7h49 reason=OOMKilled exitCode=137",
-        facts: "GLiNER: memory size 128Mi · config key CACHE_WARM_MB · exit code 137",
+        facts:
+          "GLiNER: memory size 128Mi · config key CACHE_WARM_MB · exit code 137",
       },
       lastChange: {
         label: "Last change · rev 4 · “perf: warm cache 256 MiB for sale”",
@@ -136,7 +137,10 @@ const s04PresentationState = {
       ],
       proposedFix: {
         id: "P52B45",
-        status: { label: "Awaiting spoken yes", tone: "amber" },
+        consent: {
+          state: "awaiting",
+          status: { label: "Awaiting spoken yes", tone: "amber" },
+        },
         command: "set env CACHE_WARM_MB=16 on deploy/orders",
         rationale:
           "Why: memory went up after CACHE_WARM_MB changed 16 → 256, reverting that change",

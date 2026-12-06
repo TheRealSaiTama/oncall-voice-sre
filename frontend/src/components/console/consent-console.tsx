@@ -1,15 +1,15 @@
 "use client";
 
 import type {
+  ConsentConsoleIntent,
   ConsentConsolePresentationState,
-  InvestigationConsoleIntent,
 } from "@/lib/presentation/console-state";
 
 import { Button, ConsoleShell, Panel, StatusChip } from "./console-primitives";
 
 type ConsentConsoleProps = {
   state: ConsentConsolePresentationState;
-  onIntent?: (intent: InvestigationConsoleIntent) => void;
+  onIntent?: (intent: ConsentConsoleIntent) => void;
 };
 
 export function ConsentConsole({ state, onIntent }: ConsentConsoleProps) {
@@ -215,7 +215,7 @@ export function ConsentConsole({ state, onIntent }: ConsentConsoleProps) {
             <article className="investigation-card consent-card consent-card--proposal">
               <div className="investigation-card__heading">
                 <h3>Proposed fix · {investigation.proposedFix.id}</h3>
-                <StatusChip tone={investigation.proposedFix.status.tone}>{investigation.proposedFix.status.label}</StatusChip>
+                <StatusChip tone={investigation.proposedFix.consent.status.tone}>{investigation.proposedFix.consent.status.label}</StatusChip>
               </div>
               <strong className="consent-proposal__command mono">{investigation.proposedFix.command}</strong>
               <p className="consent-proposal__rationale">{investigation.proposedFix.rationale}</p>

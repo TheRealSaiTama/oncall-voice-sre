@@ -264,9 +264,16 @@ export interface ConsentKnowledgePresentation {
   confidence: string;
 }
 
+export type ConsentDecisionState = "awaiting" | "approved" | "refused";
+
+export interface ConsentDecisionPresentation {
+  state: ConsentDecisionState;
+  status: StatusPresentation;
+}
+
 export interface ProposedFixPresentation {
   id: string;
-  status: StatusPresentation;
+  consent: ConsentDecisionPresentation;
   command: string;
   rationale: string;
   kind: string;
@@ -400,14 +407,29 @@ export interface SeekReplayIntent {
   payload?: Readonly<Record<string, unknown>>;
 }
 
+export interface RefuseProposalIntent {
+  type: "refuse-proposal";
+  payload: { incidentId: string; proposalId: string; patchHash: string };
+}
+
+export interface ApproveProposalIntent {
+  type: "approve-proposal";
+  payload: { incidentId: string; proposalId: string; patchHash: string };
+}
+
 export type InvestigationConsoleIntent =
   | NavigateIntent
   | EvidenceIntent
   | ToggleMuteIntent
   | EndCallIntent;
 
-export type ConsoleIntent =
+export type ConsentConsoleIntent =
   | InvestigationConsoleIntent
+  | ApproveProposalIntent
+  | RefuseProposalIntent;
+
+export type ConsoleIntent =
+  | ConsentConsoleIntent
   | DeclineCallIntent
   | OpenVoiceClientIntent
   | ReviewProposalIntent
