@@ -59,7 +59,9 @@ def events(limit: int = 25, name_filter: str | None = None) -> list[str]:
 def logs(pod: str, previous: bool, tail: int = 40) -> str:
     args = ["-n", ns(), "logs", pod, f"--tail={tail}"] + (["--previous"] if previous else [])
     code, out = kubectl(args)
-    return out if code == 0 else ""
+    if code != 0 or "unable to retrieve container logs" in out:
+        return ""
+    return out
 
 
 def replicasets(app: str) -> list[dict]:

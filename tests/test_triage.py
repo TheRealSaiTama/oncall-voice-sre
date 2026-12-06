@@ -53,3 +53,28 @@ def test_evidence_text_filters_boilerplate_and_keeps_tail_log():
     assert "Normal Created" not in txt
     assert "dial tcp" not in txt
     assert "warming product cache: 300 MiB" in txt
+
+
+def test_evidence_text_does_not_treat_liveness_sigkill_137_as_oom():
+    ev = {
+        "facts": {
+            "pods": [{"name": "orders-6c7c-ww8ql", "ready": True, "restarts": 2, "waiting": None, "last": "Error"}],
+            "reasons": ["Error"],
+            "exit_codes": [137],
+            "memory_limit": "128Mi",
+            "image": "python:3.12-slim",
+            "readiness_path": "/readyz",
+            "liveness_path": "/live",
+            "callers_not_ready": [],
+        },
+        "events": ["Warning Unhealthy orders-6c7c-ww8ql: Liveness probe failed: HTTP probe failed with statuscode: 404"],
+        "logs": "",
+    }
+    txt = triage.evidence_text(ev)
+    assert "memory limit" not in txt
+    assert "liveness /live" in txt
+
+
+def test_kube_logs_ignores_containerd_unavailable_error():
+    with patch.object(kube, "kubectl", return_value=(0, "unable to retrieve container logs for containerd://abc")):
+        assert kube.logs("pod-1", previous=True) == ""

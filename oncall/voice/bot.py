@@ -59,7 +59,11 @@ def build_llm(system_instruction: str = SYSTEM):
         return GroqLLMService(
             api_key=cfg.api_key,
             base_url=cfg.base_url or "https://api.groq.com/openai/v1",
-            settings=GroqLLMService.Settings(model=cfg.model, system_instruction=system_instruction),
+            settings=GroqLLMService.Settings(
+                model=cfg.model,
+                system_instruction=system_instruction,
+                reasoning_effort="low" if "gpt-oss" in cfg.model else None,
+            ),
         )
     return GoogleLLMService(
         api_key=cfg.api_key,

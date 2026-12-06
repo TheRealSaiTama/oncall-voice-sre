@@ -120,8 +120,11 @@ def collect(dep: str) -> dict:
     if bad_codes:
         facts["exit_codes"] = bad_codes
     log_text = ""
-    if worst_name:
-        log_text = logs(worst_name, previous=True) or logs(worst_name, previous=False)
+    candidates = [worst_name] + [p["metadata"]["name"] for p in ps if p["metadata"]["name"] != worst_name] if worst_name else []
+    for pname in candidates:
+        log_text = logs(pname, previous=True) or logs(pname, previous=False)
+        if log_text.strip():
+            break
     # a not-ready app often says why in its own logs even when the cause is a dependency
     callers, caller_pods = [], []
     if not ps:                     # nothing running (scaled to zero): read the callers that are not ready
@@ -150,11 +153,11 @@ def evidence_text(ev: dict) -> str:
         lines.append(f"target has 0 pods (scaled down); callers failing readiness: {', '.join(f['callers_not_ready'])}")
     if reasons or f["exit_codes"]:
         lines.append(f"k8s reasons: {', '.join(reasons) or 'none'}; exit codes: {f['exit_codes']}")
-    if "OOMKilled" in reasons or 137 in f.get("exit_codes", []):
+    if "OOMKilled" in reasons:
         lines.append(f"memory limit {f['memory_limit']}")
     elif any(r in ("ErrImagePull", "ImagePullBackOff", "InvalidImageName") for r in reasons):
         lines.append(f"image {f['image']}")
-    elif not reasons:
+    elif not reasons or any("probe failed" in e.lower() for e in ev.get("events", [])):
         lines.append(f"image {f['image']}; readiness {f['readiness_path']}; liveness {f['liveness_path']}")
 
     bad_names = {p["name"] for p in bad_pods}

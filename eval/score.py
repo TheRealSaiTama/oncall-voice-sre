@@ -22,6 +22,7 @@ def plain(snap, provider: str | None = None):
     if cfg.provider == "groq":
         from openai import OpenAI, RateLimitError
         client = OpenAI(api_key=cfg.api_key, base_url=cfg.base_url or "https://api.groq.com/openai/v1")
+        kwargs = {"reasoning_effort": "low"} if "gpt-oss" in cfg.model else {}
         for attempt in range(4):
             try:
                 t0 = time.time()
@@ -30,6 +31,7 @@ def plain(snap, provider: str | None = None):
                     messages=[{"role": "user", "content": prompt}],
                     temperature=0,
                     response_format={"type": "json_object"},
+                    **kwargs,
                 )
                 break
             except RateLimitError:
