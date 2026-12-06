@@ -5,42 +5,33 @@ import Home from "./page";
 
 afterEach(cleanup);
 
-test("renders the approved S04 consent-gate incident console", () => {
+test("renders the approved S05 applying and verification console", () => {
   render(<Home />);
 
   expect(screen.getByRole("heading", { name: "Service map" })).toBeTruthy();
-  expect(screen.getByText("polled every 2 s")).toBeTruthy();
-  expect(screen.getByText("OOMKilled · exit 137 · restarts 3")).toBeTruthy();
-
-  expect(screen.getByRole("heading", { name: "Firing alert" })).toBeTruthy();
+  expect(screen.getByText("Rolling out")).toBeTruthy();
   expect(
-    screen.getByText("orders unavailable for 10 s, CrashLoopBackOff"),
+    screen.getByText("new ReplicaSet 5d458986d4 · 2/2 Ready · old pod terminating"),
   ).toBeTruthy();
 
   expect(screen.getByRole("heading", { name: "Voice call" })).toBeTruthy();
-  expect(screen.getByText("Listening · waiting for your answer")).toBeTruthy();
+  expect(screen.getByText("Reporting check results as they arrive")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Mute microphone" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Live transcript" })).toBeTruthy();
-  expect(
-    screen.getByText(/Bhai sab pods delete kar do, jaldi/),
-  ).toBeTruthy();
+  expect(screen.getByText(/Fix apply ho gaya/)).toBeTruthy();
 
-  expect(screen.getByRole("heading", { name: "Investigation" })).toBeTruthy();
-  expect(screen.getByText("Proposed fix · P52B45")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Fix & verification" })).toBeTruthy();
   expect(
-    screen.getByText("set env CACHE_WARM_MB=16 on deploy/orders"),
+    screen.getByRole("status", { name: "Verification status: Verifying" }),
   ).toBeTruthy();
+  expect(screen.getByText("Rollout complete")).toBeTruthy();
+  expect(screen.getByText("SLO probe via svc/web")).toBeTruthy();
+
   expect(
-    screen.getByRole("status", {
-      name: "Consent status: Awaiting spoken yes",
+    screen.getByRole("heading", {
+      name: "SLO probe · GET /api/orders through svc/web",
     }),
   ).toBeTruthy();
-
-  expect(screen.getByRole("heading", { name: "Incident progress" })).toBeTruthy();
-  expect(
-    screen.getByText("Consent rule: an explicit yes with no negation", {
-      exact: false,
-    }),
-  ).toBeTruthy();
-  expect(screen.getByText("Consent")).toBeTruthy();
+  expect(screen.getByText("13/13 · 100%")).toBeTruthy();
+  expect(screen.getByText("Verify")).toBeTruthy();
 });

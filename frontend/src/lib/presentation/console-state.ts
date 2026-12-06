@@ -122,7 +122,7 @@ export interface IncomingCallPresentation {
   declineExplanation: string;
 }
 
-export type InvestigationPodState = "healthy" | "failed";
+export type InvestigationPodState = "healthy" | "failed" | "terminating";
 export type InvestigationServiceDetailTone = "warning" | "failure" | "muted";
 
 export interface InvestigationServicePresentation extends ServicePresentation {
@@ -340,6 +340,69 @@ export interface ConsentConsolePresentationState extends ConsolePresentationStat
   incident: ConsentActiveIncidentPresentation;
 }
 
+export type VerificationProgressState = "complete" | "running";
+
+export interface VerificationCheckPresentation {
+  label: string;
+  status: VerificationProgressState;
+  value: string;
+}
+
+export interface RecoveryMetricPresentation {
+  label: string;
+  value: string;
+  tone: PresentationStatusTone;
+  progressPercent?: number;
+}
+
+export interface VerificationPresentation {
+  title: string;
+  status: StatusPresentation;
+  consentId: string;
+  consentStatus: StatusPresentation;
+  consentVerdict: string;
+  consentActor: string;
+  consentTimestamp: string;
+  patchHash: string;
+  appliedChange: readonly string[];
+  healthChecks: readonly VerificationCheckPresentation[];
+  recoveryNotice: string;
+  podRestartWindow: {
+    title: string;
+    status: VerificationProgressState;
+    progressPercent: number;
+    podResults: readonly { podName: string; result: string }[];
+    completionLabel: string;
+  };
+  sloProbe: {
+    title: string;
+    threshold: string;
+    completedRequests: number;
+    totalRequests: number;
+    metrics: readonly RecoveryMetricPresentation[];
+  };
+}
+
+export interface VerificationActiveIncidentPresentation extends Omit<
+  ActiveIncidentPresentation,
+  "firingAlert" | "investigation"
+> {
+  verification: VerificationPresentation;
+}
+
+export interface VerificationConsolePresentationState extends ConsolePresentationState {
+  activeView: "incident";
+  workflowStage: "verify";
+  services: readonly InvestigationServicePresentation[];
+  navigation: readonly NavigationItemPresentation[];
+  brandName: string;
+  avatarLabel: string;
+  avatarInitials: string;
+  environment: string;
+  consoleStatuses: readonly StatusPresentation[];
+  incident: VerificationActiveIncidentPresentation;
+}
+
 export interface ConsolePresentationState {
   activeView: ConsoleView;
   workflowStage: WorkflowStage;
@@ -428,8 +491,11 @@ export type ConsentConsoleIntent =
   | ApproveProposalIntent
   | RefuseProposalIntent;
 
+export type VerificationConsoleIntent = InvestigationConsoleIntent;
+
 export type ConsoleIntent =
   | ConsentConsoleIntent
+  | VerificationConsoleIntent
   | DeclineCallIntent
   | OpenVoiceClientIntent
   | ReviewProposalIntent

@@ -1,6 +1,6 @@
-import { ConsentConsole } from "@/components/console/consent-console";
-import { s04LocalPresentationProvider } from "@/lib/presentation/s04-local-provider";
+import { VerifyingConsole } from "@/components/console/verifying-console";
+import { s05LocalPresentationProvider } from "@/lib/presentation/s05-local-provider";
 
 export default function Home() {
-  return <ConsentConsole state={s04LocalPresentationProvider.getState()} />;
+  return <VerifyingConsole state={s05LocalPresentationProvider.getState()} />;
 }
