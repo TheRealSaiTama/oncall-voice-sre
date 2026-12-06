@@ -2,12 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import type { ConsoleIntent } from "@/lib/presentation/console-state";
+import type {
+  EvidenceIntent,
+  EvidencePresentation,
+} from "@/lib/presentation/console-state";
 
 import { StatusChip } from "./console-primitives";
 
 type EvidenceDrawerProps = {
-  onIntent?: (intent: ConsoleIntent) => void;
+  evidence: EvidencePresentation;
+  onIntent?: (intent: EvidenceIntent) => void;
 };
 
 const focusableSelector = [
@@ -19,7 +23,30 @@ const focusableSelector = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
-export function EvidenceDrawer({ onIntent }: EvidenceDrawerProps) {
+function HighlightedCode({
+  highlights,
+  value,
+}: {
+  highlights: readonly string[];
+  value: string;
+}) {
+  if (highlights.length === 0) {
+    return value;
+  }
+
+  const expression = new RegExp(
+    `(${highlights
+      .map((highlight) => highlight.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|")})`,
+    "g",
+  );
+
+  return value.split(expression).map((part, index) =>
+    highlights.includes(part) ? <mark key={`${part}-${index}`}>{part}</mark> : part,
+  );
+}
+
+export function EvidenceDrawer({ evidence, onIntent }: EvidenceDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [returnNotice, setReturnNotice] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -38,10 +65,10 @@ export function EvidenceDrawer({ onIntent }: EvidenceDrawerProps) {
     return () => window.cancelAnimationFrame(frame);
   }, [isOpen]);
 
-  function recordIntent(type: "open-evidence" | "close-evidence") {
+  function recordIntent(type: EvidenceIntent["type"]) {
     onIntent?.({
       type,
-      payload: { collectionId: "D7F3A1" },
+      payload: { collectionId: evidence.collectionId },
     });
   }
 
@@ -103,19 +130,17 @@ export function EvidenceDrawer({ onIntent }: EvidenceDrawerProps) {
           <span className="sr-only">Open evidence drawer</span>
         </button>
         <div className="investigation-card__heading">
-          <h3>① Evidence collected</h3>
-          <span className="mono">1.2 s</span>
+          <h3>① {evidence.title}</h3>
+          <span className="mono">{evidence.duration}</span>
         </div>
         <div className="investigation-evidence-tags" aria-label="Evidence summary">
-          <StatusChip><span className="mono">2 pods</span></StatusChip>
-          <StatusChip><span className="mono">14 events</span></StatusChip>
-          <StatusChip><span className="mono">40 log lines</span></StatusChip>
-          <StatusChip><span className="mono">rollout history</span></StatusChip>
-          <StatusChip><span className="mono">config drift vs last-good</span></StatusChip>
+          {evidence.summaryTags.map((tag) => (
+            <StatusChip key={tag}><span className="mono">{tag}</span></StatusChip>
+          ))}
         </div>
-        <pre className="investigation-code">k8s reasons: <mark>OOMKilled</mark>, CrashLoopBackOff; exit codes: [<mark>137</mark>]{"\n"}memory limit 128Mi; image python:3.12-slim</pre>
+        <pre className="investigation-code"><HighlightedCode highlights={evidence.summaryHighlights} value={evidence.summaryCode} /></pre>
         <span className="sr-only" id="evidence-trigger-description">
-          Open the evidence drawer for collection D7F3A1.
+          Open the evidence drawer for collection {evidence.collectionId}.
         </span>
       </article>
 
@@ -156,47 +181,38 @@ export function EvidenceDrawer({ onIntent }: EvidenceDrawerProps) {
 
             <div className="evidence-drawer__body" id="evidence-drawer-description">
               <div className="evidence-drawer__summary">
-                <StatusChip tone="green">Evidence collected</StatusChip>
-                <span className="mono">D7F3A1 · 1.2 s</span>
+                <StatusChip tone={evidence.status.tone}>{evidence.status.label}</StatusChip>
+                <span className="mono">{evidence.collectionId} · {evidence.duration}</span>
               </div>
 
               <section aria-labelledby="evidence-signals-title" className="evidence-drawer__section">
                 <h3 id="evidence-signals-title">Observed signals</h3>
                 <dl className="evidence-drawer__facts">
-                  <div>
-                    <dt>Pods</dt>
-                    <dd><span className="mono">2</span> inspected</dd>
-                  </div>
-                  <div>
-                    <dt>Events</dt>
-                    <dd><span className="mono">14</span> collected</dd>
-                  </div>
-                  <div>
-                    <dt>Logs</dt>
-                    <dd><span className="mono">40</span> lines collected</dd>
-                  </div>
+                  {evidence.observedSignals.map((signal) => (
+                    <div key={signal.label}>
+                      <dt>{signal.label}</dt>
+                      <dd className="mono">{signal.value}</dd>
+                    </div>
+                  ))}
                 </dl>
-                <pre className="investigation-code">orders-5d458986d4-p7h49 reason=<mark>OOMKilled</mark>{"\n"}exitCode=<mark>137</mark> · CrashLoopBackOff</pre>
+                <pre className="investigation-code"><HighlightedCode highlights={evidence.signalHighlights} value={evidence.signalCode} /></pre>
               </section>
 
               <section aria-labelledby="evidence-context-title" className="evidence-drawer__section">
                 <h3 id="evidence-context-title">Change context</h3>
                 <ul className="evidence-drawer__list">
-                  <li><span>Rollout history</span><strong className="mono">rev 4</strong></li>
-                  <li><span>Config drift</span><strong className="mono">CACHE_WARM_MB 16 → 256</strong></li>
-                  <li><span>Memory limit</span><strong className="mono">128Mi</strong></li>
-                  <li><span>Container image</span><strong className="mono">python:3.12-slim</strong></li>
+                  {evidence.changeContext.map((item) => (
+                    <li key={item.label}><span>{item.label}</span><strong className="mono">{item.value}</strong></li>
+                  ))}
                 </ul>
               </section>
 
-              <p className="evidence-drawer__note">
-                Evidence is presented from local reference state only. No cluster action is available from this drawer.
-              </p>
+              <p className="evidence-drawer__note">{evidence.localOnlyNotice}</p>
             </div>
 
             <footer className="evidence-drawer__footer">
               <button className="button button--primary" onClick={closeDrawer} type="button">
-                Return to incident
+                {evidence.returnLabel}
               </button>
             </footer>
           </aside>

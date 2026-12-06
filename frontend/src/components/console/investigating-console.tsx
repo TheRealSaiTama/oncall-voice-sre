@@ -1,68 +1,61 @@
+"use client";
+
+import type {
+  InvestigationConsoleIntent,
+  InvestigationConsolePresentationState,
+} from "@/lib/presentation/console-state";
+
 import { Button, ConsoleShell, Panel, StatusChip } from "./console-primitives";
 import { EvidenceDrawer } from "./evidence-drawer";
 
-const services = [
-  {
-    name: "web",
-    image: "nginx:1.27-alpine",
-    status: "Healthy",
-    tone: "green" as const,
-    detail: "200 OK but /api/orders 502",
-    detailTone: "warning",
-    pods: ["healthy"],
-  },
-  {
-    name: "orders",
-    image: "python:3.12-slim",
-    status: "Down",
-    tone: "red" as const,
-    detail: "orders-…-p7h49 CrashLoopBackOff · restarts 1",
-    detailTone: "failure",
-    pods: ["failed", "healthy"],
-  },
-  {
-    name: "redis",
-    image: "redis:7-alpine",
-    status: "Healthy",
-    tone: "green" as const,
-    detail: "PING +PONG",
-    detailTone: "muted",
-    pods: ["healthy"],
-  },
-];
+type InvestigatingConsoleProps = {
+  state: InvestigationConsolePresentationState;
+  onIntent?: (intent: InvestigationConsoleIntent) => void;
+};
 
-const workflowSteps = [
-  { label: "Alert", state: "complete", value: "✓" },
-  { label: "Call", state: "complete", value: "✓" },
-  { label: "Investigate", state: "current", value: "3" },
-  { label: "Propose", state: "upcoming", value: "4" },
-  { label: "Consent", state: "upcoming", value: "5" },
-  { label: "Apply", state: "upcoming", value: "6" },
-  { label: "Verify", state: "upcoming", value: "7" },
-];
+export function InvestigatingConsole({ state, onIntent }: InvestigatingConsoleProps) {
+  const { incident } = state;
 
-export function InvestigatingConsole() {
+  function handleNavigation(href: string) {
+    onIntent?.({ type: "navigate", payload: { href } });
+  }
+
+  function handleMute() {
+    onIntent?.({ type: "toggle-mute", payload: { incidentId: incident.id } });
+  }
+
+  function handleEndCall() {
+    onIntent?.({ type: "end-call", payload: { incidentId: incident.id } });
+  }
+
   return (
     <ConsoleShell>
       <header className="topbar">
-        <a className="brand" href="#incident-console" aria-label="OnCall Voice SRE console home">
+        <a className="brand" href="#incident-console" aria-label={`${state.brandName} console home`}>
           <span className="brand__mark" aria-hidden="true">OC</span>
-          <span>OnCall Voice SRE</span>
+          <span>{state.brandName}</span>
         </a>
         <nav className="topnav" aria-label="Primary navigation">
-          <a className="topnav__item topnav__item--active" aria-current="page" href="#incident-console">Console</a>
-          <a className="topnav__item" href="#incidents">Incidents</a>
-          <a className="topnav__item" href="#replays">Replays</a>
-          <a className="topnav__item" href="#policy">Policy</a>
+          {state.navigation.map((item) => (
+            <a
+              aria-current={item.isActive ? "page" : undefined}
+              className={`topnav__item${item.isActive ? " topnav__item--active" : ""}`}
+              href={item.href}
+              key={item.label}
+              onClick={() => handleNavigation(item.href)}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
         <div className="topbar__status" aria-label="Live incident status">
-          <StatusChip><span className="mono">kind-oncall · ns/shop</span></StatusChip>
-          <StatusChip tone="green">SIE · 9/9 models</StatusChip>
-          <StatusChip tone="green">Voice ready</StatusChip>
-          <StatusChip tone="blue">LIVE</StatusChip>
-          <StatusChip tone="red"><span className="mono">INC-1205-2222</span></StatusChip>
-          <span className="incident-clock investigating-clock">00:00:13</span>
-          <span className="avatar" aria-label="Neeraj Kumar">NK</span>
+          <StatusChip><span className="mono">{state.environment}</span></StatusChip>
+          {state.consoleStatuses.map((status) => (
+            <StatusChip key={status.label} tone={status.tone}>{status.label}</StatusChip>
+          ))}
+          <StatusChip tone="red"><span className="mono">{incident.id}</span></StatusChip>
+          <span className="incident-clock investigating-clock">{incident.elapsedTime}</span>
+          <span className="avatar" aria-label={state.avatarLabel}>{state.avatarInitials}</span>
         </div>
       </header>
 
@@ -71,23 +64,23 @@ export function InvestigatingConsole() {
           <Panel className="investigating-service-map" aria-labelledby="service-map-title">
             <header className="panel__header">
               <h2 id="service-map-title">Service map</h2>
-              <span className="investigating-poll-label mono">polled every 2 s</span>
+              <span className="investigating-poll-label mono">{incident.pollLabel}</span>
             </header>
             <div className="investigating-service-flow">
-              {services.map((service, index) => (
-                <div key={service.name}>
+              {state.services.map((service, index) => (
+                <div key={service.id}>
                   {index > 0 && <span aria-hidden="true" className={`investigating-service-link${service.name === "redis" ? " investigating-service-link--failure" : ""}`} />}
-                  <article className={`investigating-service-card investigating-service-card--${service.tone}`}>
+                  <article className={`investigating-service-card investigating-service-card--${service.status.tone}`}>
                     <div className="investigating-service-heading">
                       <div>
                         <h3>{service.name}</h3>
                         <p className="mono">{service.image}</p>
                       </div>
-                      <StatusChip tone={service.tone}>{service.status}</StatusChip>
+                      <StatusChip tone={service.status.tone}>{service.status.label}</StatusChip>
                     </div>
                     <div className="pods" aria-label={`${service.name} pod status`}>
                       {service.pods.map((pod, podIndex) => (
-                        <span className={`pod pod--${pod}`} key={`${service.name}-${podIndex}`} aria-hidden="true" />
+                        <span className={`pod pod--${pod}`} key={`${service.id}-${podIndex}`} aria-hidden="true" />
                       ))}
                     </div>
                     <p className={`investigating-service-detail investigating-service-detail--${service.detailTone}`}>{service.detail}</p>
@@ -100,11 +93,11 @@ export function InvestigatingConsole() {
           <Panel className="firing-alert" aria-labelledby="firing-alert-title">
             <header className="panel__header">
               <h2 id="firing-alert-title">Firing alert</h2>
-              <StatusChip tone="red"><span className="mono">P1</span></StatusChip>
+              <StatusChip tone="red"><span className="mono">{incident.firingAlert.severity}</span></StatusChip>
             </header>
             <div className="firing-alert__body">
-              <p>orders unavailable for 10 s, CrashLoopBackOff</p>
-              <span className="mono">since 20:22:20 · fired 20:22:31</span>
+              <p>{incident.firingAlert.summary}</p>
+              <span className="mono">{incident.firingAlert.timing}</span>
             </div>
           </Panel>
         </aside>
@@ -113,8 +106,8 @@ export function InvestigatingConsole() {
           <header className="panel__header">
             <h2 id="voice-call-title">Voice call</h2>
             <div className="voice-call-header-status">
-              <StatusChip><span className="mono">WebRTC · 48 kHz</span></StatusChip>
-              <StatusChip><span className="mono">turn latency 0.9 s</span></StatusChip>
+              <StatusChip><span className="mono">{incident.voiceCall.transportLabel}</span></StatusChip>
+              <StatusChip><span className="mono">{incident.voiceCall.latencyLabel}</span></StatusChip>
             </div>
           </header>
           <div className="voice-orb-section">
@@ -124,86 +117,78 @@ export function InvestigatingConsole() {
               <span className="voice-orb-ring voice-orb-ring--far" />
               <span className="voice-orb" />
             </div>
-            <p className="voice-orb-state">Thinking · running a tool</p>
-            <p className="voice-orb-summary">Reading pods, events, logs and the last rollout</p>
+            <p className="voice-orb-state">{incident.voiceCall.activityLabel}</p>
+            <p className="voice-orb-summary">{incident.voiceCall.activitySummary}</p>
           </div>
           <div className="voice-call-controls" aria-label="Voice call controls">
-            <Button size="small" aria-label="Mute microphone">🎙 Mute</Button>
-            <Button size="small">EN subtitles: on</Button>
-            <Button size="small" variant="danger" aria-label="Hang up call">☏ Hang up</Button>
+            <Button size="small" aria-label="Mute microphone" onClick={handleMute}>{incident.voiceCall.muteLabel}</Button>
+            <Button size="small">{incident.voiceCall.subtitlesLabel}</Button>
+            <Button size="small" variant="danger" aria-label="Hang up call" onClick={handleEndCall}>{incident.voiceCall.hangUpLabel}</Button>
           </div>
           <section className="transcript" aria-labelledby="transcript-title">
             <header className="transcript__header">
-              <h2 id="transcript-title">Live transcript</h2>
-              <span>Mic on · Hinglish (hi-IN) · Sarvam TTS</span>
+              <h2 id="transcript-title">{incident.voiceCall.transcriptLabel}</h2>
+              <span>{incident.voiceCall.transcriptContext}</span>
             </header>
-            <div className="transcript-message">
-              <span className="transcript-speaker transcript-speaker--agent" aria-label="OnCall agent">AI</span>
-              <div>
-                <p className="transcript-meta">OnCall agent · 20:22:32</p>
-                <p className="transcript-bubble">Namaste Neeraj. <strong>orders</strong> service down hai, 10 second se CrashLoopBackOff mein hai. Main check kar raha hoon, ek second.<span>orders is down, crash-looping for 10 s. Checking now.</span></p>
+            {incident.transcript.map((turn) => (
+              <div className="transcript-message" key={turn.id}>
+                <span className={`transcript-speaker transcript-speaker--${turn.speaker}`} aria-label={turn.speakerLabel}>{turn.speakerInitials}</span>
+                <div>
+                  <p className="transcript-meta">{turn.speakerLabel} · {turn.timestamp}</p>
+                  <p className="transcript-bubble">{turn.text}{turn.translation && <span>{turn.translation}</span>}</p>
+                </div>
               </div>
-            </div>
-            <div className="transcript-message">
-              <span className="transcript-speaker transcript-speaker--engineer" aria-label="Neeraj">NK</span>
-              <div>
-                <p className="transcript-meta">Neeraj (on-call) · 20:22:35</p>
-                <p className="transcript-bubble">Haan bolo, kya hua?<span>Yes, tell me, what happened?</span></p>
-              </div>
-            </div>
-            <p className="investigating-tool mono">◌ investigate(deployment=&quot;orders&quot;) · running 1.4 s</p>
+            ))}
+            <p className="investigating-tool mono">{incident.voiceCall.toolActivity}</p>
           </section>
         </Panel>
 
         <Panel as="aside" className="investigation-panel" aria-labelledby="investigation-title">
           <header className="panel__header">
-            <h2 id="investigation-title">Investigation</h2>
-            <StatusChip tone="amber"><span className="mono">D7F3A1 · in progress</span></StatusChip>
+            <h2 id="investigation-title">{incident.investigation.title}</h2>
+            <StatusChip tone={incident.investigation.collectionStatus.tone}><span className="mono">{incident.investigation.collectionStatus.label}</span></StatusChip>
           </header>
           <div className="investigation-panel__body">
-            <EvidenceDrawer />
-            <article className="investigation-card investigation-card--current">
-              <div className="investigation-card__heading">
-                <h3>② Failure type · SIE GLiClass</h3>
-                <StatusChip tone="amber">classifying…</StatusChip>
-              </div>
-              <div className="investigation-skeletons" aria-label="Classification in progress">
-                <span /><span /><span />
-              </div>
-            </article>
-            {[
-              ["③ Root error line · Qwen3-Reranker", "wide"],
-              ["④ Key values · GLiNER", "medium"],
-              ["⑤ Runbook & postmortem · bge-m3 + rerank", "large"],
-              ["⑥ Proposed fix", "short"],
-            ].map(([label, width], index) => (
-              <article className={`investigation-card investigation-card--pending investigation-card--pending-${index + 1}`} key={label}>
-                <h3>{label}</h3>
-                <span className={`investigation-skeleton investigation-skeleton--${width}`} />
-              </article>
-            ))}
+            <EvidenceDrawer evidence={incident.investigation.evidence} onIntent={onIntent} />
+            {incident.investigation.steps.map((step, index) =>
+              step.state === "current" ? (
+                <article className="investigation-card investigation-card--current" key={step.id}>
+                  <div className="investigation-card__heading">
+                    <h3>{step.label}</h3>
+                    {step.status && <StatusChip tone={step.status.tone}>{step.status.label}</StatusChip>}
+                  </div>
+                  <div className="investigation-skeletons" aria-label="Classification in progress">
+                    {step.skeletonWidths?.map((width, skeletonIndex) => <span className={`investigation-skeleton investigation-skeleton--${width}`} key={`${step.id}-${skeletonIndex}`} />)}
+                  </div>
+                </article>
+              ) : (
+                <article className={`investigation-card investigation-card--pending investigation-card--pending-${index}`} key={step.id}>
+                  <h3>{step.label}</h3>
+                  {step.skeletonWidths?.map((width, skeletonIndex) => <span className={`investigation-skeleton investigation-skeleton--${width}`} key={`${step.id}-${skeletonIndex}`} />)}
+                </article>
+              ),
+            )}
           </div>
         </Panel>
 
         <Panel as="section" className="workflow-rail" aria-labelledby="workflow-title">
           <header className="workflow-rail__header">
-            <h2 id="workflow-title">Incident progress</h2>
-            <p>Writes are locked until you say yes · every step lands in <span className="mono">runs/audit.jsonl</span></p>
+            <h2 id="workflow-title">{incident.progressTitle}</h2>
+            <p>{incident.progressNotice}</p>
           </header>
           <ol className="workflow-steps">
-            {workflowSteps.map((step, index) => (
+            {incident.workflowSteps.map((step, index) => (
               <li className={`workflow-step workflow-step--${step.state}`} key={step.label}>
                 <span className="workflow-step__number">{step.value}</span>
                 <span>{step.label}</span>
-                {index < workflowSteps.length - 1 && <span className={`workflow-step__line${step.state === "complete" ? " workflow-step__line--complete" : ""}`} aria-hidden="true" />}
+                {index < incident.workflowSteps.length - 1 && <span className={`workflow-step__line${step.state === "complete" ? " workflow-step__line--complete" : ""}`} aria-hidden="true" />}
               </li>
             ))}
           </ol>
           <dl className="workflow-metrics">
-            <div><dt>Alert → call</dt><dd className="mono">1.1 s</dd></div>
-            <div><dt>Time in incident</dt><dd className="mono">13 s</dd></div>
-            <div><dt>Tool calls</dt><dd className="mono">1</dd></div>
-            <div><dt>Blocked requests</dt><dd className="mono">0</dd></div>
+            {incident.workflowMetrics.map((metric) => (
+              <div key={metric.label}><dt>{metric.label}</dt><dd className="mono">{metric.value}</dd></div>
+            ))}
           </dl>
         </Panel>
       </div>
