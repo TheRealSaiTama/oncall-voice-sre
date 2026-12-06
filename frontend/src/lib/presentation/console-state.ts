@@ -249,6 +249,9 @@ export interface ReadOnlyCheckPresentation {
 }
 
 export interface AbstentionPresentation {
+  /** An abstained diagnosis must never carry a patch proposal or proposal action. */
+  proposedFix?: never;
+  proposalAction?: never;
   title: string;
   collectionStatus: StatusPresentation;
   cardLabel: string;
