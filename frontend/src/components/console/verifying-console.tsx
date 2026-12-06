@@ -100,7 +100,16 @@ export function VerifyingConsole({ state, onIntent }: VerifyingConsoleProps) {
                   <span className="mono">{pod.podName}</span><strong className="mono">{pod.result}</strong>
                 </div>
               ))}
-              <div aria-label="Pod restart window complete" className="verification-progress"><span /></div>
+              <div
+                aria-label="Pod restart window progress"
+                aria-valuemax={100}
+                aria-valuemin={0}
+                aria-valuenow={verification.podRestartWindow.progressPercent}
+                className={`verification-progress verification-progress--${verification.podRestartWindow.status}`}
+                role="progressbar"
+              >
+                <span style={{ width: `${verification.podRestartWindow.progressPercent}%` }} />
+              </div>
               <p>{verification.podRestartWindow.completionLabel}</p>
             </div>
           </Panel>
@@ -153,7 +162,7 @@ export function VerifyingConsole({ state, onIntent }: VerifyingConsoleProps) {
           </header>
           <div className="verification-panel__body">
             <article className="verification-card verification-card--consent">
-              <div className="verification-card__heading"><h3>Consent · {verification.consentId}</h3><StatusChip tone="green">Approved by voice</StatusChip></div>
+              <div className="verification-card__heading"><h3>Consent · {verification.consentId}</h3><StatusChip tone={verification.consentStatus.tone}>{verification.consentStatus.label}</StatusChip></div>
               <p>“{verification.consentVerdict.split(" → ")[0]}” <span>→ verdict</span> <strong>yes</strong></p>
               <div className="verification-tags"><StatusChip><span className="mono">{verification.patchHash}</span></StatusChip><StatusChip><span className="mono">{verification.consentActor}</span></StatusChip><StatusChip><span className="mono">{verification.consentTimestamp}</span></StatusChip></div>
             </article>
@@ -178,8 +187,23 @@ export function VerifyingConsole({ state, onIntent }: VerifyingConsoleProps) {
             </ol>
           </div>
           <dl className="verification-metrics">
-            <div><dt>Success so far</dt><dd>{verification.sloProbe.successRate}</dd></div>
-            <div><dt>p95 latency</dt><dd>{verification.sloProbe.p95Latency}</dd><span aria-hidden="true"><i /></span></div>
+            {verification.sloProbe.metrics.map((metric) => (
+              <div className={`verification-metric verification-metric--${metric.tone}`} key={metric.label}>
+                <dt>{metric.label}</dt>
+                <dd>{metric.value}</dd>
+                {metric.progressPercent !== undefined && (
+                  <span
+                    aria-label={`${metric.label} threshold usage`}
+                    aria-valuemax={100}
+                    aria-valuemin={0}
+                    aria-valuenow={metric.progressPercent}
+                    role="progressbar"
+                  >
+                    <i style={{ width: `${metric.progressPercent}%` }} />
+                  </span>
+                )}
+              </div>
+            ))}
           </dl>
         </Panel>
       </div>

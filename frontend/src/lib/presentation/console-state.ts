@@ -340,16 +340,26 @@ export interface ConsentConsolePresentationState extends ConsolePresentationStat
   incident: ConsentActiveIncidentPresentation;
 }
 
+export type VerificationProgressState = "complete" | "running";
+
 export interface VerificationCheckPresentation {
   label: string;
-  status: "complete" | "running";
+  status: VerificationProgressState;
   value: string;
+}
+
+export interface RecoveryMetricPresentation {
+  label: string;
+  value: string;
+  tone: PresentationStatusTone;
+  progressPercent?: number;
 }
 
 export interface VerificationPresentation {
   title: string;
   status: StatusPresentation;
   consentId: string;
+  consentStatus: StatusPresentation;
   consentVerdict: string;
   consentActor: string;
   consentTimestamp: string;
@@ -359,6 +369,8 @@ export interface VerificationPresentation {
   recoveryNotice: string;
   podRestartWindow: {
     title: string;
+    status: VerificationProgressState;
+    progressPercent: number;
     podResults: readonly { podName: string; result: string }[];
     completionLabel: string;
   };
@@ -367,8 +379,7 @@ export interface VerificationPresentation {
     threshold: string;
     completedRequests: number;
     totalRequests: number;
-    successRate: string;
-    p95Latency: string;
+    metrics: readonly RecoveryMetricPresentation[];
   };
 }
 

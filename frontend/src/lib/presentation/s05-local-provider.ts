@@ -106,6 +106,7 @@ const s05PresentationState = {
       title: "Fix & verification",
       status: { label: "Verifying", tone: "amber" },
       consentId: "P52B45",
+      consentStatus: { label: "Approved by voice", tone: "green" },
       consentVerdict: "haan apply kar do → verdict yes",
       consentActor: "who: on-call",
       consentTimestamp: "20:22:51",
@@ -119,11 +120,18 @@ const s05PresentationState = {
         { label: "Rollout complete", status: "complete", value: "6.1 s" },
         { label: "Every pod Ready", status: "complete", value: "2 / 2" },
         { label: "Restarts flat for 20 s", status: "complete", value: "0 → 0" },
-        { label: "SLO probe via svc/web", status: "running", value: "13 / 20 requests" },
+        {
+          label: "SLO probe via svc/web",
+          status: "running",
+          value: "13 / 20 requests",
+        },
       ],
-      recoveryNotice: "“Fixed” means all four pass. The model saying it is fixed does not count.",
+      recoveryNotice:
+        "“Fixed” means all four pass. The model saying it is fixed does not count.",
       podRestartWindow: {
         title: "Pod restarts · 20 s window",
+        status: "complete",
+        progressPercent: 100,
         podResults: [
           { podName: "orders-5d458986d4-dzv84", result: "0 → 0" },
           { podName: "orders-5d458986d4-p7h49", result: "0 → 0" },
@@ -135,8 +143,15 @@ const s05PresentationState = {
         threshold: "needs ≥ 95% 200 OK and p95 ≤ 500 ms",
         completedRequests: 13,
         totalRequests: 20,
-        successRate: "13/13 · 100%",
-        p95Latency: "15.6 ms / 500",
+        metrics: [
+          { label: "Success so far", value: "13/13 · 100%", tone: "green" },
+          {
+            label: "p95 latency",
+            value: "15.6 ms / 500",
+            tone: "green",
+            progressPercent: 4,
+          },
+        ],
       },
     },
   },
