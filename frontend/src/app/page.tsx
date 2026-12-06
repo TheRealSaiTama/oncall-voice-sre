@@ -1,6 +1,6 @@
-import { IncidentReportConsole } from "@/components/console/incident-report-console";
-import { s06LocalPresentationProvider } from "@/lib/presentation/s06-local-provider";
+import { AbstentionConsole } from "@/components/console/abstention-console";
+import { s07LocalPresentationProvider } from "@/lib/presentation/s07-local-provider";
 
 export default function Home() {
-  return <IncidentReportConsole state={s06LocalPresentationProvider.getState()} />;
+  return <AbstentionConsole state={s07LocalPresentationProvider.getState()} />;
 }

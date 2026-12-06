@@ -237,6 +237,58 @@ export interface ActiveIncidentPresentation {
   workflowMetrics: readonly WorkflowMetricPresentation[];
 }
 
+export interface AbstentionScorePresentation {
+  label: string;
+  score: number;
+  tone: "amber" | "neutral";
+}
+
+export interface ReadOnlyCheckPresentation {
+  id: string;
+  label: string;
+}
+
+export interface AbstentionPresentation {
+  title: string;
+  collectionStatus: StatusPresentation;
+  cardLabel: string;
+  noFixStatus: StatusPresentation;
+  headline: string;
+  scores: readonly AbstentionScorePresentation[];
+  policyRules: readonly {
+    label: string;
+    value: string;
+    result: "fail" | "agrees";
+  }[];
+  writesLockedTitle: string;
+  writesLockedDetail: string;
+  readOnlyChecksTitle: string;
+  readOnlyChecks: readonly ReadOnlyCheckPresentation[];
+  readOnlyChecksNotice: string;
+  evidenceTitle: string;
+  evidenceLines: readonly string[];
+}
+
+export interface AbstentionActiveIncidentPresentation extends Omit<
+  ActiveIncidentPresentation,
+  "investigation"
+> {
+  investigation: AbstentionPresentation;
+}
+
+export interface AbstentionConsolePresentationState extends ConsolePresentationState {
+  activeView: "incident";
+  workflowStage: "abstained";
+  services: readonly InvestigationServicePresentation[];
+  navigation: readonly NavigationItemPresentation[];
+  brandName: string;
+  avatarLabel: string;
+  avatarInitials: string;
+  environment: string;
+  consoleStatuses: readonly StatusPresentation[];
+  incident: AbstentionActiveIncidentPresentation;
+}
+
 export interface ConsentClassificationPresentation {
   label: string;
   agreement: StatusPresentation;
@@ -562,7 +614,17 @@ export type ConsentConsoleIntent =
 
 export type VerificationConsoleIntent = InvestigationConsoleIntent;
 
+export interface RunReadOnlyCheckIntent {
+  type: "run-read-only-check";
+  payload: { incidentId: string; checkId: string };
+}
+
+export type AbstentionConsoleIntent =
+  | InvestigationConsoleIntent
+  | RunReadOnlyCheckIntent;
+
 export type ConsoleIntent =
+  | AbstentionConsoleIntent
   | ConsentConsoleIntent
   | VerificationConsoleIntent
   | DeclineCallIntent
