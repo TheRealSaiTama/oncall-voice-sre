@@ -2838,3 +2838,26 @@ th {
     grid-template-columns: 1fr;
   }
 }
+
+.recorded-run {
+  display: block;
+  width: 100%;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.recorded-run:hover {
+  border-color: rgb(167 139 250 / 65%);
+}
+.recorded-run:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+.replay-presentation-state {
+  margin: 9px 0 0;
+  color: var(--violet);
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: center;
+}

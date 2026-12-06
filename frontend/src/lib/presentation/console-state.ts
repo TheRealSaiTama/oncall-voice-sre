@@ -538,8 +538,11 @@ export interface ReplayTimelineMarkerPresentation {
   labelPosition: ReplayTimelineMarkerLabelPosition;
 }
 
+export type ReplayPlaybackSpeed = 0.5 | 1 | 2;
+
 export interface ReplaySpeedControlPresentation {
   label: string;
+  speed: ReplayPlaybackSpeed;
   isSelected: boolean;
 }
 
@@ -586,8 +589,10 @@ export interface ReplayPresentation {
   speedControls: readonly ReplaySpeedControlPresentation[];
   jumpLabel: string;
   previousLabel: string;
+  playLabel: string;
   pauseLabel: string;
   nextLabel: string;
+  isPlaying: boolean;
   progressPercent: number;
   readOnlyNotice: string;
   timelineMarkers: readonly ReplayTimelineMarkerPresentation[];
@@ -656,22 +661,33 @@ export interface ReviewProposalIntent {
 
 export interface SelectReplayIntent {
   type: "select-replay";
-  payload?: Readonly<Record<string, unknown>>;
+  payload: { replayId: string } | { incidentId: string };
+}
+
+export interface SetReplaySpeedIntent {
+  type: "set-replay-speed";
+  payload: { replayId: string; speed: ReplayPlaybackSpeed };
 }
 
 export interface PlayReplayIntent {
   type: "play-replay";
-  payload?: Readonly<Record<string, unknown>>;
+  payload: { replayId: string; speed: ReplayPlaybackSpeed };
 }
 
 export interface PauseReplayIntent {
   type: "pause-replay";
-  payload?: Readonly<Record<string, unknown>>;
+  payload: { replayId: string };
 }
+
+export type ReplaySeekDestination = "previous-event" | "next-event" | "verify";
 
 export interface SeekReplayIntent {
   type: "seek-replay";
-  payload?: Readonly<Record<string, unknown>>;
+  payload: {
+    replayId: string;
+    destination: ReplaySeekDestination;
+    positionPercent: number;
+  };
 }
 
 export interface ViewPostmortemIntent {
@@ -721,6 +737,13 @@ export type AbstentionConsoleIntent =
   | InvestigationConsoleIntent
   | RunReadOnlyCheckIntent;
 
+export type ReplayConsoleIntent =
+  | SelectReplayIntent
+  | SetReplaySpeedIntent
+  | PlayReplayIntent
+  | PauseReplayIntent
+  | SeekReplayIntent;
+
 export type ConsoleIntent =
   | AbstentionConsoleIntent
   | ConsentConsoleIntent
@@ -729,10 +752,7 @@ export type ConsoleIntent =
   | OpenVoiceClientIntent
   | ReviewProposalIntent
   | ReportConsoleIntent
-  | SelectReplayIntent
-  | PlayReplayIntent
-  | PauseReplayIntent
-  | SeekReplayIntent;
+  | ReplayConsoleIntent;
 
 export interface ConsolePresentationProvider<
   TState extends ConsolePresentationState,
