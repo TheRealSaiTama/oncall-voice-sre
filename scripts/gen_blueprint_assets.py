@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "assets" / "blueprint"
 FONT = "ui-monospace,'SF Mono','Cascadia Mono','Segoe UI Mono',Consolas,'Liberation Mono',Menlo,monospace"
-REV = "e51bb81"
+REV = "3bbbada"
 
 THEMES = {
     "light": {"bg": "#f2efe6", "minor": "#e5e0d2", "major": "#d6cfbb", "line": "#1d4f91", "ink": "#13233d",
