@@ -5,13 +5,11 @@ import Home from "./page";
 
 afterEach(cleanup);
 
-test("renders the approved S07 uncertain-diagnosis console", () => {
+test("renders the approved S08 replay console entry point", () => {
   render(<Home />);
 
-  expect(screen.getByRole("heading", { name: "Service map" })).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Voice call" })).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Investigation" })).toBeTruthy();
-  expect(screen.getByText("No fix proposed")).toBeTruthy();
-  expect(screen.getByText("Suggested read-only checks")).toBeTruthy();
-  expect(screen.getByText("Paused at Investigate · abstain rule fired")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Recorded runs" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: /oomkilled · 5 Dec 2026 20:22:20/ })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Console preview at playhead" })).toBeTruthy();
+  expect(screen.getByText("REPLAY · not live")).toBeTruthy();
 });

@@ -16,7 +16,8 @@ export type PresentationStatusTone =
   | "green"
   | "blue"
   | "amber"
-  | "red";
+  | "red"
+  | "violet";
 
 export interface StatusPresentation {
   label: string;
@@ -510,6 +511,100 @@ export interface ReportConsolePresentationState extends ConsolePresentationState
   consoleStatuses: readonly StatusPresentation[];
   incidentId: string;
   report: IncidentReportPresentation;
+}
+
+export interface ReplayRunPresentation {
+  id: string;
+  label: string;
+  outcome: StatusPresentation;
+  dateLabel: string;
+  durationLabel: string;
+  isSelected: boolean;
+}
+
+export type ReplayTimelineMarkerTone =
+  | "amber"
+  | "red"
+  | "orange"
+  | "blue"
+  | "green";
+export type ReplayTimelineMarkerLabelPosition = "above" | "below";
+
+export interface ReplayTimelineMarkerPresentation {
+  id: string;
+  label: string;
+  positionPercent: number;
+  tone: ReplayTimelineMarkerTone;
+  labelPosition: ReplayTimelineMarkerLabelPosition;
+}
+
+export interface ReplaySpeedControlPresentation {
+  label: string;
+  isSelected: boolean;
+}
+
+export interface ReplayPreviewServicePresentation {
+  id: string;
+  name: string;
+  pods: readonly InvestigationPodState[];
+  status: StatusPresentation;
+}
+
+export interface ReplayPreviewPresentation {
+  title: string;
+  fullScreenLabel: string;
+  serviceMapTitle: string;
+  services: readonly ReplayPreviewServicePresentation[];
+  auditTitle: string;
+  auditEvents: string;
+  transcriptNotice: string;
+  proposedFix: {
+    title: string;
+    command: string;
+    approval: StatusPresentation;
+  };
+}
+
+export interface ReplayWorkflowPresentation {
+  title: string;
+  steps: readonly WorkflowStepPresentation[];
+}
+
+export interface ReplayPresentation {
+  /** Recorded state only. It never represents a live incident or mutation capability. */
+  statusLabel: string;
+  clockLabel: string;
+  recordedRunsTitle: string;
+  runs: readonly ReplayRunPresentation[];
+  runsSourcePrefix: string;
+  runsAuditSource: string;
+  runsSourceJoiner: string;
+  runsCallSource: string;
+  runsSourceSuffix: string;
+  title: string;
+  description: string;
+  speedControls: readonly ReplaySpeedControlPresentation[];
+  jumpLabel: string;
+  previousLabel: string;
+  pauseLabel: string;
+  nextLabel: string;
+  progressPercent: number;
+  readOnlyNotice: string;
+  timelineMarkers: readonly ReplayTimelineMarkerPresentation[];
+  preview: ReplayPreviewPresentation;
+  workflow: ReplayWorkflowPresentation;
+}
+
+export interface ReplayConsolePresentationState extends ConsolePresentationState {
+  activeView: "replay";
+  workflowStage: "replay";
+  navigation: readonly NavigationItemPresentation[];
+  brandName: string;
+  avatarLabel: string;
+  avatarInitials: string;
+  environment: string;
+  consoleStatuses: readonly StatusPresentation[];
+  replay: ReplayPresentation;
 }
 
 export interface ConsolePresentationState {

@@ -1,6 +1,6 @@
-import { AbstentionConsole } from "@/components/console/abstention-console";
-import { s07LocalPresentationProvider } from "@/lib/presentation/s07-local-provider";
+import { ReplayConsole } from "@/components/console/replay-console";
+import { s08LocalPresentationProvider } from "@/lib/presentation/s08-local-provider";
 
 export default function Home() {
-  return <AbstentionConsole state={s07LocalPresentationProvider.getState()} />;
+  return <ReplayConsole state={s08LocalPresentationProvider.getState()} />;
 }
