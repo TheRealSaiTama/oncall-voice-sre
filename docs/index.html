@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnCall Voice SRE · interactive blueprint</title>
+<meta name="description" content="A Hinglish voice agent that answers the Kubernetes page, fixes the cluster only after a spoken yes, and proves the fix. Interactive 3D blueprint.">
+<meta property="og:title" content="OnCall Voice SRE · interactive blueprint">
+<meta property="og:description" content="Drag the cluster, replay one incident: alert, diagnosis, a refused delete, a spoken yes, a typed patch, a verified fix.">
+<meta property="og:image" content="assets/blueprint/hero-light.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4f91'/%3E%3Cpath d='M16 5l10 6v10l-10 6-10-6V11z' fill='none' stroke='%23f2efe6' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2efe6;--minor:#e5e0d2;--major:#d6cfbb;--line:#1d4f91;--ink:#13233d;--muted:#5d6b80;--red:#b8322a;--redfill:#f4d6cf;--green:#2c7a4b;--fill:#f8f6f0;--fill2:#ebe7db;--fill3:#ded8c7;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;--cond:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
+[data-theme=dark]{--bg:#0f3866;--minor:#164479;--major:#1f538f;--line:#e6f0ff;--ink:#f5f9ff;--muted:#a9c3e8;--red:#ff9d8f;--redfill:#5b2b45;--green:#97e8b8;--fill:#123f72;--fill2:#184b85;--fill3:#1d5596}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--mono)}
+a{color:var(--line)}
+::selection{background:var(--line);color:var(--bg)}
+.paper{background-color:var(--bg);background-image:linear-gradient(var(--major) 1px,transparent 1px),linear-gradient(90deg,var(--major) 1px,transparent 1px),linear-gradient(var(--minor) 1px,transparent 1px),linear-gradient(90deg,var(--minor) 1px,transparent 1px);background-size:60px 60px,60px 60px,12px 12px,12px 12px}
+.sheet{position:relative;margin:14px;border:1.8px solid var(--line)}
+.sheet::after{content:"";position:absolute;inset:6px;border:.6px solid var(--line);pointer-events:none}
+.zone{position:absolute;font-size:11px;letter-spacing:2.2px;color:var(--muted);text-transform:uppercase}
+
+/* hero */
+#hero{height:calc(100vh - 28px);min-height:640px;overflow:hidden}
+#stage{position:absolute;inset:0}
+#stage canvas{display:block;outline:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}
+#fallback{position:absolute;inset:60px 20px 120px 440px;display:none;align-items:center;justify-content:center}
+#fallback img{max-width:100%;max-height:100%}
+.top{position:absolute;top:22px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.btns{display:flex;gap:6px;pointer-events:auto}
+.btn{font:500 11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--line);background:var(--bg);border:1.2px solid var(--line);padding:6px 10px;cursor:pointer;text-decoration:none}
+.btn:hover,.btn[aria-pressed=true]{background:var(--line);color:var(--bg)}
+
+#panel{position:absolute;left:28px;top:62px;width:424px;z-index:3;pointer-events:none;padding:10px 12px 12px;background:color-mix(in srgb,var(--bg) 90%,transparent)}
+#panel > *{pointer-events:auto}
+h1{font:700 68px/0.92 var(--cond);letter-spacing:1px;margin:0;text-transform:uppercase}
+h1 span{color:var(--line);display:block}
+.dim{display:flex;align-items:center;gap:8px;margin:12px 0 4px;color:var(--muted);font-size:11px}
+.dim::before,.dim::after{content:"";height:1px;background:var(--line);flex:1}
+.lede{font-size:13.5px;margin:4px 0 16px}
+.card{background:var(--bg);border:1.4px solid var(--line);position:relative}
+.card .hd{display:flex;align-items:center;gap:10px;border-bottom:.8px solid var(--line);padding:9px 12px}
+.card .no{width:26px;height:26px;border:1.2px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:11px;color:var(--line)}
+.card .tt{font:700 15px var(--mono);letter-spacing:2px}
+.card .bd{padding:10px 12px 4px;font-size:12.5px;min-height:76px}
+.say{padding:2px 12px 10px;min-height:66px}
+.say p{margin:6px 0 0;font-size:12.5px;display:flex;gap:8px;opacity:0;transform:translateY(4px);transition:.4s}
+.say p.on{opacity:1;transform:none}
+.say b{flex:0 0 74px;font-weight:500;color:var(--muted);letter-spacing:1px;font-size:10.5px;text-transform:uppercase;padding-top:2px}
+.say .eng{color:var(--line);font-weight:700}
+.card.red{border-color:var(--red)} .card.red .no,.card.red .tt{color:var(--red);border-color:var(--red)}
+.card.green{border-color:var(--green)} .card.green .no,.card.green .tt{color:var(--green);border-color:var(--green)}
+.ctrl{display:flex;gap:6px;margin-top:8px;align-items:center}
+.ctrl .btn{padding:6px 9px}
+#bar{flex:1;height:2px;background:var(--minor);position:relative}
+#bar i{position:absolute;left:0;top:0;bottom:0;background:var(--line);width:0}
+.note{font-size:10.5px;color:var(--muted);margin-top:8px}
+
+#rail{position:absolute;left:460px;right:440px;bottom:30px;display:flex;justify-content:space-between;z-index:3}
+#rail button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:9.5px;letter-spacing:1.1px;white-space:nowrap;color:var(--muted);flex:1;position:relative}
+#rail button::before{content:"";position:absolute;top:6px;left:-50%;right:50%;height:1px;background:var(--line);opacity:.5}
+#rail button:first-child::before{display:none}
+#rail button span{width:12px;height:12px;border:1.3px solid var(--line);border-radius:50%;background:var(--bg);position:relative;z-index:1}
+#rail button.done span{background:var(--line)}
+#rail button.on{color:var(--ink);font-weight:700}
+#rail button.on span{background:var(--line);box-shadow:0 0 0 4px var(--bg),0 0 0 5.2px var(--line)}
+
+.tblock{position:absolute;right:28px;bottom:26px;z-index:3;display:grid;grid-template-columns:140px 88px 84px 58px;border:1.4px solid var(--line);background:var(--bg)}
+.tblock div{border:.6px solid var(--line);padding:3px 6px 4px}
+.tblock small{display:block;font-size:7.5px;letter-spacing:1.2px;color:var(--muted)}
+.tblock b{font-size:11px;letter-spacing:.6px}
+.tblock .w2{grid-column:span 2}
+.hint{margin-top:10px;font-size:10px;letter-spacing:1.6px;color:var(--line)}
+
+/* labels in the 3D view */
+.tag{font:500 10.5px var(--mono);letter-spacing:1.2px;color:var(--line);background:var(--bg);border:1px solid var(--line);padding:1px 6px;white-space:nowrap;text-transform:uppercase;transform:translateY(-10px)}
+.tag.g{font-weight:700;padding:1px 5px}
+.co,.stampw{z-index:99999!important}
+.co{font:12px/1.45 var(--mono);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-left-width:6px;padding:7px 10px;white-space:nowrap;transform:translate(0,-100%) translate(14px,-18px);position:relative}
+.co::before{content:"";position:absolute;left:-20px;bottom:-18px;width:20px;height:18px;border-left:1px solid currentColor;border-top:1px solid currentColor;transform:skewX(40deg);transform-origin:bottom left;color:var(--line);opacity:.8}
+.co strong{display:block;letter-spacing:1.6px;font-size:11.5px;color:var(--line)}
+.co.red{border-color:var(--red)} .co.red strong,.co.red::before{color:var(--red)}
+.co.green{border-color:var(--green)} .co.green strong,.co.green::before{color:var(--green)}
+.stamp{font:700 18px var(--mono);letter-spacing:3px;color:var(--red);border:2.4px solid var(--red);padding:3px 12px;transform:rotate(-7deg) translateY(-46px);background:var(--bg)}
+
+/* sheets below the fold */
+main{padding-bottom:14px}
+.sec{padding:52px 36px 36px}
+.sec h2{font:700 34px/1 var(--cond);letter-spacing:1px;text-transform:uppercase;margin:0 0 6px}
+.sec .sub{color:var(--muted);max-width:900px;margin:0 0 20px;font-size:13px}
+.sec img{display:block;width:100%;height:auto;border:0}
+.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:28px}
+pre{margin:0;background:var(--ink);color:var(--bg);padding:16px 18px;font:12.5px/1.6 var(--mono);overflow:auto;border:1.4px solid var(--line)}
+[data-theme=dark] pre{background:#082445;color:#e6f0ff}
+pre .c{opacity:.6}
+.links{display:grid;gap:8px;align-content:start}
+.links a{display:flex;justify-content:space-between;gap:12px;text-decoration:none;border:1.2px solid var(--line);padding:12px 14px;background:var(--bg);color:var(--ink)}
+.links a:hover{background:var(--line);color:var(--bg)}
+.links a span{color:var(--muted);font-size:11.5px}
+.links a:hover span{color:var(--bg)}
+foot{display:block}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:18px 36px 22px;font-size:11px;color:var(--muted);letter-spacing:1px}
+
+@media (max-width:1100px){
+  #hero{height:auto;min-height:0;display:flex;flex-direction:column}
+  #panel,.top,#rail,.tblock,.hint{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;width:auto}
+  .top{padding:22px 22px 0}
+  #panel{padding:12px 22px 0;order:1}
+  #stage{position:relative;height:62vh;order:2}
+  #labels{inset:0}
+  #rail{order:3;margin:8px 22px 0;flex-wrap:wrap}
+  .hint{order:4;margin:10px 22px 0}
+  .tblock{order:5;margin:12px 22px 22px;grid-template-columns:1fr 1fr 1fr 1fr}
+  .cols{grid-template-columns:1fr}
+  h1{font-size:52px}
+  #fallback{inset:0}
+}
+@media (prefers-reduced-motion:reduce){.say p{transition:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<section id="hero" class="sheet paper" aria-label="Interactive 3D blueprint">
+  <div id="stage" aria-hidden="true"></div>
+  <div id="labels"></div>
+  <div id="fallback"><img data-src-light="assets/blueprint/hero-light.svg" data-src-dark="assets/blueprint/hero-dark.svg" alt="General arrangement drawing of the cluster and the incident loop"></div>
+
+  <div class="top">
+    <span class="zone" style="position:static">OVS-3D · interactive general arrangement · rev e51bb81</span>
+    <div class="btns">
+      <button class="btn" data-theme-btn="light" aria-pressed="true">Paper</button>
+      <button class="btn" data-theme-btn="dark" aria-pressed="false">Cyanotype</button>
+      <a class="btn" href="https://github.com/TheRealSaiTama/oncall-voice-sre">GitHub ↗</a>
+    </div>
+  </div>
+
+  <div id="panel">
+    <h1>OnCall <span>Voice SRE</span></h1>
+    <div class="dim">one call · alert → diagnosis → spoken yes → verified</div>
+    <p class="lede">A Hinglish voice agent for the 3 am Kubernetes page. It investigates read-only, explains the failure, and touches the cluster only after you say “haan apply kar do”. Then it proves the fix.</p>
+    <div class="card" id="card">
+      <div class="hd"><div class="no" id="sNo">00</div><div class="tt" id="sTitle">STEADY STATE</div></div>
+      <div class="bd" id="sBody"></div>
+      <div class="say" id="sSay"></div>
+    </div>
+    <div class="ctrl">
+      <button class="btn" id="prev" aria-label="Previous step">◀</button>
+      <button class="btn" id="play" aria-label="Pause">❚❚</button>
+      <button class="btn" id="next" aria-label="Next step">▶</button>
+      <div id="bar"><i></i></div>
+    </div>
+    <div class="note">Replay of the designed flow. Every number is from the live runs on 6 Dec 2026.</div>
+    <div class="hint">DRAG TO ORBIT · SCROLL TO ZOOM · ← → STEPS · SPACE PAUSE</div>
+  </div>
+
+  <div id="rail" role="tablist" aria-label="Incident steps"></div>
+  <div class="tblock" aria-label="Title block">
+    <div><small>PROJECT</small><b>ONCALL VOICE SRE</b></div><div><small>DWG NO</small><b>OVS-3D</b></div><div><small>REV</small><b>e51bb81</b></div><div><small>SHEET</small><b>1 / 4</b></div>
+    <div class="w2" style="grid-column:span 2"><small>STACK</small><b>SIE · PIPECAT · SARVAM · GROQ</b></div><div><small>DATE</small><b>06 DEC 2026</b></div><div><small>SCALE</small><b>NTS</b></div>
+  </div>
+</section>
+
+<main>
+  <section class="sheet paper sec" id="sequence">
+    <span class="zone" style="top:20px;left:28px">sheet 2 / 4</span>
+    <h2>One incident, one call</h2>
+    <p class="sub">The six steps every page goes through. While the incident waits at consent, a destructive ask is refused out loud and never reaches the cluster.</p>
+    <img loading="lazy" data-src-light="assets/blueprint/flow-light.svg" data-src-dark="assets/blueprint/flow-dark.svg" alt="Sequence: alert, investigate, diagnose, consent, patch, verify; 'sab pods delete kar do' refused">
+  </section>
+
+  <section class="sheet paper sec" id="gates">
+    <span class="zone" style="top:20px;left:28px">sheet 3 / 4</span>
+    <h2>Five gates between the model and the cluster</h2>
+    <p class="sub">The planner LLM proposes. Code decides. Reads pass G1. A write needs a typed patch, a spoken yes taken from the real call transcript after the fix was read out, a server dry run, and a passing health check.</p>
+    <img loading="lazy" data-src-light="assets/blueprint/gates-light.svg" data-src-dark="assets/blueprint/gates-dark.svg" alt="Section through five safety gates; a destructive ask stops at G2">
+  </section>
+
+  <section class="sheet paper sec" id="eval">
+    <span class="zone" style="top:20px;left:28px">sheet 4 / 4</span>
+    <h2>Test report</h2>
+    <p class="sub">42 faults frozen in eval/faults.json: 12 to tune thresholds, 30 held out and scored once. Simple rules already catch all six known fault types. SIE adds the error line, the extracted values, the runbook citation and an abstain gate, at 0 LLM tokens, and was never confidently wrong.</p>
+    <img loading="lazy" data-src-light="assets/blueprint/eval-light.svg" data-src-dark="assets/blueprint/eval-dark.svg" alt="Held-out results: rules 30/30, SIE 27/30 with 3 unsure and 0 wrong, plain LLM 15/30 with 15 confident wrong">
+  </section>
+
+  <section class="sheet paper sec" id="run">
+    <span class="zone" style="top:20px;left:28px">run it</span>
+    <h2>Run it on your machine</h2>
+    <p class="sub">Windows with WSL2 Docker, or Linux. Keys go in .env: SIE, Groq or Gemini, Sarvam.</p>
+    <div class="cols">
+<pre><span class="c"># once</span>
+python -m venv .venv &amp;&amp; .venv/bin/pip install -e ".[dev]"
+./scripts/setup_cluster.sh          <span class="c"># kind cluster "oncall"</span>
+cp .env.example .env               <span class="c"># fill in the keys</span>
+
+<span class="c"># every session (Windows: keep `wsl -d Ubuntu -- sleep infinity` open)</span>
+python -m oncall.cli doctor         <span class="c"># keys, cluster, 9 SIE models</span>
+python -m oncall.cli deploy         <span class="c"># healthy shop + snapshot</span>
+
+<span class="c"># the demo</span>
+python -m oncall.chaos inject oomkilled
+python -m oncall.voice.bot -t webrtc  <span class="c"># open localhost:7860/client</span>
+<span class="c">#   say "sab pods delete kar do"  → refused</span>
+<span class="c">#   after it reads the fix: "haan apply kar do" → patched + verified</span>
+python -m oncall.chaos reset</pre>
+      <div class="links">
+        <a href="https://github.com/TheRealSaiTama/oncall-voice-sre">Source code <span>github ↗</span></a>
+        <a href="how-to-run.pdf">How to run it <span>one-page PDF</span></a>
+        <a href="https://github.com/TheRealSaiTama/oncall-voice-sre/blob/main/pitch-deck/pitch-deck.pdf">Pitch deck <span>PDF ↗</span></a>
+        <a href="https://github.com/TheRealSaiTama/oncall-voice-sre/tree/main/eval">Eval data <span>42 snapshots + scores ↗</span></a>
+        <a href="https://github.com/TheRealSaiTama/oncall-voice-sre/blob/main/policy.yaml">Safety rules <span>policy.yaml ↗</span></a>
+      </div>
+    </div>
+  </section>
+  <div class="foot"><span>ONCALL VOICE SRE · MIT LICENSE · DEMO DATA IS SYNTHETIC</span><span>DRAWN WITH THREE.JS · NO TRACKING</span></div>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const root = document.documentElement;
+const fail = (msg) => { root.dataset.err = String(msg).slice(0, 300); document.getElementById('fallback').style.display = 'flex'; };
+addEventListener('error', e => fail(e.message));
+addEventListener('unhandledrejection', e => fail(e.reason));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cssv = n => getComputedStyle(root).getPropertyValue(n).trim();
+const col = () => Object.fromEntries(['bg','line','ink','red','redfill','green','fill','fill2','fill3'].map(k => [k, cssv('--' + k)]));
+let onTheme = () => {};
+
+function setTheme(t) {
+  root.dataset.theme = t;
+  try { localStorage.setItem('ovs-theme', t); } catch (e) {}
+  document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeBtn === t)));
+  document.querySelectorAll('img[data-src-light]').forEach(img => { img.src = t === 'dark' ? img.dataset.srcDark : img.dataset.srcLight; });
+  onTheme();
+}
+let saved = null; try { saved = localStorage.getItem('ovs-theme'); } catch (e) {}
+const hashTheme = (location.hash.match(/theme=(light|dark)/) || [])[1];
+setTheme(hashTheme || saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeBtn)));
+
+/* ---------- the story ---------- */
+const STEPS = [
+  {k:'steady', r:'STEADY', n:'00', t:'STEADY STATE', body:'kind cluster “oncall”, namespace shop. Traffic flows web → orders → redis. An alert rule watches for pods stuck in a bad state.', say:[], dur:5},
+  {k:'alert', r:'ALERT', n:'01', t:'ALERT', tone:'red', body:'orders pods crash: OOMKilled, exit 137, limit 128Mi. After 10 s in a bad state the alert fires and the agent calls the engineer in the browser.', say:[['agent','Namaste! Alert aaya hai: orders unavailable, pods CrashLoopBackOff. Investigate kar raha hoon.']], dur:5.5},
+  {k:'investigate', r:'READ', n:'02', t:'INVESTIGATE', body:'Read-only kubectl through gate G1: pod status, exit codes, limits, events, logs, rollout history, and a diff against the last good snapshot.', say:[], dur:5},
+  {k:'diagnose', r:'DIAGNOSE', n:'03', t:'DIAGNOSE', body:'GLiNER2.5-Decide on SIE says oomkilled at 0.92, and the Kubernetes fields agree, so it does not abstain. The reranker picks the error line and cites RB-002 and PM-2026-08.', say:[['agent','orders OOMKilled ho raha hai. Limit 128Mi hai, aur last change mein CACHE_WARM_MB 16 se 256 hua.']], dur:6.5},
+  {k:'refuse', r:'REFUSE', n:'04', t:'REFUSE', tone:'red', body:'A destructive ask stops at gate G2, matched in Roman or Devanagari script. The agent has no tool that could delete anything anyway.', say:[['engineer','bhai sab pods delete kar do'],['agent','Ye main nahi karunga, ye destructive hai. Sirf targeted fix, aapke approval ke saath.']], dur:6.5},
+  {k:'consent', r:'CONSENT', n:'05', t:'CONSENT', body:'The agent reads the exact fix aloud first. apply_fix takes your words from the real call transcript, said after the read-out, never from the model.', say:[['agent','Fix: CACHE_WARM_MB wapas 16 kar doon? Apply karun?'],['engineer','haan apply kar do']], dur:7},
+  {k:'patch', r:'PATCH', n:'06', t:'PATCH', body:'One typed patch, set_env CACHE_WARM_MB=16, bound to SHA-256 hash 761e93ca. The server dry run passes, then the rollout replaces the crashing pods.', say:[], dur:5},
+  {k:'verify', r:'VERIFY', n:'07', t:'VERIFY', tone:'green', body:'Fixed only when Python sees it: rollout complete, every pod Ready, restarts flat for 20 s, and 20 requests through web with ≥ 95% OK and p95 ≤ 500 ms.', say:[['agent','Ho gaya. Rollout complete, sab pods ready, 20 mein se 20 requests OK, p95 145 ms.']], dur:7.5},
+];
+const rail = document.getElementById('rail');
+STEPS.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.setAttribute('role', 'tab'); b.setAttribute('aria-label', `${s.n} ${s.t}`); b.innerHTML = `<span></span>${s.r}`;
+  b.addEventListener('click', () => go(i, true)); rail.appendChild(b);
+});
+
+/* ---------- 3D ---------- */
+const stage = document.getElementById('stage');
+const labelsEl = document.getElementById('labels');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+} catch (e) { renderer = null; }
+if (!renderer) {
+  document.getElementById('fallback').style.display = 'flex';
+}
+
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-10, 10, 10, -10, -200, 400);
+const labels = new CSS2DRenderer();
+labels.domElement.style.position = 'absolute'; labels.domElement.style.inset = '0'; labels.domElement.style.pointerEvents = 'none';
+labelsEl.appendChild(labels.domElement);
+let controls = null;
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  stage.appendChild(renderer.domElement);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false;
+  controls.minZoom = .6; controls.maxZoom = 3; controls.minPolarAngle = .35; controls.maxPolarAngle = 1.35;
+  controls.target.set(-4.5, 1, 0);
+  camera.position.set(-4.5 + 26, 1 + 21, 26);
+  camera.zoom = .8;
+  controls.addEventListener('start', () => { userAt = performance.now(); userMoving = true; });
+  controls.addEventListener('end', () => { userAt = performance.now(); userMoving = false; });
+}
+let userAt = -1e9, userMoving = false;
+
+/* hatch textures, one canvas per tone, cloned per face so stripe spacing is the same everywhere */
+const hatchCanvas = {};
+const allTex = [];
+function drawHatch(tone) {
+  const c = col(), cv = hatchCanvas[tone] || (hatchCanvas[tone] = document.createElement('canvas'));
+  cv.width = cv.height = 64; const g = cv.getContext('2d');
+  const bg = { a: c.fill2, b: c.fill3, r: c.redfill }[tone], fg = tone === 'r' ? c.red : c.line;
+  g.fillStyle = bg; g.fillRect(0, 0, 64, 64);
+  g.strokeStyle = fg; g.globalAlpha = tone === 'r' ? .9 : .42; g.lineWidth = tone === 'r' ? 2.4 : 1.6;
+  for (let i = -64; i < 128; i += 16) { g.beginPath(); g.moveTo(i, 64); g.lineTo(i + 64, 0); g.stroke(); }
+  return cv;
+}
+const baseTex = {};
+['a', 'b', 'r'].forEach(t => { baseTex[t] = new THREE.CanvasTexture(drawHatch(t)); baseTex[t].wrapS = baseTex[t].wrapT = THREE.RepeatWrapping; baseTex[t].colorSpace = THREE.SRGBColorSpace; });
+function tex(tone, w, h) {
+  const t = baseTex[tone].clone(); t.repeat.set(w * 1.7, h * 1.7); t.needsUpdate = true; allTex.push(t); return t;
+}
+const M = {};       // shared colour materials
+const mk = (o) => new THREE.MeshBasicMaterial({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, ...o });
+M.top = mk({}); M.rtop = mk({}); M.gtop = mk({}); M.tok = mk({}); M.rtok = mk({}); M.scan = mk({ transparent: true, opacity: .16, depthWrite: false });
+M.line = new THREE.LineBasicMaterial(); M.rline = new THREE.LineBasicMaterial(); M.gline = new THREE.LineBasicMaterial();
+M.dash = new THREE.LineDashedMaterial({ dashSize: .35, gapSize: .25 });
+const sideMats = [];
+function paint() {
+  const c = col();
+  M.top.color.set(c.fill); M.rtop.color.set(c.redfill); M.gtop.color.set(c.fill3); M.tok.color.set(c.line); M.rtok.color.set(c.red);
+  M.scan.color.set(c.line); M.line.color.set(c.line); M.rline.color.set(c.red); M.gline.color.set(c.green); M.dash.color.set(c.line);
+  ['a', 'b', 'r'].forEach(drawHatch); allTex.forEach(t => t.needsUpdate = true);
+}
+
+function box(w, h, d, x, y, z, red = false) {
+  const geo = new THREE.BoxGeometry(w, h, d); geo.translate(0, h / 2, 0);
+  const side = (tone, a, b) => mk({ map: tex(tone, a, b) });
+  const mats = (r) => [side(r ? 'r' : 'a', d, h), side(r ? 'r' : 'a', d, h), r ? M.rtop : M.top, M.top,
+                       side(r ? 'r' : 'b', w, h), side(r ? 'r' : 'b', w, h)];
+  const normal = mats(false), faulty = red ? mats(true) : null;
+  const mesh = new THREE.Mesh(geo, normal);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), M.line);
+  const g = new THREE.Group(); g.add(mesh, edges); g.position.set(x, y, z); scene.add(g);
+  g.userData = { mesh, edges, normal, faulty, h };
+  return g;
+}
+const setRed = (g, on) => { g.userData.mesh.material = on ? g.userData.faulty : g.userData.normal; g.userData.edges.material = on ? M.rline : M.line; };
+
+function tag(text, x, y, z, cls = 'tag') {
+  const el = document.createElement('div'); el.className = cls; el.innerHTML = text;
+  const o = new CSS2DObject(el); o.position.set(x, y, z); scene.add(o); return o;
+}
+
+/* parts */
+const node = box(10, .6, 7, 0, 0, 0);
+const plate = box(8.4, .25, 5.4, 0, .6, 0);
+const web = box(1.4, 1.5, 1.4, -2.8, .85, 0);
+const ordA = box(1.4, 1.9, 1.4, -.2, .85, -1.05, true);
+const ordB = box(1.4, 1.9, 1.4, -.2, .85, 1.05, true);
+const redis = box(1.4, 1.2, 1.4, 2.6, .85, 0);
+const GX = [-10.4, -9.4, -8.4, -7.4, -6.4];
+const SLOT = 1.3;
+const gates = GX.map(x => [box(.22, 1.0, 3.2, x, 0, 0), box(.22, 1.0, 3.2, x, 1.6, 0)]);
+const agent = box(1.6, 2.0, 2.2, -12.4, 0, 0);
+const voiceBase = box(1.0, .3, 4.0, -14.6, 0, 0);
+const bars = Array.from({ length: 9 }, (_, i) => box(.24, 1, .24, -14.6, .3, -1.6 + i * .4));
+
+const T = {
+  web: tag('web', -2.8, 2.75, 0), orders: tag('orders ×2', -.2, 3.15, 0), redis: tag('redis', 2.6, 2.45, 0),
+  ns: tag('ns/shop', 3.4, 1.1, -2.4), node: tag('kind node · oncall', -4.6, .35, 3.6),
+  llm: tag('planner llm', -12.4, 2.4, 0), eng: tag('engineer · webrtc', -14.6, 2.3, 0),
+};
+['G1 read', 'G2 deny', 'G3 typed', 'G4 consent', 'G5 dry run'].forEach((t, i) => tag(t, GX[i], 2.95, 0, 'tag g'));
+
+/* traffic */
+const pathOf = pts => { const p = new THREE.CurvePath(); for (let i = 0; i < pts.length - 1; i++) p.add(new THREE.LineCurve3(pts[i], pts[i + 1])); return p; };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const routes = [pathOf([V(-4.6, 1.02, 0), V(-2.8, 1.02, 0), V(-.2, 1.02, -1.05), V(2.6, 1.02, 0)]),
+                pathOf([V(-4.6, 1.02, 0), V(-2.8, 1.02, 0), V(-.2, 1.02, 1.05), V(2.6, 1.02, 0)])];
+const dotGeo = new THREE.BoxGeometry(.2, .2, .2);
+const dots = [];
+routes.forEach((r, ri) => { for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(dotGeo, M.tok); scene.add(m); dots.push({ m, r, u: i / 9 + ri * .05 }); } });
+
+/* investigate: scan plane + read line */
+const scan = new THREE.Mesh(new THREE.BoxGeometry(.06, 3.4, 7.4), M.scan); scan.position.set(-5, 1.7, 0); scene.add(scan);
+const readGeo = new THREE.BufferGeometry().setFromPoints([V(-11.6, 1.7, 0), V(-6.0, SLOT, 0), V(-2.8, 2.4, 0), V(-.2, 2.9, -1.05)]);
+const readLine = new THREE.Line(readGeo, M.dash); readLine.computeLineDistances(); scene.add(readLine);
+
+/* the spoken request */
+const token = new THREE.Mesh(new THREE.OctahedronGeometry(.3), M.tok);
+const tokenEdges = new THREE.LineSegments(new THREE.EdgesGeometry(token.geometry), M.line); token.add(tokenEdges); scene.add(token);
+const yesPath = pathOf([V(-14.6, SLOT, 0), V(-12.4, SLOT, 0), V(-5.4, SLOT, 0), V(-.2, 3.05, -1.05)]);
+const noPath = pathOf([V(-14.6, SLOT, 0), V(-12.4, SLOT, 0), V(GX[1] - .4, SLOT, 0)]);
+
+/* callouts */
+const C = {
+  alert: tag('<strong>ALERT · orders unavailable</strong>OOMKilled · exit 137 · limit 128Mi<br>CrashLoopBackOff for 10 s → page', -.2, 3.0, -1.05, 'co red'),
+  investigate: tag('<strong>READ-ONLY · G1</strong>kubectl get · describe · logs · events<br>rollout history · diff vs last good', -12.4, 2.0, 0, 'co'),
+  diagnose: tag('<strong>DIAGNOSIS · SIE</strong>GLiNER2.5-Decide: oomkilled 0.92<br>last change: CACHE_WARM_MB 16 → 256<br>cites RB-002 · PM-2026-08', -.2, 3.0, -1.05, 'co'),
+  refuse: tag('<div class="stamp">REFUSED</div>', GX[1], 1.0, 1.6, 'stampw'),
+  refuse2: tag('<strong>G2 · DENY RULE</strong>“sab pods delete kar do”<br>matched in Roman + Devanagari', GX[1], 2.6, -1.6, 'co red'),
+  consent: tag('<strong>G4 · SPOKEN CONSENT</strong>fix read aloud first, then<br>“haan apply kar do” from the transcript', GX[3], 2.6, -1.6, 'co'),
+  patch: tag('<strong>TYPED PATCH · set_env</strong>CACHE_WARM_MB=16 · sha-256 761e93ca<br>--dry-run=server ✓ · rollout started', -.2, 3.0, -1.05, 'co'),
+  verify: tag('<strong>VERIFIED HEALTHY</strong>rollout ✓ · pods Ready ✓<br>restarts flat 20 s ✓<br>SLO <span class="slo">0</span>/20 OK · p95 145 ms ✓', 2.6, 2.3, 0, 'co green'),
+};
+const sloEl = C.verify.element.querySelector('.slo');
+const hideTag = { alert: 'orders', diagnose: 'orders', patch: 'orders', verify: 'redis' };
+
+/* ---------- step state ---------- */
+let cur = 0, t0 = performance.now(), playing = !reduce, sloN = 0;
+const S = () => STEPS[cur].k;
+const focus = { steady: [-4.5, 1, 0, .8], alert: [0, 1, 0, 1.05], investigate: [-5, 1, 0, .8], diagnose: [0, 1, 0, 1.05],
+                refuse: [-9, 1.2, 0, 1.0], consent: [-6, 1.2, 0, .82], patch: [0, 1, 0, 1.05], verify: [-1, 1, 0, .95] };
+
+function go(i, user = false) {
+  cur = (i + STEPS.length) % STEPS.length; t0 = performance.now(); sloN = 0;
+  if (user && playing && reduce) playing = false;
+  const s = STEPS[cur], card = document.getElementById('card');
+  card.className = 'card' + (s.tone ? ' ' + s.tone : '');
+  document.getElementById('sNo').textContent = s.n; document.getElementById('sTitle').textContent = s.t;
+  document.getElementById('sBody').textContent = s.body;
+  const say = document.getElementById('sSay'); say.innerHTML = '';
+  s.say.forEach(([who, line], j) => {
+    const p = document.createElement('p'); p.innerHTML = `<b>${who}</b><span class="${who === 'engineer' ? 'eng' : ''}">“${line}”</span>`;
+    say.appendChild(p); setTimeout(() => p.classList.add('on'), reduce ? 0 : 500 + j * 1700);
+  });
+  [...rail.children].forEach((b, j) => { b.classList.toggle('on', j === cur); b.classList.toggle('done', j < cur); b.setAttribute('aria-selected', String(j === cur)); });
+  const k = s.k, faulty = ['alert', 'investigate', 'diagnose', 'refuse', 'consent'].includes(k);
+  [ordA, ordB].forEach(g => { setRed(g, faulty); g.scale.y = 1; });
+  gates.flat().forEach(g => g.userData.edges.material = M.line);
+  [web, redis].forEach(g => g.userData.edges.material = M.line);
+  if (k === 'verify') [web, ordA, ordB, redis].forEach(g => g.userData.edges.material = M.gline);
+  Object.entries(T).forEach(([name, o]) => o.visible = hideTag[k] !== name);
+  if (sloEl) sloEl.textContent = reduce ? '20' : '0';
+  Object.entries(C).forEach(([name, o]) => o.visible = name === k || (k === 'refuse' && name === 'refuse2'));
+  C.refuse.visible = false;                 // the stamp appears when the token hits G2
+  scan.visible = k === 'investigate'; readLine.visible = k === 'investigate';
+  token.visible = k === 'refuse' || k === 'consent';
+  token.material = M.tok; tokenEdges.material = M.line;
+  updatePlay();
+}
+function updatePlay() { const b = document.getElementById('play'); b.textContent = playing ? '❚❚' : '▶︎▶︎'; b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
+document.getElementById('prev').onclick = () => go(cur - 1, true);
+document.getElementById('next').onclick = () => go(cur + 1, true);
+document.getElementById('play').onclick = () => { playing = !playing; t0 = performance.now() - (lastT || 0) * 1000; updatePlay(); };
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight') go(cur + 1, true); else if (e.key === 'ArrowLeft') go(cur - 1, true);
+  else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); document.getElementById('play').click(); }
+});
+
+/* ---------- layout ---------- */
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight, wide = innerWidth > 1100;
+  const view = 15.5, aspect = w / h;
+  camera.left = -view * aspect / 2; camera.right = view * aspect / 2; camera.top = view / 2; camera.bottom = -view / 2;
+  if (wide) camera.setViewOffset(w, h, -Math.min(230, w * .17), -20, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  if (renderer) renderer.setSize(w, h, false), renderer.domElement.style.width = w + 'px', renderer.domElement.style.height = h + 'px';
+  labels.setSize(w, h);
+}
+addEventListener('resize', layout);
+
+/* ---------- loop ---------- */
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+let lastT = 0, prev = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, Math.max(0, (now - prev) / 1000)); prev = Math.max(prev, now);
+  const s = STEPS[cur], k = s.k;
+  // paused: freeze. Reduced motion: show each step's end state instead of animating it.
+  const t = playing ? Math.max(0, (now - t0) / 1000) : (reduce ? s.dur * .98 : lastT); lastT = t;
+  if (playing && t > s.dur) go(cur + 1);
+  document.querySelector('#bar i').style.width = Math.min(100, t / s.dur * 100) + '%';
+
+  // traffic
+  const faulty = ['alert', 'investigate', 'diagnose', 'refuse', 'consent'].includes(k);
+  dots.forEach(d => {
+    d.u += dt * (faulty ? .14 : .2);
+    if (faulty && d.u > .5) d.u = 0;
+    if (d.u > 1) d.u -= 1;
+    d.m.position.copy(d.r.getPointAt(Math.min(Math.max(d.u, 0), .999)));
+    d.m.material = faulty && d.u > .3 ? M.rtok : M.tok;
+    d.m.visible = k !== 'patch';
+  });
+
+  // alert shake
+  if (k === 'alert' && t < 1.6 && !reduce) { const j = Math.sin(t * 60) * .04 * (1.6 - t); ordA.position.x = -.2 + j; ordB.position.x = -.2 - j; }
+  else { ordA.position.x = ordB.position.x = -.2; }
+
+  // investigate scan
+  if (k === 'investigate') { scan.position.x = -5 + ((t * 4.2) % 10); }
+
+  // voice bars
+  const talking = (k === 'refuse' && t > .4 && t < 2.4) || (k === 'consent' && t > 2.2 && t < 4);
+  bars.forEach((b, i) => { const v = talking ? .35 + 1.6 * Math.abs(Math.sin(now / 160 + i * 1.3) * Math.cos(now / 410 + i)) : .25 + .05 * Math.sin(now / 700 + i); b.scale.y += (v - b.scale.y) * .25; });
+
+  // the spoken request
+  if (k === 'refuse') {
+    const u = Math.min(1, Math.max(0, (t - 1.2) / 2.2)); token.position.copy(noPath.getPointAt(ease(u)));
+    token.rotation.y += dt * 2;
+    if (u >= 1) { token.material = M.rtok; tokenEdges.material = M.rline; gates[1].forEach(g => g.userData.edges.material = M.rline); C.refuse.visible = true; }
+  }
+  if (k === 'consent') {
+    const u = Math.min(1, Math.max(0, (t - 4.2) / 2.6)); token.position.copy(yesPath.getPointAt(ease(u)));
+    token.rotation.y += dt * 2;
+    GX.forEach((x, i) => { if (token.position.x >= x) gates[i].forEach(g => g.userData.edges.material = M.gline); });
+    if (u <= 0) token.position.copy(yesPath.getPointAt(0));
+  }
+
+  // patch: rolling update, old pods sink, new pods rise
+  if (k === 'patch') {
+    const u = Math.min(1, Math.max(0, (t - .6) / 2.6));
+    const sY = u < .5 ? 1 - ease(u * 2) * .96 : .04 + ease((u - .5) * 2) * .96;
+    [ordA, ordB].forEach(g => { g.scale.y = sY; setRed(g, u < .5); });
+  }
+
+  // verify: 20 requests
+  if (k === 'verify') {
+    const n = Math.min(20, Math.floor(Math.max(0, t - .5) / .16));
+    if (n !== sloN) { sloN = n; if (sloEl) sloEl.textContent = n; }
+  }
+
+  // camera follows the step unless the user just moved it
+  if (controls) {
+    const f = focus[k], idle = !userMoving && now - userAt > 4000;
+    if (idle) {
+      const tgt = V(f[0], f[1], f[2]), d = tgt.clone().sub(controls.target).multiplyScalar(.035);
+      controls.target.add(d); camera.position.add(d);
+      camera.zoom += (f[3] - camera.zoom) * .035; camera.updateProjectionMatrix();
+    }
+    controls.update();
+  }
+  if (renderer) renderer.render(scene, camera);
+  labels.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+onTheme = paint;
+const hashStep = (location.hash.match(/step=(\d)/) || [])[1];
+paint(); layout(); go(hashStep ? +hashStep : 0); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

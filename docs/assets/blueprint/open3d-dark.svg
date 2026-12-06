@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 76" width="640" height="76" font-family="ui-monospace,'SF Mono','Cascadia Mono','Segoe UI Mono',Consolas,'Liberation Mono',Menlo,monospace" role="img" aria-label="Open the interactive 3D blueprint">
+<title>Open the interactive 3D blueprint</title>
+<style>
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.6s cubic-bezier(.55,.1,.25,1) forwards}
+.fi{opacity:0;animation:fi .8s ease-out .6s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@keyframes fi{to{opacity:1}}
+.lp{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:linear}
+@media (prefers-reduced-motion:reduce){.dr{stroke-dashoffset:0;animation:none}.fi{opacity:1;animation:none}
+.lp,.wv,.ch{animation:none!important}.bar{animation:none!important;transform:none!important}}
+.ch{animation:ch 1.4s ease-in-out infinite}@keyframes ch{0%,100%{opacity:.2}50%{opacity:1}}</style>
+<defs>
+<pattern id="pg1" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#164479" stroke-width=".6"/></pattern>
+<pattern id="pg2" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="url(#pg1)"/><path d="M60 0H0V60" fill="none" stroke="#1f538f" stroke-width=".9"/></pattern>
+<pattern id="ph" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#184b85"/><path d="M0 0V7" stroke="#e6f0ff" stroke-width=".8" opacity=".45"/></pattern>
+<pattern id="ph2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#1d5596"/><path d="M0 0V5" stroke="#e6f0ff" stroke-width=".8" opacity=".55"/></pattern>
+<pattern id="phr" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="#5b2b45"/><path d="M0 0V6" stroke="#ff9d8f" stroke-width="1.1"/></pattern>
+<pattern id="pxr" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#5b2b45"/><path d="M0 0V7M0 0H7" stroke="#ff9d8f" stroke-width="1"/></pattern>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5z" fill="#e6f0ff"/></marker>
+<marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5z" fill="#ff9d8f"/></marker>
+</defs>
+
+<rect width="640" height="76" fill="#0f3866"/>
+<rect x="4" y="4" width="632" height="68" fill="url(#pg2)"/>
+<rect x="4.0" y="4.0" width="632.0" height="68.0" fill="none" stroke="#e6f0ff" stroke-width="1.8" />
+<rect x="9.0" y="9.0" width="622.0" height="58.0" fill="none" stroke="#e6f0ff" stroke-width="0.6" />
+<path d="M46.0 27.0 L55.5 32.5 L46.0 38.0 L36.5 32.5 Z" fill="url(#ph)" stroke="#e6f0ff" stroke-width="1.3"/>
+<path d="M36.5 43.5 L46.0 49.0 L46.0 38.0 L36.5 32.5 Z" fill="url(#ph)" stroke="#e6f0ff" stroke-width="1.3"/>
+<path d="M55.5 43.5 L46.0 49.0 L46.0 38.0 L55.5 32.5 Z" fill="url(#ph)" stroke="#e6f0ff" stroke-width="1.3"/>
+<text x="330.0" y="39.0" font-size="17" fill="#f5f9ff" text-anchor="middle" font-weight="700" letter-spacing="2">OPEN THE INTERACTIVE 3D BLUEPRINT</text>
+<text x="330.0" y="58.0" font-size="10.5" fill="#a9c3e8" text-anchor="middle">drag to orbit · replay the incident · therealsaitama.github.io/oncall-voice-sre</text>
+<path class="ch" style="animation-delay:0.00s" d="M588 30 l7 8 l-7 8" fill="none" stroke="#e6f0ff" stroke-width="2"/>
+<path class="ch" style="animation-delay:0.18s" d="M598 30 l7 8 l-7 8" fill="none" stroke="#e6f0ff" stroke-width="2"/>
+<path class="ch" style="animation-delay:0.36s" d="M608 30 l7 8 l-7 8" fill="none" stroke="#e6f0ff" stroke-width="2"/>
+</svg>

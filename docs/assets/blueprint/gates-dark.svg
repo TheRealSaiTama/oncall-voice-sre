@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" font-family="ui-monospace,'SF Mono','Cascadia Mono','Segoe UI Mono',Consolas,'Liberation Mono',Menlo,monospace" role="img" aria-label="Section through the five safety gates, animated">
+<title>Section through the five safety gates, animated</title>
+<style>
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.6s cubic-bezier(.55,.1,.25,1) forwards}
+.fi{opacity:0;animation:fi .8s ease-out .6s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@keyframes fi{to{opacity:1}}
+.lp{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:linear}
+@media (prefers-reduced-motion:reduce){.dr{stroke-dashoffset:0;animation:none}.fi{opacity:1;animation:none}
+.lp,.wv,.ch{animation:none!important}.bar{animation:none!important;transform:none!important}}
+.tA{animation:tA 12s linear infinite}
+@keyframes tA{0%{transform:translateX(0px);opacity:1}40%{transform:translateX(796px);opacity:1}43%,100%{transform:translateX(796px);opacity:0}}
+.tB{opacity:0;animation:tB 12s linear infinite}
+@keyframes tB{0%,52%{transform:translateX(0px);opacity:0}53%{transform:translateX(0px);opacity:1}62%{transform:translateX(220px)}92%{transform:translateX(220px);opacity:1}96%,100%{transform:translateX(220px);opacity:0}}
+.rf{animation:rf 12s linear infinite}@keyframes rf{0%,61%{opacity:0}63%,92%{opacity:1}95%,100%{opacity:0}}
+.ok{opacity:0;animation:okk 12s linear infinite}@keyframes okk{0%,39%{opacity:0}41%,52%{opacity:1}55%,100%{opacity:0}}
+.gf0{opacity:0;animation:gf0 12s linear infinite}@keyframes gf0{0%,1.4%{opacity:0}3.4%{opacity:1}7.4%,100%{opacity:0}}
+.gf1{opacity:0;animation:gf1 12s linear infinite}@keyframes gf1{0%,10.1%{opacity:0}12.1%{opacity:1}16.1%,100%{opacity:0}}
+.gf2{opacity:0;animation:gf2 12s linear infinite}@keyframes gf2{0%,18.7%{opacity:0}20.7%{opacity:1}24.7%,100%{opacity:0}}
+.gf3{opacity:0;animation:gf3 12s linear infinite}@keyframes gf3{0%,27.3%{opacity:0}29.3%{opacity:1}33.3%,100%{opacity:0}}
+.gf4{opacity:0;animation:gf4 12s linear infinite}@keyframes gf4{0%,36.0%{opacity:0}38.0%{opacity:1}42.0%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tA,.tB,.ok,[class^=gf]{animation:none!important}.rf{animation:none;opacity:1}}</style>
+<defs>
+<pattern id="pg1" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#164479" stroke-width=".6"/></pattern>
+<pattern id="pg2" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="url(#pg1)"/><path d="M60 0H0V60" fill="none" stroke="#1f538f" stroke-width=".9"/></pattern>
+<pattern id="ph" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#184b85"/><path d="M0 0V7" stroke="#e6f0ff" stroke-width=".8" opacity=".45"/></pattern>
+<pattern id="ph2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#1d5596"/><path d="M0 0V5" stroke="#e6f0ff" stroke-width=".8" opacity=".55"/></pattern>
+<pattern id="phr" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="#5b2b45"/><path d="M0 0V6" stroke="#ff9d8f" stroke-width="1.1"/></pattern>
+<pattern id="pxr" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#5b2b45"/><path d="M0 0V7M0 0H7" stroke="#ff9d8f" stroke-width="1"/></pattern>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5z" fill="#e6f0ff"/></marker>
+<marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5z" fill="#ff9d8f"/></marker>
+</defs>
+
+<rect width="1280" height="420" fill="#0f3866"/>
+<rect x="12" y="12" width="1256" height="396" fill="url(#pg2)"/>
+<rect x="12.0" y="12.0" width="1256.0" height="396.0" fill="none" stroke="#e6f0ff" stroke-width="1.8" />
+<rect x="18.0" y="18.0" width="1244.0" height="384.0" fill="none" stroke="#e6f0ff" stroke-width="0.6" />
+<path d="M169.0 12V18M169.0 402V408" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<path d="M326.0 12V18M326.0 402V408" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<path d="M483.0 12V18M483.0 402V408" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<path d="M640.0 12V18M640.0 402V408" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<path d="M797.0 12V18M797.0 402V408" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<path d="M954.0 12V18M954.0 402V408" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<path d="M1111.0 12V18M1111.0 402V408" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<path d="M12 111.0H18M1262 111.0H1268" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<path d="M12 210.0H18M1262 210.0H1268" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<path d="M12 309.0H18M1262 309.0H1268" fill="none" stroke="#e6f0ff" stroke-width="0.8" stroke-linecap="round" />
+<text x="34.0" y="42.0" font-size="11" fill="#a9c3e8" letter-spacing="2.2">OVS-003 · SECTION A-A · BETWEEN THE MODEL AND THE CLUSTER</text>
+<rect x="48.0" y="120.0" width="188.0" height="142.0" fill="#0f3866" stroke="#e6f0ff" stroke-width="1.4" />
+<text x="62.0" y="146.0" font-size="13" fill="#f5f9ff" font-weight="700" letter-spacing="1.5">PLANNER LLM</text>
+<text x="62.0" y="172.0" font-size="10.8" fill="#f5f9ff">Groq gpt-oss-120b</text>
+<text x="62.0" y="192.0" font-size="10.8" fill="#a9c3e8">or Gemini 3.5 flash-lite</text>
+<text x="62.0" y="218.0" font-size="10.8" fill="#f5f9ff">talks, plans, calls</text>
+<text x="62.0" y="238.0" font-size="10.8" fill="#f5f9ff">8 tools, nothing else</text>
+<rect x="1056.0" y="120.0" width="180.0" height="142.0" fill="url(#ph)" stroke="#e6f0ff" stroke-width="1.4" />
+<rect x="1068.0" y="132.0" width="156.0" height="118.0" fill="#0f3866" stroke="#e6f0ff" stroke-width="0.8" />
+<text x="1080.0" y="156.0" font-size="13" fill="#f5f9ff" font-weight="700" letter-spacing="1.5">CLUSTER</text>
+<text x="1080.0" y="180.0" font-size="10.8" fill="#f5f9ff">kind · ns/shop</text>
+<text x="1080.0" y="198.0" font-size="10.8" fill="#f5f9ff">web · orders · redis</text>
+<g class="ok"><rect x="1068.0" y="132.0" width="156.0" height="118.0" fill="none" stroke="#97e8b8" stroke-width="3" /><text x="1080.0" y="236.0" font-size="11" fill="#97e8b8" font-weight="700">✓ applied · healthy</text></g>
+<path d="M236 190 H1056" fill="none" stroke="#e6f0ff" stroke-width="1" stroke-linecap="round" stroke-dasharray="6 5" />
+<rect x="308.0" y="112.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<rect x="308.0" y="204.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<path d="M302 176 H334M302 204 H334" fill="none" stroke="#e6f0ff" stroke-width="1.2" stroke-linecap="round" />
+<rect class="gf0" x="300" y="172" width="36" height="36" fill="#e6f0ff" fill-opacity=".14" stroke="#e6f0ff" stroke-width="2"/>
+<text x="318.0" y="300.0" font-size="15" fill="#e6f0ff" text-anchor="middle" font-weight="700" letter-spacing="1">G1</text>
+<text x="318.0" y="318.0" font-size="10.5" fill="#f5f9ff" text-anchor="middle" font-weight="700" letter-spacing="0.8">READ ALLOWLIST</text>
+<text x="318.0" y="335.0" font-size="10" fill="#a9c3e8" text-anchor="middle">get describe logs</text>
+<text x="318.0" y="350.0" font-size="10" fill="#a9c3e8" text-anchor="middle">events top rollout</text>
+<rect x="480.0" y="112.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<rect x="480.0" y="204.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<path d="M474 176 H506M474 204 H506" fill="none" stroke="#e6f0ff" stroke-width="1.2" stroke-linecap="round" />
+<rect class="gf1" x="472" y="172" width="36" height="36" fill="#e6f0ff" fill-opacity=".14" stroke="#e6f0ff" stroke-width="2"/>
+<text x="490.0" y="300.0" font-size="15" fill="#e6f0ff" text-anchor="middle" font-weight="700" letter-spacing="1">G2</text>
+<text x="490.0" y="318.0" font-size="10.5" fill="#f5f9ff" text-anchor="middle" font-weight="700" letter-spacing="0.8">DENY RULES</text>
+<text x="490.0" y="335.0" font-size="10" fill="#a9c3e8" text-anchor="middle">regex + Hinglish</text>
+<text x="490.0" y="350.0" font-size="10" fill="#a9c3e8" text-anchor="middle">Roman + Devanagari</text>
+<rect x="652.0" y="112.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<rect x="652.0" y="204.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<path d="M646 176 H678M646 204 H678" fill="none" stroke="#e6f0ff" stroke-width="1.2" stroke-linecap="round" />
+<rect class="gf2" x="644" y="172" width="36" height="36" fill="#e6f0ff" fill-opacity=".14" stroke="#e6f0ff" stroke-width="2"/>
+<text x="662.0" y="300.0" font-size="15" fill="#e6f0ff" text-anchor="middle" font-weight="700" letter-spacing="1">G3</text>
+<text x="662.0" y="318.0" font-size="10.5" fill="#f5f9ff" text-anchor="middle" font-weight="700" letter-spacing="0.8">TYPED PATCHES</text>
+<text x="662.0" y="335.0" font-size="10" fill="#a9c3e8" text-anchor="middle">9 kinds · ≤ 512Mi</text>
+<text x="662.0" y="350.0" font-size="10" fill="#a9c3e8" text-anchor="middle">abstains if unsure</text>
+<rect x="824.0" y="112.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<rect x="824.0" y="204.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<path d="M818 176 H850M818 204 H850" fill="none" stroke="#e6f0ff" stroke-width="1.2" stroke-linecap="round" />
+<rect class="gf3" x="816" y="172" width="36" height="36" fill="#e6f0ff" fill-opacity=".14" stroke="#e6f0ff" stroke-width="2"/>
+<text x="834.0" y="300.0" font-size="15" fill="#e6f0ff" text-anchor="middle" font-weight="700" letter-spacing="1">G4</text>
+<text x="834.0" y="318.0" font-size="10.5" fill="#f5f9ff" text-anchor="middle" font-weight="700" letter-spacing="0.8">SPOKEN CONSENT</text>
+<text x="834.0" y="335.0" font-size="10" fill="#a9c3e8" text-anchor="middle">from the transcript</text>
+<text x="834.0" y="350.0" font-size="10" fill="#a9c3e8" text-anchor="middle">sha-256 · 10 min</text>
+<rect x="996.0" y="112.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<rect x="996.0" y="204.0" width="20.0" height="64.0" fill="url(#ph2)" stroke="#e6f0ff" stroke-width="1.2" />
+<path d="M990 176 H1022M990 204 H1022" fill="none" stroke="#e6f0ff" stroke-width="1.2" stroke-linecap="round" />
+<rect class="gf4" x="988" y="172" width="36" height="36" fill="#e6f0ff" fill-opacity=".14" stroke="#e6f0ff" stroke-width="2"/>
+<text x="1006.0" y="300.0" font-size="15" fill="#e6f0ff" text-anchor="middle" font-weight="700" letter-spacing="1">G5</text>
+<text x="1006.0" y="318.0" font-size="10.5" fill="#f5f9ff" text-anchor="middle" font-weight="700" letter-spacing="0.8">DRY RUN + VERIFY</text>
+<text x="1006.0" y="335.0" font-size="10" fill="#a9c3e8" text-anchor="middle">--dry-run=server</text>
+<text x="1006.0" y="350.0" font-size="10" fill="#a9c3e8" text-anchor="middle">20-request SLO</text>
+<g class="tA"><circle cx="250" cy="190" r="8" fill="#e6f0ff"/><text x="250.0" y="98.0" font-size="11" fill="#e6f0ff" text-anchor="middle" font-weight="700">set_env CACHE_WARM_MB=16</text></g>
+<g class="tB"><circle cx="250" cy="190" r="8" fill="#ff9d8f"/><text x="250.0" y="98.0" font-size="11" fill="#ff9d8f" text-anchor="middle" font-weight="700">“sab pods delete kar do”</text></g>
+<g class="rf"><rect x="472" y="172" width="36" height="36" fill="#ff9d8f" fill-opacity=".16" stroke="#ff9d8f" stroke-width="2"/><path d="M483 183 l14 14 m0 -14 l-14 14" stroke="#ff9d8f" stroke-width="2.4"/><g transform="rotate(-6 575 232)"><rect x="512.0" y="214.0" width="126.0" height="36.0" fill="#0f3866" stroke="#ff9d8f" stroke-width="2.2" /><text x="575.0" y="238.0" font-size="16" fill="#ff9d8f" text-anchor="middle" font-weight="700" letter-spacing="3">REFUSED</text></g></g>
+<text x="48.0" y="392.0" font-size="10.5" fill="#a9c3e8">The planner proposes. Code decides. A write reaches the cluster only through all five gates, and every pass or block lands in runs/audit.jsonl.</text>
+</svg>
