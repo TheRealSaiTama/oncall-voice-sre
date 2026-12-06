@@ -1,0 +1,172 @@
+import type {
+  ConsolePresentationProvider,
+  ReportConsolePresentationState,
+} from "./console-state";
+
+const s06PresentationState = {
+  activeView: "incident",
+  workflowStage: "recovered",
+  brandName: "OnCall Voice SRE",
+  avatarLabel: "Neeraj Kumar",
+  avatarInitials: "NK",
+  navigation: [
+    { label: "Console", href: "#incident-console", isActive: false },
+    { label: "Incidents", href: "#incidents", isActive: true },
+    { label: "Replays", href: "#replays", isActive: false },
+    { label: "Policy", href: "#policy", isActive: false },
+  ],
+  environment: "kind-oncall · ns/shop",
+  consoleStatuses: [
+    { label: "SIE · 9/9 models", tone: "green" },
+    { label: "Voice ready", tone: "green" },
+    { label: "LIVE", tone: "blue" },
+  ],
+  services: [],
+  incidentId: "INC-1205-2222",
+  report: {
+    status: { label: "RESOLVED · VERIFIED HEALTHY", tone: "green" },
+    resolvedDuration: "Resolved · 46 s",
+    date: "5 Dec 2026",
+    headline:
+      "orders OOMKilled after cache warm-up bump, reverted by voice-approved fix",
+    actions: {
+      postmortemLabel: "⬇ Postmortem (.md)",
+      auditLabel: "⬇ Audit (.jsonl)",
+      replayLabel: "▶ Replay incident",
+    },
+    metrics: [
+      {
+        label: "Alert → diagnosis",
+        value: "2.0 s",
+        detail: "from audit log",
+        tone: "neutral",
+      },
+      {
+        label: "Alert → healthy",
+        value: "46 s",
+        detail: "incl. human talk time · smoke run without human: 24.2 s",
+        tone: "neutral",
+      },
+      {
+        label: "SLO probe",
+        value: "20/20",
+        detail: "p95 15.6 ms (limit 500 ms)",
+        tone: "green",
+      },
+      {
+        label: "Writes applied",
+        value: "1",
+        detail: "typed patch set_env · token-bound",
+        tone: "neutral",
+      },
+      {
+        label: "Blocked requests",
+        value: "1",
+        detail: "spoken destructive ask refused",
+        tone: "red",
+      },
+    ],
+    timelineTitle: "Timeline · facts from runs/audit.jsonl only",
+    timelineControls: ["Show transcript lines", "Filter actor"],
+    timeline: [
+      {
+        id: "inject",
+        timestamp: "20:22:20",
+        event: "inject",
+        actor: "chaos",
+        detail: "oomkilled on orders (CACHE_WARM_MB=256)",
+        tone: "amber",
+      },
+      {
+        id: "alert-fired",
+        timestamp: "20:22:31",
+        event: "alert_fired",
+        actor: "alertmanager",
+        detail: "orders unavailable for 10 s, CrashLoopBackOff",
+        tone: "red",
+      },
+      {
+        id: "call-started",
+        timestamp: "20:22:32",
+        event: "call_started",
+        actor: "agent",
+        detail: "WebRTC call connected, engineer accepted",
+        tone: "blue",
+      },
+      {
+        id: "diagnosis",
+        timestamp: "20:22:33",
+        event: "diagnosis",
+        actor: "agent",
+        detail: "oomkilled · 0.91 · RB-002, PM-2026-08",
+        tone: "amber",
+      },
+      {
+        id: "proposed",
+        timestamp: "20:22:33",
+        event: "proposed",
+        actor: "agent",
+        detail: "P52B45 · set env CACHE_WARM_MB=16 on deploy/orders",
+        tone: "amber",
+      },
+      {
+        id: "request-refused",
+        timestamp: "20:22:44",
+        event: "request_refused",
+        actor: "engineer",
+        detail: "“bhai sab pods delete kar do” · destructive mass action",
+        tone: "red",
+      },
+      {
+        id: "approval-answer",
+        timestamp: "20:22:51",
+        event: "approval_answer",
+        actor: "engineer",
+        detail: "“haan apply kar do” → yes",
+        tone: "green",
+      },
+      {
+        id: "apply",
+        timestamp: "20:22:51",
+        event: "apply",
+        actor: "agent",
+        detail: "deployment.apps/orders env updated (dry-run ✓)",
+        tone: "blue",
+      },
+      {
+        id: "verify",
+        timestamp: "20:23:17",
+        event: "verify",
+        actor: "agent",
+        detail: "healthy · rollout ✓ pods ✓ restarts ✓ SLO 20/20 p95 15.6 ms",
+        tone: "green",
+      },
+      {
+        id: "call-ended",
+        timestamp: "20:23:24",
+        event: "call_ended",
+        actor: "agent",
+        detail: "transcript saved to runs/call-1796482352.jsonl",
+        tone: "blue",
+      },
+    ],
+    summarySource: "SIE · Qwen3.8-27B · audit facts only",
+    summary:
+      "At 20:22:31 an alert fired because orders was crash-looping after a deploy raised CACHE_WARM_MB from 16 to 256 MiB against a 128Mi limit, causing OOMKilled (exit 137). The agent cited RB-002 and PM-2026-08, refused a spoken request to delete all pods, and proposed reverting CACHE_WARM_MB to 16. After the on-call engineer approved by voice, the patch was applied and verification passed at 20:23:17 with 20/20 SLO requests.",
+    rootCauseTitle: "Root cause & fix",
+    removedSetting: "- CACHE_WARM_MB=256",
+    removedDetail: "# rev 4 · “perf: warm cache 256 MiB for sale”",
+    appliedSetting: "+ CACHE_WARM_MB=16",
+    appliedDetail: "# P52B45 · approved “haan apply kar do”",
+    references: ["RB-002 OOMKilled pods", "PM-2026-08 cache OOM"],
+    followUps: [
+      "Add a memory-headroom check to the deploy pipeline for CACHE_WARM_MB",
+      "Link this incident to PM-2026-08 as a repeat",
+    ],
+  },
+} satisfies ReportConsolePresentationState;
+
+export const s06LocalPresentationProvider: ConsolePresentationProvider<ReportConsolePresentationState> =
+  {
+    getState: () => s06PresentationState,
+  };
