@@ -152,6 +152,7 @@ export type ConsoleIntentType =
   | "seek-replay"
   | "toggle-mute"
   | "end-call"
+  | "decline-call"
   | "open-voice-client";
 
 export interface ConsoleIntent {

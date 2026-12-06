@@ -1,18 +1,47 @@
-import type { IncomingCallPresentation } from "@/lib/presentation/console-state";
+"use client";
+
+import { useState } from "react";
+
+import type {
+  ConsoleIntent,
+  IncomingCallPresentation,
+} from "@/lib/presentation/console-state";
 
 type IncomingCallOverlayProps = {
   call: IncomingCallPresentation;
+  onIntent?: (intent: ConsoleIntent) => void;
 };
 
-export function IncomingCallOverlay({ call }: IncomingCallOverlayProps) {
+export function IncomingCallOverlay({ call, onIntent }: IncomingCallOverlayProps) {
+  const [localIntent, setLocalIntent] = useState<ConsoleIntent | null>(null);
+
+  function handleDecline() {
+    const intent = {
+      type: "decline-call",
+      payload: { affectedService: call.affectedService },
+    } satisfies ConsoleIntent;
+
+    setLocalIntent(intent);
+    onIntent?.(intent);
+  }
+
+  const declineNotice =
+    localIntent?.type === "decline-call"
+      ? `Incoming call declined. ${call.declineExplanation}`
+      : "";
+
   return (
     <section
       aria-describedby="incoming-call-guidance"
       aria-labelledby="incoming-call-title"
       aria-modal="true"
       className="incoming-call-overlay"
+      data-intent-state={localIntent?.type ?? "none"}
       role="alertdialog"
     >
+      <p aria-live="polite" className="sr-only" role="status">
+        {declineNotice}
+      </p>
       <div className="incoming-call-card">
         <span className="incoming-call-badge">
           <span aria-hidden="true" className="status-dot" />
@@ -37,7 +66,12 @@ export function IncomingCallOverlay({ call }: IncomingCallOverlayProps) {
         </div>
 
         <div className="incoming-call-actions">
-          <button aria-label={call.declineLabel} className="call-action call-action--decline" type="button">
+          <button
+            aria-label={call.declineLabel}
+            className="call-action call-action--decline"
+            onClick={handleDecline}
+            type="button"
+          >
             <span aria-hidden="true" className="call-action__icon">×</span>
             <span>{call.declineLabel}</span>
           </button>
