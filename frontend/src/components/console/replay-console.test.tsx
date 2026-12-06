@@ -1,12 +1,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 
 import type { ReplayConsoleIntent } from "@/lib/presentation/console-state";
 import { s08LocalPresentationProvider } from "@/lib/presentation/s08-local-provider";
 
 import { ReplayConsole } from "./replay-console";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const state = s08LocalPresentationProvider.getState();
 
@@ -105,4 +108,34 @@ test("emits typed replay-only intents for local control changes", () => {
       payload: { replayId: "crashloop-config-smoke" },
     },
   ]);
+});
+
+test("keeps replay controls isolated from live incidents, patches, and backend services", () => {
+  const intents: ReplayConsoleIntent[] = [];
+  const fetchSpy = vi.fn();
+  vi.stubGlobal("fetch", fetchSpy);
+  renderConsole((intent) => {
+    intents.push(intent);
+  });
+
+  fireEvent.click(screen.getByRole("button", { name: "Set replay speed to 2×" }));
+  fireEvent.click(screen.getByRole("button", { name: "Pause replay" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next replay event" }));
+  fireEvent.click(screen.getByRole("button", { name: state.replay.jumpLabel }));
+  fireEvent.click(screen.getByRole("button", {
+    name: "Select recorded run policy suite, 5 Dec · 20:21",
+  }));
+  fireEvent.click(screen.getByRole("button", { name: state.replay.preview.fullScreenLabel }));
+
+  expect(fetchSpy).not.toHaveBeenCalled();
+  expect(intents.map((intent) => intent.type)).toEqual([
+    "set-replay-speed",
+    "pause-replay",
+    "seek-replay",
+    "seek-replay",
+    "select-replay",
+  ]);
+  expect(intents.every((intent) => !("incidentId" in intent.payload))).toBe(true);
+  expect(intents.every((intent) => !("patch" in intent.payload))).toBe(true);
+  expect(intents.every((intent) => !("patchHash" in intent.payload))).toBe(true);
 });

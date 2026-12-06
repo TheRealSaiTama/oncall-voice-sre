@@ -659,9 +659,16 @@ export interface ReviewProposalIntent {
   payload?: Readonly<Record<string, unknown>>;
 }
 
-export interface SelectReplayIntent {
+/** Opens a recorded run and never targets a live incident. */
+export interface SelectReplayRunIntent {
   type: "select-replay";
-  payload: { replayId: string } | { incidentId: string };
+  payload: { replayId: string };
+}
+
+/** Opens the replay view for a report's incident without replaying it yet. */
+export interface SelectIncidentReplayIntent {
+  type: "select-replay";
+  payload: { incidentId: string };
 }
 
 export interface SetReplaySpeedIntent {
@@ -703,7 +710,7 @@ export interface ViewAuditIntent {
 export type ReportConsoleIntent =
   | ViewPostmortemIntent
   | ViewAuditIntent
-  | SelectReplayIntent;
+  | SelectIncidentReplayIntent;
 
 export interface RefuseProposalIntent {
   type: "refuse-proposal";
@@ -737,8 +744,12 @@ export type AbstentionConsoleIntent =
   | InvestigationConsoleIntent
   | RunReadOnlyCheckIntent;
 
+/**
+ * Recorded-playback controls only. This union deliberately excludes proposal,
+ * incident, service, and network operations so replay UI cannot address live state.
+ */
 export type ReplayConsoleIntent =
-  | SelectReplayIntent
+  | SelectReplayRunIntent
   | SetReplaySpeedIntent
   | PlayReplayIntent
   | PauseReplayIntent
