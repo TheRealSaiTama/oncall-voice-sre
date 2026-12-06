@@ -171,7 +171,10 @@ export function VerifyingConsole({ state, onIntent }: VerifyingConsoleProps) {
             </article>
             <article className="verification-card verification-card--checks">
               <h3>Health checks · verify.py</h3>
-              <ul>{verification.healthChecks.map((check) => <li key={check.label}><span><b className={check.status === "complete" ? "verification-check--complete" : "verification-check--running"}>{check.status === "complete" ? "✓" : "◔"}</b>{check.label}</span><span className="mono">{check.value}</span></li>)}</ul>
+              <ul>{verification.healthChecks.map((check) => <li
+                aria-label={`Health check: ${check.label}. Status: ${check.status}. Value: ${check.value}.`}
+                key={check.label}
+              ><span><b className={check.status === "complete" ? "verification-check--complete" : "verification-check--running"}>{check.status === "complete" ? "✓" : "◔"}</b>{check.label}</span><span className="mono">{check.value}</span></li>)}</ul>
               <p>{verification.recoveryNotice}</p>
             </article>
           </div>
@@ -179,11 +182,18 @@ export function VerifyingConsole({ state, onIntent }: VerifyingConsoleProps) {
 
         <Panel as="section" aria-labelledby="slo-probe-title" className="verification-workflow">
           <div className="verification-probe"><header><h2 id="slo-probe-title">{verification.sloProbe.title}</h2><p>{verification.sloProbe.threshold}</p></header>
-            <div aria-label={`${verification.sloProbe.completedRequests} of ${verification.sloProbe.totalRequests} SLO requests complete`} className="verification-probe__requests">
+            <div
+              aria-label={`${verification.sloProbe.completedRequests} of ${verification.sloProbe.totalRequests} SLO requests complete`}
+              aria-valuemax={verification.sloProbe.totalRequests}
+              aria-valuemin={0}
+              aria-valuenow={verification.sloProbe.completedRequests}
+              className="verification-probe__requests"
+              role="progressbar"
+            >
               {Array.from({ length: verification.sloProbe.totalRequests }, (_, index) => <span className={index < verification.sloProbe.completedRequests ? "complete" : index === verification.sloProbe.completedRequests ? "current" : "pending"} key={index} />)}
             </div>
             <ol aria-label="Incident workflow progress" className="workflow-steps">
-              {incident.workflowSteps.map((step, index) => <li className={`workflow-step workflow-step--${step.state}`} key={step.label}><span className="workflow-step__number">{step.value}</span><span>{step.label}</span>{index < incident.workflowSteps.length - 1 && <span aria-hidden="true" className={`workflow-step__line${step.state === "complete" ? " workflow-step__line--complete" : ""}`} />}</li>)}
+              {incident.workflowSteps.map((step, index) => <li aria-current={step.state === "current" ? "step" : undefined} className={`workflow-step workflow-step--${step.state}`} key={step.label}><span className="workflow-step__number">{step.value}</span><span>{step.label}</span>{index < incident.workflowSteps.length - 1 && <span aria-hidden="true" className={`workflow-step__line${step.state === "complete" ? " workflow-step__line--complete" : ""}`} />}</li>)}
             </ol>
           </div>
           <dl className="verification-metrics">
