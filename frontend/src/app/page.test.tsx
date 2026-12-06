@@ -5,33 +5,21 @@ import Home from "./page";
 
 afterEach(cleanup);
 
-test("renders the approved S05 applying and verification console", () => {
+test("renders the approved S06 incident-report console", () => {
   render(<Home />);
-
-  expect(screen.getByRole("heading", { name: "Service map" })).toBeTruthy();
-  expect(screen.getByText("Rolling out")).toBeTruthy();
-  expect(
-    screen.getByText("new ReplicaSet 5d458986d4 · 2/2 Ready · old pod terminating"),
-  ).toBeTruthy();
-
-  expect(screen.getByRole("heading", { name: "Voice call" })).toBeTruthy();
-  expect(screen.getByText("Reporting check results as they arrive")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Mute microphone" })).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Live transcript" })).toBeTruthy();
-  expect(screen.getByText(/Fix apply ho gaya/)).toBeTruthy();
-
-  expect(screen.getByRole("heading", { name: "Fix & verification" })).toBeTruthy();
-  expect(
-    screen.getByRole("status", { name: "Verification status: Verifying" }),
-  ).toBeTruthy();
-  expect(screen.getByText("Rollout complete")).toBeTruthy();
-  expect(screen.getByText("SLO probe via svc/web")).toBeTruthy();
 
   expect(
     screen.getByRole("heading", {
-      name: "SLO probe · GET /api/orders through svc/web",
+      name: "orders OOMKilled after cache warm-up bump, reverted by voice-approved fix",
     }),
   ).toBeTruthy();
-  expect(screen.getByText("13/13 · 100%")).toBeTruthy();
-  expect(screen.getByText("Verify")).toBeTruthy();
+  expect(screen.getByText("RESOLVED · VERIFIED HEALTHY")).toBeTruthy();
+  expect(screen.getByText("Resolved · 46 s")).toBeTruthy();
+  expect(
+    screen.getByRole("heading", {
+      name: "Timeline · facts from runs/audit.jsonl only",
+    }),
+  ).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Root cause & fix" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "▶ Replay incident" })).toBeTruthy();
 });

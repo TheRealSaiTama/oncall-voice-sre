@@ -403,6 +403,60 @@ export interface VerificationConsolePresentationState extends ConsolePresentatio
   incident: VerificationActiveIncidentPresentation;
 }
 
+export interface ReportMetricPresentation {
+  label: string;
+  value: string;
+  detail: string;
+  tone: PresentationStatusTone;
+}
+
+export interface ReportTimelineEventPresentation {
+  id: string;
+  timestamp: string;
+  event: string;
+  actor: string;
+  detail: string;
+  tone: "green" | "blue" | "amber" | "red";
+}
+
+export interface IncidentReportPresentation {
+  status: StatusPresentation;
+  resolvedDuration: string;
+  date: string;
+  headline: string;
+  actions: {
+    postmortemLabel: string;
+    auditLabel: string;
+    replayLabel: string;
+  };
+  metrics: readonly ReportMetricPresentation[];
+  timelineTitle: string;
+  timelineControls: readonly string[];
+  timeline: readonly ReportTimelineEventPresentation[];
+  summary: string;
+  summarySource: string;
+  rootCauseTitle: string;
+  removedSetting: string;
+  removedDetail: string;
+  appliedSetting: string;
+  appliedDetail: string;
+  references: readonly string[];
+  followUps: readonly string[];
+}
+
+export interface ReportConsolePresentationState extends ConsolePresentationState {
+  activeView: "incident";
+  workflowStage: "recovered";
+  navigation: readonly NavigationItemPresentation[];
+  brandName: string;
+  avatarLabel: string;
+  avatarInitials: string;
+  environment: string;
+  consoleStatuses: readonly StatusPresentation[];
+  incidentId: string;
+  report: IncidentReportPresentation;
+}
+
 export interface ConsolePresentationState {
   activeView: ConsoleView;
   workflowStage: WorkflowStage;
@@ -470,6 +524,21 @@ export interface SeekReplayIntent {
   payload?: Readonly<Record<string, unknown>>;
 }
 
+export interface ViewPostmortemIntent {
+  type: "view-postmortem";
+  payload: { incidentId: string };
+}
+
+export interface ViewAuditIntent {
+  type: "view-audit";
+  payload: { incidentId: string };
+}
+
+export type ReportConsoleIntent =
+  | ViewPostmortemIntent
+  | ViewAuditIntent
+  | SelectReplayIntent;
+
 export interface RefuseProposalIntent {
   type: "refuse-proposal";
   payload: { incidentId: string; proposalId: string; patchHash: string };
@@ -499,6 +568,7 @@ export type ConsoleIntent =
   | DeclineCallIntent
   | OpenVoiceClientIntent
   | ReviewProposalIntent
+  | ReportConsoleIntent
   | SelectReplayIntent
   | PlayReplayIntent
   | PauseReplayIntent
