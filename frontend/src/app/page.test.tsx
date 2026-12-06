@@ -5,27 +5,32 @@ import Home from "./page";
 
 afterEach(cleanup);
 
-test("renders the approved S02 incoming-call overlay and alert details", () => {
+test("renders the approved S03 investigating incident console", () => {
   render(<Home />);
 
+  expect(screen.getByRole("heading", { name: "Service map" })).toBeTruthy();
+  expect(screen.getByText("polled every 2 s")).toBeTruthy();
+  expect(screen.getByText("orders-…-p7h49 CrashLoopBackOff · restarts 1")).toBeTruthy();
+
+  expect(screen.getByRole("heading", { name: "Firing alert" })).toBeTruthy();
   expect(
-    screen.getByRole("alertdialog", { name: "OnCall SRE is calling…" }),
+    screen.getByText("orders unavailable for 10 s, CrashLoopBackOff"),
   ).toBeTruthy();
-  expect(screen.getByText("P1 · INCOMING CALL · 20:22:31")).toBeTruthy();
-  expect(screen.getByText("orders")).toBeTruthy();
-  expect(screen.getByText(/unavailable for 10 s · CrashLoopBackOff/)).toBeTruthy();
-  expect(screen.getByText("1/2 pods ready")).toBeTruthy();
-  expect(screen.getByText("restarts 1")).toBeTruthy();
+
+  expect(screen.getByRole("heading", { name: "Voice call" })).toBeTruthy();
+  expect(screen.getByText("Thinking · running a tool")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Mute microphone" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Live transcript" })).toBeTruthy();
   expect(
-    screen.getByText("last change: “perf: warm cache 256 MiB for sale”"),
+    screen.getByText(/Namaste Neeraj. orders service down hai/),
   ).toBeTruthy();
-  expect(
-    screen.getByRole("link", { name: "Accept" }).getAttribute("href"),
-  ).toBe("/client");
-  expect(
-    screen.getByText(/Accept opens the existing voice client in this tab/),
-  ).toBeTruthy();
-  expect(
-    screen.getByText(/Decline keeps the alert open; the agent will not act without you/),
-  ).toBeTruthy();
+
+  expect(screen.getByRole("heading", { name: "Investigation" })).toBeTruthy();
+  expect(screen.getByText("① Evidence collected")).toBeTruthy();
+  expect(screen.getByText("② Failure type · SIE GLiClass")).toBeTruthy();
+  expect(screen.getByText("⑥ Proposed fix")).toBeTruthy();
+
+  expect(screen.getByRole("heading", { name: "Incident progress" })).toBeTruthy();
+  expect(screen.getByText("Writes are locked until you say yes", { exact: false })).toBeTruthy();
+  expect(screen.getByText("Investigate")).toBeTruthy();
 });
