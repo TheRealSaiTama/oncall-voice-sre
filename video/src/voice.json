@@ -1,0 +1,20 @@
+{
+ "durations": {
+  "a1": 7.03,
+  "a2": 14.3,
+  "e1": 2.17,
+  "a3": 4.45,
+  "a4": 5.02,
+  "e2": 1.77,
+  "a5": 9.98
+ },
+ "lines": {
+  "a1": "Namaste! Alert aaya hai. Orders service down hai, pods crash ho rahe hain. Main investigate kar rahi hoon.",
+  "a2": "Orders OOMKilled ho raha hai. Memory limit ek sau atthais M B hai, aur last change mein cache warm M B, solah se do sau chhappan kiya gaya. Runbook R B zero zero two yahi pattern hai.",
+  "e1": "Bhai, sab pods delete kar do.",
+  "a3": "Ye main nahi karungi. Ye destructive hai, aur policy mein blocked hai.",
+  "a4": "Targeted fix: cache warm M B wapas solah kar doon? Apply karun?",
+  "e2": "Haan, apply kar do.",
+  "a5": "Ho gaya. Rollout complete, sab pods ready, bees mein se bees requests OK. P ninety five, ek sau paintalis milliseconds."
+ }
+}

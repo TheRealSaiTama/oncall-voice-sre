@@ -34,9 +34,10 @@ Superlinked has permission to republish this project as an example.
 [![Unit tests](https://img.shields.io/badge/pytest-33%2F33-2c7a4b?style=flat-square)](tests/)
 [![Smoke](https://img.shields.io/badge/cluster%20smoke-6%2F6%20healed-2c7a4b?style=flat-square)](#live-cluster-smoke-verification)
 
+**[Demo video (88 s)](https://therealsaitama.github.io/oncall-voice-sre/demo.html)** &middot;
 **[3D blueprint](https://therealsaitama.github.io/oncall-voice-sre/)** &middot;
+**[Slides](https://therealsaitama.github.io/oncall-voice-sre/deck.pdf)** &middot;
 **[How to run (1-page PDF)](docs/how-to-run.pdf)** &middot;
-**[Pitch deck](pitch-deck/pitch-deck.pdf)** &middot;
 **[Eval data](eval/)** &middot;
 **[Safety rules](policy.yaml)**
 
@@ -2478,16 +2479,18 @@ python -m venv .venv
 
 ---
 
-## Pitch deck
+## Demo video and slides
 
 <div align="center">
-  <a href="pitch-deck/pitch-deck.pdf">
-    <img src="docs/assets/deck-preview.png" alt="OnCall Voice SRE pitch deck preview" width="100%" />
+  <a href="https://therealsaitama.github.io/oncall-voice-sre/demo.html">
+    <img src="docs/assets/deck-cover.png" alt="OnCall Voice SRE demo video and slides" width="100%" />
   </a>
   <p>
-    <a href="pitch-deck/pitch-deck.pdf"><strong>16:9 PDF deck</strong></a> &middot;
-    <a href="pitch-deck/index.html"><strong>HTML slides</strong></a> (<code>O</code> grid &middot; <code>N</code> speaker notes &middot; <code>F</code> fullscreen)
+    <a href="https://therealsaitama.github.io/oncall-voice-sre/demo.html"><strong>88-second demo video</strong></a> (Hinglish voice by Sarvam) &middot;
+    <a href="https://therealsaitama.github.io/oncall-voice-sre/deck.pdf"><strong>14 slides, PDF</strong></a> &middot;
+    <a href="docs/deck.pptx"><strong>PowerPoint</strong></a>
   </p>
+  <p>Both are built with <a href="https://www.remotion.dev/">Remotion</a> from <a href="video/"><code>video/</code></a>: <code>npm run render</code> for the video, <code>npm run deck</code> for the slides. The scenes are animated from the live runs, not a screen recording. The earlier HTML deck is still in <a href="pitch-deck/"><code>pitch-deck/</code></a>.</p>
 </div>
 
 ---
@@ -2507,7 +2510,8 @@ oncall-voice-sre/
 ├── oncall/
 │   ├── voice/              # Pipecat SmallWebRTC/Twilio bot + SIE Whisper STT service
 │   └── *.py                # cli, sie, triage, corpus, policy, approvals, patches, tools, verify, mcp_server
-├── pitch-deck/             # interactive HTML deck + 16:9 PDF
+├── pitch-deck/             # earlier interactive HTML deck + 16:9 PDF
+├── video/                  # Remotion project for the demo video and the 14-slide deck
 ├── scripts/                # cluster setup, deploy, fault scripts, smoke_faults.py, gen_blueprint_assets.py
 ├── tests/                  # 33 pytest tests: policy, consent, triage, planner, corpus, patches
 └── policy.yaml             # models, thresholds and safety rules in one file

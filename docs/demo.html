@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnCall Voice SRE · demo</title>
+<meta name="description" content="88-second demo: a Hinglish voice agent diagnoses an OOMKilled Kubernetes service, refuses a destructive ask, applies a typed fix after a spoken yes, and verifies it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f3866;--minor:#164479;--major:#1f538f;--line:#e6f0ff;--ink:#f5f9ff;--muted:#a9c3e8}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Mono",ui-monospace,Consolas,monospace;
+  background-image:linear-gradient(var(--major) 1px,transparent 1px),linear-gradient(90deg,var(--major) 1px,transparent 1px),linear-gradient(var(--minor) 1px,transparent 1px),linear-gradient(90deg,var(--minor) 1px,transparent 1px);
+  background-size:60px 60px,60px 60px,12px 12px,12px 12px}
+.sheet{max-width:1240px;margin:28px auto;border:1.8px solid var(--line);padding:28px 32px 30px;position:relative;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.zone{font-size:11px;letter-spacing:2.2px;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between}
+h1{font:700 56px/1 "IBM Plex Sans Condensed",sans-serif;text-transform:uppercase;letter-spacing:1px;margin:18px 0 6px}
+p{color:var(--muted);margin:0 0 18px;max-width:900px}
+video{width:100%;display:block;border:1.4px solid var(--line);background:#082445}
+.links{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.links a{color:var(--ink);text-decoration:none;border:1.2px solid var(--line);padding:12px 14px}
+.links a span{display:block;color:var(--muted);font-size:12px}
+.links a:hover{background:var(--line);color:var(--bg)}
+@media (max-width:800px){.links{grid-template-columns:1fr 1fr}h1{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="zone"><span>OVS · demo video · 88 s · 6 Dec 2026</span><span>voice: Sarvam bulbul:v3 · built with Remotion</span></div>
+  <h1>OnCall Voice SRE</h1>
+  <p>A Hinglish voice agent answers the Kubernetes page: it diagnoses an OOMKilled service with SIE, refuses “sab pods delete kar do”, reads the fix aloud, applies it after “haan apply kar do”, and verifies it. The flow and every number come from the live runs; the scenes are animated, not a screen recording.</p>
+  <video controls playsinline preload="metadata" poster="assets/deck-cover.png" src="demo.mp4"></video>
+  <div class="links">
+    <a href="https://github.com/TheRealSaiTama/oncall-voice-sre">Source code <span>github ↗</span></a>
+    <a href="./">3D blueprint <span>drag the cluster, replay the incident</span></a>
+    <a href="deck.pdf">Slides <span>14-slide PDF · <u>pptx</u> below</span></a>
+    <a href="how-to-run.pdf">Run it <span>one-page guide</span></a>
+  </div>
+  <p style="margin-top:14px;font-size:12px">PowerPoint version: <a href="deck.pptx" style="color:var(--line)">deck.pptx</a></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "oncall-voice-sre-video",
+  "private": true,
+  "description": "Demo video and slide deck for OnCall Voice SRE, built with Remotion",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Demo out/demo.mp4 --codec=h264 --crf=20",
+    "deck": "remotion render Deck out/deck --sequence --image-format=png"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}
