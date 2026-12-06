@@ -215,7 +215,14 @@ export function ConsentConsole({ state, onIntent }: ConsentConsoleProps) {
             <article className="investigation-card consent-card consent-card--proposal">
               <div className="investigation-card__heading">
                 <h3>Proposed fix · {investigation.proposedFix.id}</h3>
-                <StatusChip tone={investigation.proposedFix.consent.status.tone}>{investigation.proposedFix.consent.status.label}</StatusChip>
+                <span
+                  aria-label={`Consent status: ${investigation.proposedFix.consent.status.label}`}
+                  role="status"
+                >
+                  <StatusChip tone={investigation.proposedFix.consent.status.tone}>
+                    {investigation.proposedFix.consent.status.label}
+                  </StatusChip>
+                </span>
               </div>
               <strong className="consent-proposal__command mono">{investigation.proposedFix.command}</strong>
               <p className="consent-proposal__rationale">{investigation.proposedFix.rationale}</p>
@@ -227,7 +234,11 @@ export function ConsentConsole({ state, onIntent }: ConsentConsoleProps) {
               </div>
             </article>
 
-            <article className="blocked-request-card" role="status">
+            <article
+              aria-label={`Blocked request: ${investigation.blockedRequest.request} ${investigation.blockedRequest.decision} ${investigation.blockedRequest.reason}`}
+              className="blocked-request-card"
+              role="status"
+            >
               <span><span aria-hidden="true">⛔</span> {investigation.blockedRequest.request} → <strong>{investigation.blockedRequest.decision}</strong> · {investigation.blockedRequest.reason}</span>
               <span className="mono">{investigation.blockedRequest.timestamp}</span>
             </article>
