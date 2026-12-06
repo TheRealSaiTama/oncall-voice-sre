@@ -6,7 +6,7 @@ import type {
   PropsWithChildren,
 } from "react";
 
-export type StatusTone = "neutral" | "green" | "blue" | "amber" | "red";
+export type StatusTone = "neutral" | "green" | "blue" | "amber" | "red" | "violet";
 export type ButtonVariant = "default" | "danger" | "primary";
 export type ButtonSize = "regular" | "small";
 
