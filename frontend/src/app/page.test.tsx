@@ -5,43 +5,27 @@ import Home from "./page";
 
 afterEach(cleanup);
 
-test("renders the approved S01 standby mission-control content", () => {
+test("renders the approved S02 incoming-call overlay and alert details", () => {
   render(<Home />);
 
   expect(
-    screen.getByRole("navigation", { name: "Primary navigation" }),
+    screen.getByRole("alertdialog", { name: "OnCall SRE is calling…" }),
   ).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Console" })).toHaveProperty(
-    "ariaCurrent",
-    "page",
-  );
+  expect(screen.getByText("P1 · INCOMING CALL · 20:22:31")).toBeTruthy();
+  expect(screen.getByText("orders")).toBeTruthy();
+  expect(screen.getByText(/unavailable for 10 s · CrashLoopBackOff/)).toBeTruthy();
+  expect(screen.getByText("1/2 pods ready")).toBeTruthy();
+  expect(screen.getByText("restarts 1")).toBeTruthy();
   expect(
-    screen.getByRole("region", { name: "Shop · live service map" }),
+    screen.getByText("last change: “perf: warm cache 256 MiB for sale”"),
   ).toBeTruthy();
-  expect(screen.getAllByText("Healthy")).toHaveLength(3);
-  expect(screen.getAllByRole("button", { name: "▶ Replay" })).toHaveLength(6);
-  expect(screen.getByRole("complementary", { name: "System readiness" })).toBeTruthy();
-  expect(screen.getByRole("complementary", { name: "Chaos lab" })).toBeTruthy();
   expect(
-    screen.getByText(/6 of 6 healed and verified/i),
+    screen.getByRole("link", { name: "Accept" }).getAttribute("href"),
+  ).toBe("/client");
+  expect(
+    screen.getByText(/Accept opens the existing voice client in this tab/),
   ).toBeTruthy();
-});
-
-test("exposes named, keyboard-focusable S01 actions", () => {
-  render(<Home />);
-
-  const controls = [
-    screen.getByRole("button", { name: "↺ Reset shop" }),
-    ...screen.getAllByRole("button", { name: "⚡ Inject" }),
-    ...screen.getAllByRole("button", { name: "Details" }),
-    ...screen.getAllByRole("button", { name: "▶ Replay" }),
-    screen.getByRole("button", { name: "◉ Start a test call now" }),
-  ];
-
-  expect(controls).toHaveLength(20);
-
-  for (const control of controls) {
-    control.focus();
-    expect(document.activeElement).toBe(control);
-  }
+  expect(
+    screen.getByText(/Decline keeps the alert open; the agent will not act without you/),
+  ).toBeTruthy();
 });
