@@ -122,11 +122,139 @@ export interface IncomingCallPresentation {
   declineExplanation: string;
 }
 
+export type InvestigationPodState = "healthy" | "failed";
+export type InvestigationServiceDetailTone = "warning" | "failure" | "muted";
+
+export interface InvestigationServicePresentation extends ServicePresentation {
+  detailTone: InvestigationServiceDetailTone;
+  pods: readonly InvestigationPodState[];
+}
+
+export interface FiringAlertPresentation {
+  severity: string;
+  summary: string;
+  timing: string;
+}
+
+export interface VoiceCallPresentation {
+  transportLabel: string;
+  latencyLabel: string;
+  activityLabel: string;
+  activitySummary: string;
+  muteLabel: string;
+  subtitlesLabel: string;
+  hangUpLabel: string;
+  transcriptLabel: string;
+  transcriptContext: string;
+  toolActivity: string;
+}
+
+export type TranscriptSpeaker = "agent" | "engineer";
+
+export interface TranscriptTurnPresentation {
+  id: string;
+  speaker: TranscriptSpeaker;
+  speakerLabel: string;
+  speakerInitials: string;
+  timestamp: string;
+  text: string;
+  translation?: string;
+}
+
+export interface EvidenceCountPresentation {
+  label: string;
+  value: string;
+}
+
+export interface EvidenceFactPresentation {
+  label: string;
+  value: string;
+}
+
+export interface EvidenceContextPresentation {
+  label: string;
+  value: string;
+}
+
+export interface EvidencePresentation {
+  collectionId: string;
+  title: string;
+  status: StatusPresentation;
+  duration: string;
+  summaryTags: readonly string[];
+  summaryCode: string;
+  summaryHighlights: readonly string[];
+  observedSignals: readonly EvidenceCountPresentation[];
+  signalCode: string;
+  signalHighlights: readonly string[];
+  changeContext: readonly EvidenceContextPresentation[];
+  localOnlyNotice: string;
+  returnLabel: string;
+}
+
+export type InvestigationStepState = "complete" | "current" | "pending";
+
+export interface InvestigationStepPresentation {
+  id: string;
+  label: string;
+  state: InvestigationStepState;
+  duration?: string;
+  status?: StatusPresentation;
+  skeletonWidths?: readonly ("wide" | "medium" | "large" | "short")[];
+}
+
+export type WorkflowStepState = "complete" | "current" | "upcoming";
+
+export interface WorkflowStepPresentation {
+  label: string;
+  state: WorkflowStepState;
+  value: string;
+}
+
+export interface WorkflowMetricPresentation {
+  label: string;
+  value: string;
+}
+
+export interface InvestigationPresentation {
+  title: string;
+  collectionStatus: StatusPresentation;
+  evidence: EvidencePresentation;
+  steps: readonly InvestigationStepPresentation[];
+}
+
+export interface ActiveIncidentPresentation {
+  id: string;
+  elapsedTime: string;
+  pollLabel: string;
+  firingAlert: FiringAlertPresentation;
+  voiceCall: VoiceCallPresentation;
+  transcript: readonly TranscriptTurnPresentation[];
+  investigation: InvestigationPresentation;
+  progressTitle: string;
+  progressNotice: string;
+  workflowSteps: readonly WorkflowStepPresentation[];
+  workflowMetrics: readonly WorkflowMetricPresentation[];
+}
+
 export interface IncomingCallConsolePresentationState extends ConsolePresentationState {
   activeView: "incident";
   workflowStage: "incoming-call";
   standby: StandbyPresentation;
   incomingCall: IncomingCallPresentation;
+}
+
+export interface InvestigationConsolePresentationState extends ConsolePresentationState {
+  activeView: "incident";
+  workflowStage: "investigate";
+  services: readonly InvestigationServicePresentation[];
+  navigation: readonly NavigationItemPresentation[];
+  brandName: string;
+  avatarLabel: string;
+  avatarInitials: string;
+  environment: string;
+  consoleStatuses: readonly StatusPresentation[];
+  incident: ActiveIncidentPresentation;
 }
 
 export interface ConsolePresentationState {
@@ -141,24 +269,76 @@ export interface StandbyConsolePresentationState extends ConsolePresentationStat
   standby: StandbyPresentation;
 }
 
-export type ConsoleIntentType =
-  | "navigate"
-  | "open-evidence"
-  | "close-evidence"
-  | "review-proposal"
-  | "select-replay"
-  | "play-replay"
-  | "pause-replay"
-  | "seek-replay"
-  | "toggle-mute"
-  | "end-call"
-  | "decline-call"
-  | "open-voice-client";
+export interface NavigateIntent {
+  type: "navigate";
+  payload: { href: string };
+}
 
-export interface ConsoleIntent {
-  type: ConsoleIntentType;
+export interface EvidenceIntent {
+  type: "open-evidence" | "close-evidence";
+  payload: { collectionId: string };
+}
+
+export interface ToggleMuteIntent {
+  type: "toggle-mute";
+  payload: { incidentId: string };
+}
+
+export interface EndCallIntent {
+  type: "end-call";
+  payload: { incidentId: string };
+}
+
+export interface DeclineCallIntent {
+  type: "decline-call";
+  payload: { affectedService: string };
+}
+
+export interface OpenVoiceClientIntent {
+  type: "open-voice-client";
+  payload: { href: "/client" };
+}
+
+export interface ReviewProposalIntent {
+  type: "review-proposal";
   payload?: Readonly<Record<string, unknown>>;
 }
+
+export interface SelectReplayIntent {
+  type: "select-replay";
+  payload?: Readonly<Record<string, unknown>>;
+}
+
+export interface PlayReplayIntent {
+  type: "play-replay";
+  payload?: Readonly<Record<string, unknown>>;
+}
+
+export interface PauseReplayIntent {
+  type: "pause-replay";
+  payload?: Readonly<Record<string, unknown>>;
+}
+
+export interface SeekReplayIntent {
+  type: "seek-replay";
+  payload?: Readonly<Record<string, unknown>>;
+}
+
+export type InvestigationConsoleIntent =
+  | NavigateIntent
+  | EvidenceIntent
+  | ToggleMuteIntent
+  | EndCallIntent;
+
+export type ConsoleIntent =
+  | InvestigationConsoleIntent
+  | DeclineCallIntent
+  | OpenVoiceClientIntent
+  | ReviewProposalIntent
+  | SelectReplayIntent
+  | PlayReplayIntent
+  | PauseReplayIntent
+  | SeekReplayIntent;
 
 export interface ConsolePresentationProvider<
   TState extends ConsolePresentationState,
