@@ -6,7 +6,7 @@ import type {
   PropsWithChildren,
 } from "react";
 
-export type StatusTone = "neutral" | "green" | "blue" | "amber";
+export type StatusTone = "neutral" | "green" | "blue" | "amber" | "red";
 export type ButtonVariant = "default" | "danger" | "primary";
 export type ButtonSize = "regular" | "small";
 
@@ -88,7 +88,7 @@ export function ServiceCard({
   const podLabel = replicas === 1 ? "pod" : "pods";
 
   return (
-    <article className="service-card">
+    <article className={`service-card service-card--${status.tone}`}>
       <div className="service-card__heading">
         <div>
           <h3>{name}</h3>

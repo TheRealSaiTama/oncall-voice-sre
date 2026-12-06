@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 
+import { IncomingCallOverlay } from "@/components/console/incoming-call-overlay";
 import {
   Button,
   ConsoleShell,
@@ -7,14 +8,16 @@ import {
   ServiceCard,
   StatusChip,
 } from "@/components/console/console-primitives";
-import { s01LocalPresentationProvider } from "@/lib/presentation/s01-local-provider";
+import { s02LocalPresentationProvider } from "@/lib/presentation/s02-local-provider";
 
 export default function Home() {
-  const state = s01LocalPresentationProvider.getState();
+  const state = s02LocalPresentationProvider.getState();
   const { standby } = state;
 
   return (
-    <ConsoleShell>
+    <>
+      <div aria-hidden="true" className="incoming-call-context" inert>
+        <ConsoleShell>
       <header className="topbar">
         <a className="brand" href="#console" aria-label={`${standby.brandName} console home`}>
           <span className="brand__mark" aria-hidden="true">OC</span>
@@ -55,7 +58,12 @@ export default function Home() {
             <div className="service-map__flow">
               {state.services.map((service, index) => (
                 <Fragment key={service.id}>
-                  {index > 0 && <span className="service-link" aria-hidden="true" />}
+                  {index > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className={`service-link${service.status.tone === "red" ? " service-link--red" : index > 1 ? " service-link--neutral" : ""}`}
+                    />
+                  )}
                   <ServiceCard
                     detail={service.detail}
                     image={service.image}
@@ -154,6 +162,9 @@ export default function Home() {
           </section>
         </Panel>
       </div>
-    </ConsoleShell>
+      </ConsoleShell>
+      </div>
+      <IncomingCallOverlay call={state.incomingCall} />
+    </>
   );
 }

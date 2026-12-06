@@ -11,7 +11,12 @@ export type WorkflowStage =
   | "replay";
 
 export type ConsoleView = "incident" | "replay";
-export type PresentationStatusTone = "neutral" | "green" | "blue" | "amber";
+export type PresentationStatusTone =
+  | "neutral"
+  | "green"
+  | "blue"
+  | "amber"
+  | "red";
 
 export interface StatusPresentation {
   label: string;
@@ -99,6 +104,29 @@ export interface StandbyPresentation {
   demoGuidanceSuffix: string;
   startTestCallLabel: string;
   startTestCallHint: string;
+}
+
+export interface IncomingCallPresentation {
+  badgeLabel: string;
+  callerInitials: string;
+  headline: string;
+  affectedService: string;
+  alertSummary: string;
+  readinessLabel: string;
+  restartLabel: string;
+  lastChangeLabel: string;
+  declineLabel: string;
+  acceptLabel: string;
+  acceptHref: "/client";
+  guidance: string;
+  declineExplanation: string;
+}
+
+export interface IncomingCallConsolePresentationState extends ConsolePresentationState {
+  activeView: "incident";
+  workflowStage: "incoming-call";
+  standby: StandbyPresentation;
+  incomingCall: IncomingCallPresentation;
 }
 
 export interface ConsolePresentationState {

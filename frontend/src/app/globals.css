@@ -581,3 +581,214 @@ th {
     grid-template-columns: 1fr;
   }
 }
+.status-chip.red {
+  border-color: rgb(255 95 95 / 45%);
+  background: rgb(255 95 95 / 12%);
+  color: var(--red);
+}
+.status-chip.red .status-dot {
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+}
+.service-card--red {
+  border-color: rgb(255 95 95 / 55%);
+}
+.service-card--red h3 {
+  color: var(--red);
+}
+.service-card--red .pod:first-child {
+  background: var(--red);
+}
+.service-link--red {
+  background: var(--red);
+  opacity: 1;
+}
+.service-link--neutral {
+  background: var(--line-strong);
+  opacity: 1;
+}
+
+.incoming-call-context {
+  filter: blur(3px) brightness(0.45);
+  pointer-events: none;
+  user-select: none;
+}
+.incoming-call-overlay {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 12%);
+}
+.incoming-call-card {
+  width: min(560px, 100%);
+  padding: 34px 36px 30px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #141c2a, #0e141e);
+  box-shadow:
+    0 30px 80px rgb(0 0 0 / 60%),
+    0 0 0 1px rgb(255 95 95 / 15%);
+  text-align: center;
+}
+.incoming-call-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 22px;
+  padding: 4px 9px;
+  border: 1px solid rgb(255 95 95 / 45%);
+  border-radius: 999px;
+  background: rgb(255 95 95 / 12%);
+  color: var(--red);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.incoming-call-badge .status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+}
+.caller-avatar-wrap {
+  position: relative;
+  display: grid;
+  height: 220px;
+  place-items: center;
+}
+.caller-avatar,
+.caller-pulse {
+  position: absolute;
+  border-radius: 50%;
+}
+.caller-avatar {
+  display: grid;
+  z-index: 1;
+  width: 96px;
+  height: 96px;
+  place-items: center;
+  background: linear-gradient(135deg, var(--blue), var(--green));
+  color: #04101f;
+  font-size: 28px;
+  font-weight: 800;
+}
+.caller-pulse {
+  border: 2px solid rgb(255 95 95 / 50%);
+}
+.caller-pulse--near {
+  width: 130px;
+  height: 130px;
+}
+.caller-pulse--mid {
+  width: 170px;
+  height: 170px;
+  opacity: 0.5;
+}
+.caller-pulse--far {
+  width: 210px;
+  height: 210px;
+  opacity: 0.25;
+}
+.incoming-call-card h1 {
+  margin: 22px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+.incoming-call-summary {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.incoming-call-summary strong {
+  color: var(--red);
+}
+.incoming-call-details {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.incoming-call-actions {
+  display: flex;
+  justify-content: center;
+  gap: 70px;
+  margin-top: 30px;
+}
+.call-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+}
+.call-action__icon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 26px;
+}
+.call-action--decline {
+  color: var(--muted);
+}
+.call-action--decline .call-action__icon {
+  background: var(--red);
+  color: #1d0505;
+}
+.call-action--accept .call-action__icon {
+  background: var(--green);
+  box-shadow: 0 0 30px rgb(60 207 126 / 50%);
+  color: #04150b;
+}
+.call-action:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+.incoming-call-guidance {
+  margin: 22px 0 0;
+  color: var(--dim);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 620px) {
+  .incoming-call-overlay {
+    align-items: start;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .incoming-call-card {
+    padding: 26px 20px 24px;
+  }
+  .caller-avatar-wrap {
+    height: 172px;
+  }
+  .caller-pulse--far {
+    width: 165px;
+    height: 165px;
+  }
+  .caller-pulse--mid {
+    width: 138px;
+    height: 138px;
+  }
+  .caller-pulse--near {
+    width: 110px;
+    height: 110px;
+  }
+  .incoming-call-card h1 {
+    font-size: 23px;
+  }
+  .incoming-call-actions {
+    gap: 48px;
+  }
+}
