@@ -20,8 +20,8 @@ test("matches the approved S02 call content and visual structure", () => {
   expect(container.querySelectorAll(".caller-pulse")).toHaveLength(3);
   expect(screen.getByText("P1 · INCOMING CALL · 20:22:31")).toBeTruthy();
   expect(
-    screen.getByText(/orders unavailable for 10 s · CrashLoopBackOff/),
-  ).toBeTruthy();
+    screen.getByText("orders").closest(".incoming-call-summary")?.textContent,
+  ).toBe("orders unavailable for 10 s · CrashLoopBackOff");
   expect(screen.getByText("1/2 pods ready")).toBeTruthy();
   expect(screen.getByText("restarts 1")).toBeTruthy();
   expect(

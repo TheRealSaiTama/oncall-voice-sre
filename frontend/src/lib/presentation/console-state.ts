@@ -237,6 +237,76 @@ export interface ActiveIncidentPresentation {
   workflowMetrics: readonly WorkflowMetricPresentation[];
 }
 
+export interface ConsentClassificationPresentation {
+  label: string;
+  agreement: StatusPresentation;
+  value: string;
+  confidence: string;
+  alternatives: readonly string[];
+}
+
+export interface ConsentRootErrorPresentation {
+  label: string;
+  code: string;
+  facts: string;
+}
+
+export interface ConsentLastChangePresentation {
+  label: string;
+  removedValue: string;
+  addedValue: string;
+  limit: string;
+}
+
+export interface ConsentKnowledgePresentation {
+  source: string;
+  description: string;
+  confidence: string;
+}
+
+export type ConsentDecisionState = "awaiting" | "approved" | "refused";
+
+export interface ConsentDecisionPresentation {
+  state: ConsentDecisionState;
+  status: StatusPresentation;
+}
+
+export interface ProposedFixPresentation {
+  id: string;
+  consent: ConsentDecisionPresentation;
+  command: string;
+  rationale: string;
+  kind: string;
+  patchHash: string;
+  validation: string;
+  expiry: string;
+}
+
+export interface BlockedRequestPresentation {
+  request: string;
+  decision: string;
+  reason: string;
+  timestamp: string;
+}
+
+export interface ConsentInvestigationPresentation {
+  title: string;
+  collectionStatus: StatusPresentation;
+  classification: ConsentClassificationPresentation;
+  rootError: ConsentRootErrorPresentation;
+  lastChange: ConsentLastChangePresentation;
+  citedKnowledge: readonly ConsentKnowledgePresentation[];
+  proposedFix: ProposedFixPresentation;
+  blockedRequest: BlockedRequestPresentation;
+}
+
+export interface ConsentActiveIncidentPresentation extends Omit<
+  ActiveIncidentPresentation,
+  "investigation"
+> {
+  investigation: ConsentInvestigationPresentation;
+}
+
 export interface IncomingCallConsolePresentationState extends ConsolePresentationState {
   activeView: "incident";
   workflowStage: "incoming-call";
@@ -255,6 +325,19 @@ export interface InvestigationConsolePresentationState extends ConsolePresentati
   environment: string;
   consoleStatuses: readonly StatusPresentation[];
   incident: ActiveIncidentPresentation;
+}
+
+export interface ConsentConsolePresentationState extends ConsolePresentationState {
+  activeView: "incident";
+  workflowStage: "consent";
+  services: readonly InvestigationServicePresentation[];
+  navigation: readonly NavigationItemPresentation[];
+  brandName: string;
+  avatarLabel: string;
+  avatarInitials: string;
+  environment: string;
+  consoleStatuses: readonly StatusPresentation[];
+  incident: ConsentActiveIncidentPresentation;
 }
 
 export interface ConsolePresentationState {
@@ -324,14 +407,29 @@ export interface SeekReplayIntent {
   payload?: Readonly<Record<string, unknown>>;
 }
 
+export interface RefuseProposalIntent {
+  type: "refuse-proposal";
+  payload: { incidentId: string; proposalId: string; patchHash: string };
+}
+
+export interface ApproveProposalIntent {
+  type: "approve-proposal";
+  payload: { incidentId: string; proposalId: string; patchHash: string };
+}
+
 export type InvestigationConsoleIntent =
   | NavigateIntent
   | EvidenceIntent
   | ToggleMuteIntent
   | EndCallIntent;
 
-export type ConsoleIntent =
+export type ConsentConsoleIntent =
   | InvestigationConsoleIntent
+  | ApproveProposalIntent
+  | RefuseProposalIntent;
+
+export type ConsoleIntent =
+  | ConsentConsoleIntent
   | DeclineCallIntent
   | OpenVoiceClientIntent
   | ReviewProposalIntent
