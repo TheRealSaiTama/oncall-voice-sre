@@ -83,7 +83,15 @@ def test_eval_score_plain_uses_groq_json_mode(monkeypatch):
             captured["base_url"] = base_url
             self.chat = SimpleNamespace(completions=FakeCompletions())
 
-    monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(OpenAI=FakeOpenAI, RateLimitError=RuntimeError))
+    class FakeAPIStatusError(Exception):
+        def __init__(self, status_code=413):
+            self.status_code = status_code
+
+    monkeypatch.setitem(
+        sys.modules,
+        "openai",
+        SimpleNamespace(OpenAI=FakeOpenAI, RateLimitError=RuntimeError, APIStatusError=FakeAPIStatusError),
+    )
     label, dt, usage = score.plain({"raw": {"pods": "orders OOMKilled"}})
     assert label == "oomkilled"
     assert dt >= 0

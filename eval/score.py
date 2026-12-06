@@ -12,18 +12,27 @@ from oncall.triage import evidence_text, rules_guess
 LABELS = policy()["failure_types"]
 
 
+def _raw_prompt(snap, tail: int | None = None) -> str:
+    sections = []
+    for k, v in snap["raw"].items():
+        text = v[-tail:] if tail and len(v) > tail else v
+        sections.append(f"## {k}\n{text}")
+    return ("You are an SRE. From this raw kubectl output, pick the root cause type from: " + ", ".join(LABELS) +
+            ", or 'unsure'. Quote the single line that shows it.\n"
+            'Respond ONLY with valid JSON: {"failure_type": "...", "error_line": "..."}.\n\n' +
+            "\n\n".join(sections))
+
+
 def plain(snap, provider: str | None = None):
     from oncall.planner import resolve_planner
     cfg = resolve_planner(provider)
-    prompt = ("You are an SRE. From this raw kubectl output, pick the root cause type from: " + ", ".join(LABELS) +
-              ", or 'unsure'. Quote the single line that shows it.\n"
-              'Respond ONLY with valid JSON: {"failure_type": "...", "error_line": "..."}.\n\n' +
-              "\n\n".join(f"## {k}\n{v}" for k, v in snap["raw"].items()))
+    prompt = _raw_prompt(snap)
     if cfg.provider == "groq":
-        from openai import OpenAI, RateLimitError
+        from openai import APIStatusError, OpenAI, RateLimitError
         client = OpenAI(api_key=cfg.api_key, base_url=cfg.base_url or "https://api.groq.com/openai/v1")
         kwargs = {"reasoning_effort": "low"} if "gpt-oss" in cfg.model else {}
-        for attempt in range(4):
+        tail = 5000
+        for attempt in range(6):
             try:
                 t0 = time.time()
                 r = client.chat.completions.create(
@@ -35,9 +44,14 @@ def plain(snap, provider: str | None = None):
                 )
                 break
             except RateLimitError:
-                if attempt == 3:
+                if attempt == 5:
                     raise
-                time.sleep(5 * (attempt + 1))
+                time.sleep(30)
+            except APIStatusError as exc:
+                if exc.status_code != 413 or attempt == 5:
+                    raise
+                prompt = _raw_prompt(snap, tail=tail)
+                tail = max(1500, tail // 2)
         j = json.loads(r.choices[0].message.content or "{}")
         u = r.usage
         return j.get("failure_type", "unsure"), time.time() - t0, {
