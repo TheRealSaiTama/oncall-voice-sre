@@ -1,4 +1,5 @@
 import { Button, ConsoleShell, Panel, StatusChip } from "./console-primitives";
+import { EvidenceDrawer } from "./evidence-drawer";
 
 const services = [
   {
@@ -160,20 +161,7 @@ export function InvestigatingConsole() {
             <StatusChip tone="amber"><span className="mono">D7F3A1 · in progress</span></StatusChip>
           </header>
           <div className="investigation-panel__body">
-            <article className="investigation-card investigation-card--complete">
-              <div className="investigation-card__heading">
-                <h3>① Evidence collected</h3>
-                <span className="mono">1.2 s</span>
-              </div>
-              <div className="investigation-evidence-tags">
-                <StatusChip><span className="mono">2 pods</span></StatusChip>
-                <StatusChip><span className="mono">14 events</span></StatusChip>
-                <StatusChip><span className="mono">40 log lines</span></StatusChip>
-                <StatusChip><span className="mono">rollout history</span></StatusChip>
-                <StatusChip><span className="mono">config drift vs last-good</span></StatusChip>
-              </div>
-              <pre className="investigation-code">k8s reasons: <mark>OOMKilled</mark>, CrashLoopBackOff; exit codes: [<mark>137</mark>]{"\n"}memory limit 128Mi; image python:3.12-slim</pre>
-            </article>
+            <EvidenceDrawer />
             <article className="investigation-card investigation-card--current">
               <div className="investigation-card__heading">
                 <h3>② Failure type · SIE GLiClass</h3>

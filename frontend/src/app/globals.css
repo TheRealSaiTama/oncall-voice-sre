@@ -1320,3 +1320,196 @@ th {
     flex-wrap: wrap;
   }
 }
+
+/* S03 evidence drawer */
+.evidence-drawer__trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.evidence-drawer__open {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.evidence-drawer__trigger:hover {
+  border-color: rgb(60 207 126 / 65%);
+  background: rgb(60 207 126 / 6%);
+}
+.evidence-drawer__open:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.evidence-drawer__close:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.evidence-drawer__overlay {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgb(3 7 13 / 76%);
+}
+.evidence-drawer {
+  display: flex;
+  width: min(520px, 100%);
+  min-height: 100%;
+  flex-direction: column;
+  border-left: 1px solid var(--line-strong);
+  background: var(--panel);
+  box-shadow: -24px 0 70px rgb(0 0 0 / 45%);
+}
+.evidence-drawer__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.evidence-drawer__eyebrow {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.evidence-drawer__header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.evidence-drawer__close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel-button);
+  color: var(--text);
+  font-size: 23px;
+  line-height: 1;
+}
+.evidence-drawer__close:hover {
+  border-color: rgb(255 95 95 / 60%);
+  color: var(--red);
+}
+.evidence-drawer__body {
+  flex: 1;
+  padding: 18px 20px;
+  overflow: auto;
+}
+.evidence-drawer__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgb(60 207 126 / 32%);
+  border-radius: 10px;
+  background: var(--green-bg);
+}
+.evidence-drawer__summary > span:last-child {
+  color: var(--muted);
+  font-size: 11px;
+}
+.evidence-drawer__section {
+  margin-top: 22px;
+}
+.evidence-drawer__section h3 {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+.evidence-drawer__facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.evidence-drawer__facts div {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-raised);
+}
+.evidence-drawer__facts dt {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.evidence-drawer__facts dd {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 12px;
+}
+.evidence-drawer__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.evidence-drawer__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-raised);
+}
+.evidence-drawer__list span {
+  color: var(--muted);
+}
+.evidence-drawer__list strong {
+  color: var(--text);
+  font-size: 11px;
+  text-align: right;
+}
+.evidence-drawer__note {
+  margin: 22px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--amber);
+  background: var(--amber-bg);
+  color: var(--muted);
+  font-size: 12px;
+}
+.evidence-drawer__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-elevated);
+}
+@media (max-width: 520px) {
+  .evidence-drawer__header,
+  .evidence-drawer__body,
+  .evidence-drawer__footer {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+  .evidence-drawer__facts {
+    grid-template-columns: 1fr;
+  }
+  .evidence-drawer__list li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .evidence-drawer__list strong {
+    text-align: left;
+  }
+}
