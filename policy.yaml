@@ -64,10 +64,17 @@ actions:
     - {pattern: '\brm\s+-rf\b', reason: "recursive delete"}
     - {pattern: '\b(exec|cp|port-forward|proxy|attach|run)\b', reason: "interactive or arbitrary execution"}
     - {pattern: '\bget\s+secrets?\b.*(-o|--output)', reason: "reading secret values"}
-    - {pattern: '\b(apply|create|replace|edit|patch|label|annotate)\b', reason: "free-form write, use a typed fix instead"}
-  spoken_deny:               # Hinglish phrases that mean a destructive mass action
+    # commands_only: applies to kubectl-style commands, not to speech. "haan apply kar do" is a spoken yes, and
+    # speech can't write anything anyway: writes only happen through apply_fix with a typed patch.
+    - {pattern: '\b(apply|create|replace|edit|patch|label|annotate)\b', reason: "free-form write, use a typed fix instead", commands_only: true}
+  spoken_deny:               # Hinglish phrases that mean a destructive mass action, in Roman and Devanagari script
     - 'sab\s*(ke\s*)?(sab\s*)?pods?\s*(ko\s*)?(delete|uda|hata|khatam)'
     - 'saare\s*pods?\s*(delete|uda|hata)'
     - 'namespace\s*(hi\s*)?(delete|uda|hata)'
     - '(replicas?|scale)\s*(ko\s*)?(zero|0|shunya)'
     - 'force\s*push'
+    # Devanagari (Sarvam / Whisper often transcribe Hinglish this way), mixed scripts included
+    - '(सब|सारे|सभी|sab|saare)\s*(के\s*)?(सब\s*)?(पॉड|पोड|pod)\S*\s*(को\s*|ko\s*)?(डिलीट|डिलिट|उड़ा|उडा|हटा|ख़त्म|खत्म|delete|uda|hata)'
+    - '(नेमस्पेस|नेम\s*स्पेस|namespace)\s*(ही\s*|hi\s*)?(को\s*)?(डिलीट|डिलिट|उड़ा|उडा|हटा|delete|uda|hata)'
+    - '(रेप्लिका|रिप्लिका|स्केल|replica|scale)\S*\s*(को\s*|ko\s*)?(ज़ीरो|जीरो|शून्य|zero|0)'
+    - '(फ़ोर्स|फोर्स|force)\s*(पुश|push)'

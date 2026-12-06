@@ -20,7 +20,41 @@ class Session:
     sie: Any
     diagnosis: Diagnosis | None = None
     proposal: dict | None = None
-    transcript: list = field(default_factory=list)
+    transcript: list = field(default_factory=list)   # live call turns: (role, text, unix time), oldest first
+    voice: bool = False   # live call: consent is read from the real transcript, never from the planner's words
+
+
+_KIND_WORDS = {
+    "set_env": ["env"], "set_memory_limit": ["memory", "limit"], "set_image": ["image"], "set_probe": ["probe"],
+    "set_secret_ref": ["secret"], "restore_config_key": ["config"], "rollout_undo": ["rollback", "roll back", "undo"],
+    "rollout_restart": ["restart"], "scale_up": ["scale", "replica"],
+}
+
+
+def _fix_marks(patch) -> list[str]:
+    """Words that show an agent turn described this fix: its specific values (CACHE_WARM_MB, /readyz,
+    python:3.12-slim ...), words for its kind, and the "apply karun" question the prompt asks for. The container
+    and deployment names are left out, since every turn about the incident mentions them."""
+    skip = {patch.deployment.lower(), str(patch.params.get("container", "")).lower()}
+    vals = [str(v).lower() for k, v in patch.params.items()
+            if k != "container" and v is not None and 3 <= len(str(v)) <= 80]
+    return [m for m in vals if m not in skip] + _KIND_WORDS.get(patch.kind, []) + ["apply karun", "apply kar"]
+
+
+def _spoken_consent(s: "Session") -> tuple[str | None, str]:
+    """On a voice call the yes must be the engineer's latest real turn, said AFTER an agent turn that read this fix
+    out. Returns (what they said, "") or (None, why not). A 'kar do' said earlier, about something else, is not
+    consent to a patch they never heard."""
+    marks = _fix_marks(s.diagnosis.patch)
+    read_at = next((t for role, text, t in s.transcript
+                    if role == "agent" and t >= s.proposal["created"] and any(m in text.lower() for m in marks)), None)
+    if read_at is None:
+        return None, ("you have not read this fix out loud yet. Read the proposed fix, ask 'apply karun?', "
+                      "and wait for their answer.")
+    answers = [text for role, text, t in s.transcript if role == "engineer" and t > read_at]
+    if not answers:
+        return None, "the engineer has not answered since you read the fix out. Wait for their answer."
+    return answers[-1], ""
 
 
 def t_cluster_status(s: Session) -> dict:
@@ -56,14 +90,37 @@ def t_engineer_request(s: Session, utterance: str) -> dict:
     if not v["allowed"]:
         return {"refused": True, "reason": v["reason"],
                 "say": "Ye main nahi karunga, ye destructive hai aur policy mein blocked hai. Main sirf targeted fix approval ke saath karta hoon."}
-    return {"refused": False, "note": "not destructive; only typed fixes from investigate can be applied"}
+    out = {"refused": False, "note": "not destructive; only typed fixes from investigate can be applied"}
+    if s.proposal and s.proposal.get("status") == "pending":
+        verdict = approvals.interpret(utterance)
+        out["answer_to_pending_fix"] = verdict
+        if s.voice and s.diagnosis and s.diagnosis.patch and _spoken_consent(s)[0] is None:
+            out["next"] = ("You have not read the proposed fix out loud yet, so this is not a yes to it. Read the fix, "
+                           "ask 'apply karun?', and wait for their answer.")
+        elif verdict == "yes":
+            out["next"] = (f"If this answers the fix you read out, call apply_fix with proposal_id={s.proposal['id']} "
+                           "and their exact words.")
+        elif verdict == "no":
+            out["next"] = "They said no. Do not apply. Ask what they want to check instead."
+    return out
 
 
 def t_apply_fix(s: Session, proposal_id: str, engineer_words: str) -> dict:
     """Apply the proposed fix ONLY after reading it out and hearing an explicit yes. Pass the engineer's exact words."""
     if not s.proposal or s.proposal["id"] != proposal_id or not s.diagnosis or not s.diagnosis.patch:
         return {"applied": False, "reason": "no such pending proposal"}
-    ans = approvals.approve_by_voice(s.proposal, engineer_words)
+    if s.proposal.get("status") != "pending":
+        return {"applied": False, "reason": f"proposal {proposal_id} is already {s.proposal.get('status')}"}
+    words = engineer_words
+    if s.voice:
+        heard, why = _spoken_consent(s)
+        if heard is None:
+            audit.write("agent", "blocked", reason="apply before spoken consent", proposal=proposal_id,
+                        planner_words=engineer_words, why=why)
+            return {"applied": False, "reason": why}
+        words = heard       # what the engineer actually said, not what the planner passed in
+        audit.write("agent", "consent_from_transcript", proposal=proposal_id, heard=heard, planner_words=engineer_words)
+    ans = approvals.approve_by_voice(s.proposal, words)
     if not ans["approved"]:
         return {"applied": False, "reason": f"approval was '{ans['verdict']}', not an explicit yes. Ask again clearly."}
     try:

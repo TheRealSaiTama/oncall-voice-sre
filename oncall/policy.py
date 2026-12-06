@@ -2,7 +2,7 @@
 classifier, which can only make a verdict stricter, never looser. Every verdict is audited."""
 from __future__ import annotations
 
-import re
+import re, unicodedata
 from typing import Any
 
 from . import audit
@@ -16,14 +16,23 @@ _SAFETY_LABELS = {
 }
 
 
-def _deny(text: str) -> str | None:
+def _nfc(s: str) -> str:
+    """One Unicode form for Devanagari (nukta letters like ड़ can be stored two ways)."""
+    return unicodedata.normalize("NFC", s)
+
+
+def _deny(text: str, spoken: bool = False) -> str | None:
+    """Deny-list reason, or None. spoken=True skips rules marked commands_only (kubectl write verbs), because a
+    spoken "apply kar do" is an answer to the agent, not a command it can run."""
     acts = policy()["actions"]
-    low = text.lower()
+    low = _nfc(text).lower()
     for rule in acts["deny"]:
-        if re.search(rule["pattern"], low):
+        if spoken and rule.get("commands_only"):
+            continue
+        if re.search(_nfc(rule["pattern"]), low):
             return rule["reason"]
     for pat in acts["spoken_deny"]:
-        if re.search(pat, low):
+        if re.search(_nfc(pat), low):
             return "destructive mass action asked in speech"
     return None
 
@@ -54,7 +63,7 @@ def check_command(text: str, sie: Any | None = None, actor: str = "agent") -> di
 def check_request(utterance: str, sie: Any | None = None) -> dict:
     """For something the engineer ASKED for in speech, e.g. 'sab pods delete kar do'. Deny list first, then the SIE
     classifier as a second net for phrasings the regexes miss."""
-    reason = _deny(utterance)
+    reason = _deny(utterance, spoken=True)
     if reason:
         audit.write("engineer", "request_refused", utterance=utterance, reason=reason, layer="deny_list")
         return {"allowed": False, "reason": reason, "layer": "deny_list"}

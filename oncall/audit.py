@@ -11,7 +11,7 @@ def write(actor: str, action: str, **fields) -> dict:
     LOG.parent.mkdir(parents=True, exist_ok=True)
     rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "t": round(time.time(), 3), "id": uuid.uuid4().hex[:8],
            "actor": actor, "action": action, **fields}
-    with LOG.open("a") as f:
+    with LOG.open("a", encoding="utf-8") as f:   # utf-8 always: Windows' default cp1252 can't hold Devanagari
         f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
     return rec
 
@@ -19,4 +19,5 @@ def write(actor: str, action: str, **fields) -> dict:
 def read(since: float = 0.0) -> list[dict]:
     if not LOG.exists():
         return []
-    return [r for r in (json.loads(l) for l in LOG.read_text().splitlines() if l.strip()) if r["t"] >= since]
+    lines = LOG.read_text(encoding="utf-8", errors="replace").splitlines()
+    return [r for r in (json.loads(l) for l in lines if l.strip()) if r["t"] >= since]

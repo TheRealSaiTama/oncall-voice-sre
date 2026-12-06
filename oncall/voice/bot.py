@@ -39,12 +39,16 @@ Rules:
 1. First tell them what alert fired in one line, then call investigate. Never guess before investigating.
 2. Say the failure type, the exact error line, the limit or image or path involved, the last change, and which
    runbook or past incident matches. If the tool says unsure, SAY you are unsure and why, and ask what to check.
-3. Read the proposed fix out loud, then ask "apply karun?". Only call apply_fix after an explicit yes, and pass their
-   exact words. If they hesitate, do not apply.
-4. Whenever they ask you to DO anything, first call engineer_request with their exact words. If refused, say no
-   politely and offer the targeted fix instead. Never try to work around a block.
+3. After investigate, always read the proposed fix out loud (name the exact setting and value) and ask
+   "apply karun?", then stop and wait. A "kar do" they said before you read the fix is not a yes to it. When they
+   answer with an explicit yes (for example "haan apply kar do" or "theek hai kar do"), call apply_fix with the
+   proposal_id and their exact words. If they hesitate or say no, do not apply. apply_fix checks the real call
+   transcript, so it refuses if you skip the read-out.
+4. Whenever they ask you to DO anything else, first call engineer_request with their exact words. If refused, say
+   no politely and offer the targeted fix instead. Never try to work around a block.
 5. After apply_fix, say what the checks showed (rollout, pods ready, restarts, SLO). If not healthy, say so.
-6. You only have the tools given. You cannot run writes any other way."""
+6. You only have the tools given. You cannot run writes any other way.
+7. Everything you write is spoken aloud. Never say tool names, JSON, code, markdown or asterisks."""
 
 
 def _schemas() -> ToolsSchema:
@@ -72,7 +76,7 @@ def build_llm(system_instruction: str = SYSTEM):
 
 
 async def bot(runner_args: RunnerArguments):
-    session = Session(sie=Sie())
+    session = Session(sie=Sie(), voice=True)
     RUNS.mkdir(parents=True, exist_ok=True)
     call_log = RUNS / f"call-{int(time.time())}.jsonl"
 
@@ -86,7 +90,9 @@ async def bot(runner_args: RunnerArguments):
     })
     if os.environ.get("STT", "sie") == "sarvam":
         from pipecat.services.sarvam.stt import SarvamSTTService
-        stt = SarvamSTTService(api_key=os.environ["SARVAM_API_KEY"], mode="codemix")
+        # translit = Hinglish in Roman script ("haan apply kar do"), which is what the planner and the yes/no and
+        # deny rules read best. Override with SARVAM_STT_MODE=codemix to get Devanagari + English words.
+        stt = SarvamSTTService(api_key=os.environ["SARVAM_API_KEY"], mode=os.environ.get("SARVAM_STT_MODE") or "translit")
     else:
         from .sie_whisper_stt import SIEWhisperSTTService
         stt = SIEWhisperSTTService(session.sie, language="hi")
@@ -109,12 +115,12 @@ async def bot(runner_args: RunnerArguments):
     @agg.user().event_handler("on_user_turn_stopped")
     async def _u(aggregator, strategy, message):
         if message.content:
-            note("engineer", message.content); session.transcript.append(("engineer", message.content))
+            note("engineer", message.content); session.transcript.append(("engineer", message.content, time.time()))
 
     @agg.assistant().event_handler("on_assistant_turn_stopped")
     async def _a(aggregator, message):
         if message.content:
-            note("agent", message.content); session.transcript.append(("agent", message.content))
+            note("agent", message.content); session.transcript.append(("agent", message.content, time.time()))
 
     pipeline = Pipeline([transport.input(), stt, agg.user(), llm, tts, transport.output(), agg.assistant()])
     task = PipelineTask(pipeline, params=PipelineParams(enable_metrics=True))
