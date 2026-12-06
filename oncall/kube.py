@@ -176,7 +176,7 @@ def unhealthy() -> list[dict]:
         prog = conds.get("Progressing", {})
         stuck = prog.get("reason") == "ProgressDeadlineExceeded"
         updated = st.get("updatedReplicas", 0) < want
-        unavailable = st.get("availableReplicas", 0) < want
+        unavailable = st.get("availableReplicas", 0) < want or st.get("unavailableReplicas", 0) > 0
         restarting = restarts_by_app.get(name, 0) >= 2
         if stuck or unavailable or restarting or (updated and st.get("observedGeneration", 0) >= d["metadata"]["generation"]):
             bad.append({"deployment": name, "available": st.get("availableReplicas", 0), "want": want,

@@ -78,3 +78,14 @@ def test_evidence_text_does_not_treat_liveness_sigkill_137_as_oom():
 def test_kube_logs_ignores_containerd_unavailable_error():
     with patch.object(kube, "kubectl", return_value=(0, "unable to retrieve container logs for containerd://abc")):
         assert kube.logs("pod-1", previous=True) == ""
+
+
+def test_unhealthy_flags_surged_rollout_with_unavailable_replicas():
+    fake_deploys = [{"metadata": {"name": "redis", "generation": 3},
+                     "spec": {"replicas": 1},
+                     "status": {"availableReplicas": 1, "updatedReplicas": 1, "unavailableReplicas": 1, "observedGeneration": 3, "conditions": []}}]
+    with patch.object(kube, "deployments", return_value=fake_deploys), \
+         patch.object(kube, "pods", return_value=[]):
+        bad = kube.unhealthy()
+    assert len(bad) == 1
+    assert bad[0]["deployment"] == "redis"
