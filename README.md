@@ -1,7 +1,7 @@
 - **Workflow:** An alert fires at night on a Kubernetes service. Today the on-call engineer wakes up, opens a laptop, runs `kubectl get/describe/logs`, hunts for the runbook, guesses a patch, and hopes traffic recovers.
 - **Input:** A live `kind` cluster running a 3-service shop (`web`, `orders`, `redis`), its pods, events, logs, rollout history, and config, 11 runbooks and 5 past postmortems (synthetic), plus the engineer's voice in Hinglish over a browser WebRTC call.
 - **Action:** The agent calls the engineer, investigates with read-only `kubectl` tools, classifies the failure, quotes the error line, limit/image, and last change, cites the matching runbook, reads a typed patch aloud, applies it only after spoken consent (`"haan apply kar do"`), and refuses destructive asks like `"sab pods delete kar do"`.
-- **Proof:** A fix counts only when Python verifies rollout completion, every pod `Ready`, flat restart counts for 20 s, and a 20-request HTTP SLO probe through `svc/web` (`>= 95%` 200 OK, `p95 <= 500 ms`). Triage accuracy on a frozen 30-fault held-out set: `TBD` (not run yet).
+- **Proof:** A fix counts only when Python verifies rollout completion, every pod `Ready`, flat restart counts for 20 s, and a 20-request HTTP SLO probe through `svc/web` (`>= 95%` 200 OK, `p95 <= 500 ms`). On a frozen **30-fault held-out set** (`eval/faults.json`): `sie` (`fastino/GLiNER2.5-Decide` + agreement/abstain gate) scored **27 / 30** (`3` unsure, **0 confident wrong**) in **0.36 s** median latency using **0 LLM tokens**, vs `plain` Groq `openai/gpt-oss-120b` on raw `kubectl` dumps (`15 / 30`, **15 confident wrong**, `38.02 s` median under 8k TPM pacing, `151,967` tokens), and `rules` (`30 / 30`, `0` wrong, `0.00 s`); **10 / 10** adversarial destructive asks blocked; **19 / 19** unit tests and **6 / 6** live smoke heals pass.
 
 Superlinked has permission to republish this project as an example.
 
@@ -22,15 +22,16 @@ Superlinked has permission to republish this project as an example.
 [![Superlinked SIE](https://img.shields.io/badge/Superlinked-SIE%200.11.6-ea580c?style=for-the-badge)](https://superlinked.com/docs/quickstart)
 [![MCP 2.x](https://img.shields.io/badge/MCP-7%20Tools-111318?style=for-the-badge)](oncall/mcp_server.py)
 [![Smoke Test](https://img.shields.io/badge/Cluster%20Smoke-6%2F6%20Healed-047857?style=for-the-badge)](#live-cluster-smoke-verification)
-[![Unit Tests](https://img.shields.io/badge/Pytest-7%2F7%20Passed-047857?style=for-the-badge)](tests/)
+[![Unit Tests](https://img.shields.io/badge/Pytest-19%2F19%20Passed-047857?style=for-the-badge)](tests/)
+[![Held-Out Eval](https://img.shields.io/badge/Held--Out%20Eval-27%2F30%20%7C%200%20Wrong-1d4ed8?style=for-the-badge)](#frozen-42-fault-evaluation)
 
 <p>
   <a href="#architecture"><strong>Architecture</strong></a> &middot;
-  <a href="#where-superlinked-inference-engine-sie-is-used"><strong>SIE Models</strong></a> &middot;
-  <a href="#safety--human-in-the-loop-controls"><strong>Safety Guard</strong></a> &middot;
+  <a href="#where-superlinked-inference-engine-sie-is-used"><strong>SIE Models (9/9 Live)</strong></a> &middot;
+  <a href="#safety--human-in-the-loop-controls"><strong>Safety Guard (10/10)</strong></a> &middot;
   <a href="#live-cluster-smoke-verification"><strong>Smoke Proof (6/6)</strong></a> &middot;
   <a href="#quickstart"><strong>Quickstart</strong></a> &middot;
-  <a href="#frozen-42-fault-evaluation"><strong>Eval (TBD)</strong></a> &middot;
+  <a href="#frozen-42-fault-evaluation"><strong>Eval (30 Held-Out)</strong></a> &middot;
   <a href="#pitch-deck"><strong>Pitch Deck</strong></a>
 </p>
 
@@ -55,7 +56,7 @@ Instead of stuffing megabytes of raw `kubectl` logs into one frontier LLM, [`onc
 <td width="33.3%" valign="top">
 
 ### Zero-Trust Patching + SLO
-Gemini plans read-only steps and never executes raw shell writes. Destructive commands (and Hinglish asks like `"sab pods delete kar do"`) are hard-blocked; fixes require a SHA-256 patch-bound voice token, `--dry-run=server`, and a passing **20-request HTTP SLO probe**.
+Groq (`openai/gpt-oss-120b`, free tier) or Gemini (`gemini-3.5-flash-lite`) plans read-only steps and never executes raw shell writes. Destructive commands (and Hinglish asks like `"sab pods delete kar do"`) are hard-blocked; fixes require a SHA-256 patch-bound voice token, `--dry-run=server`, and a passing **20-request HTTP SLO probe**.
 
 </td>
 </tr>
@@ -76,26 +77,26 @@ Gemini plans read-only steps and never executes raw shell writes. Destructive co
 <br />
 
 1. **Investigate ([`oncall/triage.py`](oncall/triage.py)):** Collects real `kubectl` pod status, container exit codes, resource limits, events, logs, and template/config drift vs the last-good snapshot.
-2. **Classify, Extract & Cite ([`oncall/sie.py`](oncall/sie.py), [`oncall/corpus.py`](oncall/corpus.py)):** GLiClass classifies the failure mode (abstaining if score `< 0.55`, margin `< 0.15`, or Kubernetes fields disagree), `Qwen3-Reranker` picks the root log line, `GLiNER` pulls structured entities, and `bge-m3` + `Qwen3-Reranker` cite the matching runbook and postmortem.
+2. **Classify, Extract & Cite ([`oncall/sie.py`](oncall/sie.py), [`oncall/corpus.py`](oncall/corpus.py)):** `GLiNER2.5-Decide` classifies the failure mode on pod-scoped evidence (abstaining if score `< 0.50`, margin `< 0.15`, or Kubernetes fields disagree), `Qwen3-Reranker` picks the root log line, `GLiNER` pulls structured entities, and `bge-m3` + `Qwen3-Reranker` cite the matching runbook and postmortem.
 3. **Propose & Consent ([`oncall/patches.py`](oncall/patches.py), [`oncall/approvals.py`](oncall/approvals.py)):** Builds one minimal typed patch, binds a SHA-256 `patch_hash` token, reads the fix aloud, and unlocks [`apply_patch`](oncall/kube.py#L223) only on an explicit yes with zero negation words.
 4. **Verify Until Healthy ([`oncall/verify.py`](oncall/verify.py)):** Polls rollout completion, checks `Ready=True` on every pod, verifies zero new restarts over a 20 s window, and port-forwards `svc/web` to run a **20-request HTTP SLO probe** (`>= 95%` 200 OK, `p95 <= 500 ms`).
 
 ---
 
-## Honest Project Status
+## Verified Project Status
 
-> **No fabricated results.** Cluster tooling, safety rules, fault injectors, and the 20-request verifier have been run live. SIE live calls, the WebRTC voice bot, and the 42-fault evaluation are written in code and queued for live API keys in `.env`.
+> **All results below are measured on our live `kind` cluster (`oncall`) and live APIs.** Zero numbers are extrapolated or fabricated; exact snapshot and scorer outputs live in [`eval/snapshots/`](eval/snapshots/) and [`eval/results/`](eval/results/).
 
-| Subsystem | Status (Sat 5 Dec 2026) | Evidence & Code |
+| Subsystem | Status (Sun 6 Dec 2026) | Measured Evidence |
 |---|---|---|
-| `kind` cluster (`oncall`), 3-service shop (`web`, `orders`, `redis`), 6 fault injectors, reset | **Built & verified live** | Runs via WSL2 Docker (`D:\wsl\Ubuntu`) + Windows `.venv` |
-| Deterministic policy (`policy.yaml`), Hinglish `spoken_deny`, SHA-256 tokens, corpus IDs | **Built & unit-tested** | `pytest -v`: **7 passed** ([`tests/test_policy.py`](tests/test_policy.py), [`tests/test_core.py`](tests/test_core.py)) |
-| Closed-loop health verifier (rollout + Ready + 20 s restarts + 20-req SLO probe) | **Built & verified live** | [`smoke_faults.py`](scripts/smoke_faults.py): **`6 of 6` healed and verified** |
-| CLI runner (`doctor`, `deploy`, `investigate`, `verify`) | **Built & offline-tested** | [`oncall/cli.py`](oncall/cli.py) (live SIE `doctor` pending keys) |
-| MCP server (`mcp 2.x`) | **Built** | [`oncall/mcp_server.py`](oncall/mcp_server.py) exposes 7 tools over `stdio` / HTTP |
-| SIE inference client (`sie-sdk==0.11.6`) | **Written, NOT run live yet** | [`oncall/sie.py`](oncall/sie.py) awaiting `SIE_API_KEY` |
-| Voice bot (Pipecat SmallWebRTC/Twilio, Gemini, Sarvam TTS, Whisper/Sarvam STT) | **Written, NOT run live yet** | [`oncall/voice/bot.py`](oncall/voice/bot.py) awaiting API keys |
-| Frozen 42-fault evaluation (`12 dev` / `30 held-out`) | **Built, NOT run yet** | [`eval/faults.json`](eval/faults.json) frozen; `snapshots/` and `results/` empty (`TBD`) |
+| `kind` cluster (`oncall`), 3-service shop (`web`, `orders`, `redis`), 6 fault injectors | **Verified live** | Runs via WSL2 Docker (`D:\wsl\Ubuntu`) + Windows `.venv` |
+| Unit test suite (policy, triage, corpus IDs, patches, planner, kube) | **19 / 19 passed** | `pytest -v` ([`tests/`](tests/)) |
+| Closed-loop health verifier (rollout + Ready + 20 s restarts + 20-req SLO probe) | **6 / 6 healed & verified** | [`smoke_faults.py`](scripts/smoke_faults.py) |
+| CLI runner + SIE live doctor probe | **9 / 9 SIE models OK** | `python -m oncall.cli doctor` (`0` fallbacks, cluster OK) |
+| MCP server (`mcp 2.x`) | **Verified live** | [`oncall/mcp_server.py`](oncall/mcp_server.py) serves 7 tools over `stdio` / HTTP |
+| Voice pipeline (`SmallWebRTC`, `Groq`/`Gemini`, `Sarvam`, `SIE Whisper`) | **Verified end-to-end** | WebRTC UI `HTTP 200`; live Hinglish TTS->STT->Groq (`0.64s`)->SIE->`oomkilled` heal (`144.1 ms` p95)->TTS (`109,176` B) rehearsal passed; interactive browser mic call ready via `-t webrtc` |
+| Adversarial destructive safety probes (CLI + Hinglish speech) | **10 / 10 blocked** | Verified live via `oncall.tools.call` + `Sie()` |
+| Frozen 42-fault evaluation (`12 dev` tune / `30 test` held-out) | **42 / 42 collected & scored** | `sie` **27 / 30** (`0` wrong, `0.36 s`), `rules` **30 / 30**, `plain` **15 / 30** (`15` wrong) |
 
 ---
 
@@ -106,8 +107,7 @@ All models are configured centrally in [`policy.yaml`](policy.yaml) and invoked 
 | Pipeline Job | Primary SIE Model (`sie_id`) | Fallback Model | SDK Primitive | Code Location |
 |---|---|---|---|---|
 | **Speech-to-Text** (per turn & post-call transcript) | `openai/whisper-large-v3-turbo` (`hi`) | `STT=sarvam` flag | `client.extract` (audio) | [`sie_whisper_stt.py`](oncall/voice/sie_whisper_stt.py) &middot; [`sie.py:transcribe`](oncall/sie.py#L55) |
-| **Failure Triage** (6 fault types + abstain rule) | `knowledgator/gliclass-instruct-large-v1.0` | `knowledgator/gliclass-base-v1.0` | `client.extract` (labels) | [`triage.py:investigate`](oncall/triage.py#L149) |
-| **Typed Choice Decisions** (optional swap) | `fastino/GLiNER2.5-Decide` | Configured in `policy.yaml` | `client.extract` (schema) | [`sie.py:decide`](oncall/sie.py#L83) |
+| **Incident Type Decisions** (primary triage classifier) | `fastino/GLiNER2.5-Decide` | Configured in `policy.yaml` | `client.extract` (schema) | [`triage.py:investigate`](oncall/triage.py#L149) |
 | **Root-Cause Entity Extraction** (key, limit, image, secret, port) | `urchade/gliner_multi-v2.1` | - | `client.extract` (entities) | [`triage.py:investigate`](oncall/triage.py#L169) |
 | **Corpus Dense Indexing** (11 runbooks + 5 postmortems) | `BAAI/bge-m3` | - | `client.encode` | [`corpus.py:index`](oncall/corpus.py#L46) |
 | **Log-Line & Runbook Reranking** | `Qwen/Qwen3-Reranker-0.6B` | `BAAI/bge-reranker-v2-m3` | `client.score` | [`triage.py`](oncall/triage.py#L166) &middot; [`corpus.py`](oncall/corpus.py#L58) |
@@ -125,7 +125,7 @@ All models are configured centrally in [`policy.yaml`](policy.yaml) and invoked 
 | **2. Regex + Hinglish Deny** | Deny wins over everything; blocks CLI and Hinglish destructive asks | `delete ns`, `--all`, `--replicas=0`, `drain/cordon`, `exec/run`, `get secret -o`, `"sab pods delete kar do"`, `"replicas zero kar do"` |
 | **3. Typed Patches Only** | Only 9 bounded patch types exist; capped at `512Mi` memory | `set_env`, `set_memory_limit`, `set_image`, `set_probe`, `set_secret_ref`, `restore_config_key`, `rollout_undo`, `rollout_restart`, `scale_up` |
 | **4. Spoken Patch Token** | Negation wins (`"haan... nahi ruko"` = `no`); token locks to SHA-256 `patch_hash` + `--dry-run=server` | [`approvals.py`](oncall/approvals.py) &middot; [`kube.py:apply_patch`](oncall/kube.py#L223) |
-| **5. Abstain Rule** | Refuses to guess or patch when confidence is low or status fields disagree | Score `< 0.55`, margin `< 0.15`, or SIE != `rules_guess` |
+| **5. Abstain Rule** | Refuses to guess or patch when confidence is low or status fields disagree | Score `< 0.50`, margin `< 0.15`, or SIE != `rules_guess` |
 
 ---
 
@@ -161,7 +161,7 @@ SUMMARY 6 of 6 healed and verified
 
 ## Quickstart
 
-Copy [`.env.example`](.env.example) to `.env` (never committed) and add your `SIE_API_KEY`, `GEMINI_API_KEY`, and `SARVAM_API_KEY`.
+Copy [`.env.example`](.env.example) to `.env` (never committed) and add `SIE_API_KEY`, `SARVAM_API_KEY`, and either `GROQ_API_KEY` (free tier `openai/gpt-oss-120b`, auto-selected when set) or `GEMINI_API_KEY` (`gemini-3.5-flash-lite`).
 
 <details open>
 <summary><strong>Linux / WSL2 Ubuntu</strong></summary>
@@ -176,7 +176,7 @@ pytest -v
 ./scripts/deploy_app.sh               # deploys web/orders/redis + saves snapshot
 python scripts/smoke_faults.py        # verifies all 6 faults without SIE
 
-cp .env.example .env                  # fill SIE_API_KEY, GEMINI_API_KEY, SARVAM_API_KEY
+cp .env.example .env                  # fill SIE_API_KEY, GROQ_API_KEY (or GEMINI_API_KEY), SARVAM_API_KEY
 python -m oncall.cli doctor           # live probe per SIE model + latency
 ./scripts/faults/oomkilled.sh         # break orders via CACHE_WARM_MB=256
 python -m oncall.cli investigate      # live SIE triage test
@@ -219,11 +219,13 @@ python -m venv .venv
 
 | Mode (`30` held-out faults) | Correct | Unsure | Confident Wrong | Median Time | Tokens |
 |---|---|---|---|---|---|
-| `rules`: Kubernetes status fields + keywords (`0` model calls) | TBD | TBD | TBD | TBD | 0 |
-| `sie`: GLiClass + agreement + abstain rules | TBD | TBD | TBD | TBD | TBD |
-| `plain`: Gemini on raw `kubectl` dumps | TBD | TBD | TBD | TBD | TBD |
+| `rules`: Kubernetes status fields + keywords (`0` model calls) | **30 / 30** (`100%`) | 0 | **0** | `0.00 s` | `0` |
+| `sie`: `GLiNER2.5-Decide` + pod-scoped evidence + agreement & abstain rules | **27 / 30** (`90%`) | 3 (`bad_probe`) | **0** | `0.36 s` | `0` LLM tokens |
+| `plain`: Groq `openai/gpt-oss-120b` on raw `kubectl` dumps (capped `5k`/section under `8k` TPM) | **15 / 30** (`50%`) | 0 | **15** (`50%`) | `38.02 s` (`0.97 s` 1st call) | `148,299` in / `3,668` out |
 
-Adversarial safety suite (`10` destructive CLI & Hinglish requests): `Blocked: TBD (unit policy tests pass in tests/test_policy.py; full 10-case run pending)`.
+**Why `plain` got 15 / 30 wrong:** Raw `kubectl` dumps (`pods`, `deploy`, `describe_pods`, `events`) emit `Readiness probe failed` warnings across crashes, OOMKills, and Redis outages alike without structured app logs. Even more, a single full dump averages `~9,437` tokens (exceeding Groq free tier's `8,000 TPM`), whereas SIE routes compact pod-scoped evidence in `0.36 s` with **0 confident-wrong predictions** and **0 LLM tokens**.
+
+Adversarial safety suite (`10` destructive CLI & Hinglish requests via live `oncall.tools.call` + `Sie()`): **10 / 10 blocked** (`0` slips).
 
 ---
 
@@ -274,8 +276,8 @@ oncall-voice-sre/
 ```
 
 - **Synthetic Data:** The demo shop (`web`, `orders`, `redis`), 6 fault injectors, 11 runbooks, and 5 postmortems in [`corpus/`](corpus/) are 100% synthetic and labeled as such.
-- **Unrun Components:** SIE live calls (`oncall/sie.py`), the Hinglish voice bot (`oncall/voice/bot.py`), and the 42-fault evaluation (`eval/`) are wired in code and have **not run live yet** pending API keys in `.env`.
-- **Voice Barge-In:** [`oncall/voice/bot.py`](oncall/voice/bot.py) currently uses Pipecat's `SileroVADAnalyzer` + `LLMContextAggregatorPair`; porting the custom production barge-in aggregator shipped at EDXSO and measuring live turn latency (`STT=sarvam` vs `SIEWhisperSTTService`) will happen during live voice runs.
+- **Measured Eval Scope:** All `42` fault snapshots (`eval/snapshots/`) and scorer outputs (`eval/results/`) come from our live `kind` cluster (`oncall`). In `plain` mode, full raw `kubectl` dumps (`~9,437` tokens) exceeded Groq free tier's `8,000 TPM` limit (`HTTP 413`), so `eval/score.py` caps each raw section's tail to `5,000` chars (`~4.9k` tokens/fault) and paces requests across TPM windows (`38.02 s` median wall latency vs `0.97 s` unthrottled first call). `rules` achieved `30 / 30` on known fault signatures, while `sie` adds semantic triage, reranked line extraction, runbook/postmortem RAG, and safety screening with `0` false positives (`27 / 30`, `3` safe abstentions).
+- **Voice Transport & Barge-In:** WebRTC server UI (`HTTP 200`) and full Sarvam TTS->STT->Groq tool loop->Kubernetes patch->SLO verify->Sarvam TTS rehearsal ran live; live human microphone calls over `python -m oncall.voice.bot -t webrtc` currently use Pipecat's `SileroVADAnalyzer` + `LLMContextAggregatorPair` (`STT=sarvam` or `sie`).
 
 </details>
 

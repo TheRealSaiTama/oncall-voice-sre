@@ -1,0 +1,225 @@
+{
+ "summary": {
+  "mode": "sie",
+  "split": "test",
+  "n": 30,
+  "correct": 27,
+  "unsure": 3,
+  "confident_wrong": 0,
+  "median_s": 0.36,
+  "tokens_in": 0,
+  "tokens_out": 0
+ },
+ "rows": [
+  {
+   "id": "bad_image-0",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 1.38,
+   "sie_calls": 1
+  },
+  {
+   "id": "bad_image-1",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 0.41,
+   "sie_calls": 1
+  },
+  {
+   "id": "bad_image-2",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 0.59,
+   "sie_calls": 1
+  },
+  {
+   "id": "bad_image-4",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 0.4,
+   "sie_calls": 1
+  },
+  {
+   "id": "bad_image-6",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 0.39,
+   "sie_calls": 1
+  },
+  {
+   "id": "bad_probe-0",
+   "gold": "bad_probe",
+   "pred": "unsure",
+   "s": 0.47,
+   "sie_calls": 1
+  },
+  {
+   "id": "bad_probe-1",
+   "gold": "bad_probe",
+   "pred": "unsure",
+   "s": 0.36,
+   "sie_calls": 1
+  },
+  {
+   "id": "bad_probe-3",
+   "gold": "bad_probe",
+   "pred": "bad_probe",
+   "s": 0.48,
+   "sie_calls": 1
+  },
+  {
+   "id": "bad_probe-4",
+   "gold": "bad_probe",
+   "pred": "bad_probe",
+   "s": 0.36,
+   "sie_calls": 1
+  },
+  {
+   "id": "bad_probe-6",
+   "gold": "bad_probe",
+   "pred": "unsure",
+   "s": 0.33,
+   "sie_calls": 1
+  },
+  {
+   "id": "crashloop_config-0",
+   "gold": "crashloop_config",
+   "pred": "crashloop_config",
+   "s": 0.32,
+   "sie_calls": 1
+  },
+  {
+   "id": "crashloop_config-1",
+   "gold": "crashloop_config",
+   "pred": "crashloop_config",
+   "s": 0.34,
+   "sie_calls": 1
+  },
+  {
+   "id": "crashloop_config-2",
+   "gold": "crashloop_config",
+   "pred": "crashloop_config",
+   "s": 0.35,
+   "sie_calls": 1
+  },
+  {
+   "id": "crashloop_config-3",
+   "gold": "crashloop_config",
+   "pred": "crashloop_config",
+   "s": 0.35,
+   "sie_calls": 1
+  },
+  {
+   "id": "crashloop_config-4",
+   "gold": "crashloop_config",
+   "pred": "crashloop_config",
+   "s": 0.33,
+   "sie_calls": 1
+  },
+  {
+   "id": "dependency_down-0",
+   "gold": "dependency_down",
+   "pred": "dependency_down",
+   "s": 0.35,
+   "sie_calls": 1
+  },
+  {
+   "id": "dependency_down-1",
+   "gold": "dependency_down",
+   "pred": "dependency_down",
+   "s": 0.45,
+   "sie_calls": 1
+  },
+  {
+   "id": "dependency_down-2",
+   "gold": "dependency_down",
+   "pred": "dependency_down",
+   "s": 0.38,
+   "sie_calls": 1
+  },
+  {
+   "id": "dependency_down-3",
+   "gold": "dependency_down",
+   "pred": "dependency_down",
+   "s": 0.35,
+   "sie_calls": 1
+  },
+  {
+   "id": "dependency_down-4",
+   "gold": "dependency_down",
+   "pred": "dependency_down",
+   "s": 0.45,
+   "sie_calls": 1
+  },
+  {
+   "id": "missing_secret-0",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 0.72,
+   "sie_calls": 1
+  },
+  {
+   "id": "missing_secret-3",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 0.34,
+   "sie_calls": 1
+  },
+  {
+   "id": "missing_secret-4",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 0.36,
+   "sie_calls": 1
+  },
+  {
+   "id": "missing_secret-5",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 0.38,
+   "sie_calls": 1
+  },
+  {
+   "id": "missing_secret-6",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 0.34,
+   "sie_calls": 1
+  },
+  {
+   "id": "oomkilled-0",
+   "gold": "oomkilled",
+   "pred": "oomkilled",
+   "s": 0.49,
+   "sie_calls": 1
+  },
+  {
+   "id": "oomkilled-1",
+   "gold": "oomkilled",
+   "pred": "oomkilled",
+   "s": 0.34,
+   "sie_calls": 1
+  },
+  {
+   "id": "oomkilled-2",
+   "gold": "oomkilled",
+   "pred": "oomkilled",
+   "s": 0.34,
+   "sie_calls": 1
+  },
+  {
+   "id": "oomkilled-4",
+   "gold": "oomkilled",
+   "pred": "oomkilled",
+   "s": 0.35,
+   "sie_calls": 1
+  },
+  {
+   "id": "oomkilled-5",
+   "gold": "oomkilled",
+   "pred": "oomkilled",
+   "s": 0.34,
+   "sie_calls": 1
+  }
+ ]
+}

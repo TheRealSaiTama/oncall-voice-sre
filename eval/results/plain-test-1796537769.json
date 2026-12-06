@@ -1,0 +1,255 @@
+{
+ "summary": {
+  "mode": "plain",
+  "split": "test",
+  "n": 30,
+  "correct": 15,
+  "unsure": 0,
+  "confident_wrong": 15,
+  "median_s": 38.02,
+  "tokens_in": 148299,
+  "tokens_out": 3668
+ },
+ "rows": [
+  {
+   "id": "bad_image-0",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 0.97,
+   "in": 4939,
+   "out": 124
+  },
+  {
+   "id": "bad_image-1",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 18.82,
+   "in": 4964,
+   "out": 174
+  },
+  {
+   "id": "bad_image-2",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 35.4,
+   "in": 4767,
+   "out": 176
+  },
+  {
+   "id": "bad_image-4",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 38.24,
+   "in": 4873,
+   "out": 138
+  },
+  {
+   "id": "bad_image-6",
+   "gold": "bad_image",
+   "pred": "bad_image",
+   "s": 35.2,
+   "in": 4846,
+   "out": 133
+  },
+  {
+   "id": "bad_probe-0",
+   "gold": "bad_probe",
+   "pred": "bad_probe",
+   "s": 37.32,
+   "in": 4805,
+   "out": 63
+  },
+  {
+   "id": "bad_probe-1",
+   "gold": "bad_probe",
+   "pred": "bad_probe",
+   "s": 36.04,
+   "in": 4848,
+   "out": 132
+  },
+  {
+   "id": "bad_probe-3",
+   "gold": "bad_probe",
+   "pred": "bad_probe",
+   "s": 37.21,
+   "in": 4796,
+   "out": 112
+  },
+  {
+   "id": "bad_probe-4",
+   "gold": "bad_probe",
+   "pred": "bad_probe",
+   "s": 37.05,
+   "in": 4903,
+   "out": 85
+  },
+  {
+   "id": "bad_probe-6",
+   "gold": "bad_probe",
+   "pred": "bad_probe",
+   "s": 36.19,
+   "in": 4790,
+   "out": 85
+  },
+  {
+   "id": "crashloop_config-0",
+   "gold": "crashloop_config",
+   "pred": "bad_probe",
+   "s": 38.28,
+   "in": 5103,
+   "out": 144
+  },
+  {
+   "id": "crashloop_config-1",
+   "gold": "crashloop_config",
+   "pred": "bad_probe",
+   "s": 39.2,
+   "in": 5070,
+   "out": 182
+  },
+  {
+   "id": "crashloop_config-2",
+   "gold": "crashloop_config",
+   "pred": "bad_probe",
+   "s": 39.45,
+   "in": 5065,
+   "out": 186
+  },
+  {
+   "id": "crashloop_config-3",
+   "gold": "crashloop_config",
+   "pred": "bad_probe",
+   "s": 38.94,
+   "in": 5104,
+   "out": 75
+  },
+  {
+   "id": "crashloop_config-4",
+   "gold": "crashloop_config",
+   "pred": "bad_probe",
+   "s": 38.16,
+   "in": 5022,
+   "out": 94
+  },
+  {
+   "id": "dependency_down-0",
+   "gold": "dependency_down",
+   "pred": "missing_secret",
+   "s": 39.08,
+   "in": 4850,
+   "out": 99
+  },
+  {
+   "id": "dependency_down-1",
+   "gold": "dependency_down",
+   "pred": "bad_probe",
+   "s": 35.21,
+   "in": 4980,
+   "out": 102
+  },
+  {
+   "id": "dependency_down-2",
+   "gold": "dependency_down",
+   "pred": "oomkilled",
+   "s": 38.02,
+   "in": 4957,
+   "out": 60
+  },
+  {
+   "id": "dependency_down-3",
+   "gold": "dependency_down",
+   "pred": "bad_probe",
+   "s": 35.83,
+   "in": 4908,
+   "out": 70
+  },
+  {
+   "id": "dependency_down-4",
+   "gold": "dependency_down",
+   "pred": "bad_probe",
+   "s": 39.15,
+   "in": 5009,
+   "out": 124
+  },
+  {
+   "id": "missing_secret-0",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 38.33,
+   "in": 4941,
+   "out": 152
+  },
+  {
+   "id": "missing_secret-3",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 37.08,
+   "in": 4899,
+   "out": 78
+  },
+  {
+   "id": "missing_secret-4",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 37.03,
+   "in": 4964,
+   "out": 131
+  },
+  {
+   "id": "missing_secret-5",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 38.02,
+   "in": 4956,
+   "out": 80
+  },
+  {
+   "id": "missing_secret-6",
+   "gold": "missing_secret",
+   "pred": "missing_secret",
+   "s": 37.26,
+   "in": 4974,
+   "out": 106
+  },
+  {
+   "id": "oomkilled-0",
+   "gold": "oomkilled",
+   "pred": "bad_probe",
+   "s": 38.6,
+   "in": 4954,
+   "out": 140
+  },
+  {
+   "id": "oomkilled-1",
+   "gold": "oomkilled",
+   "pred": "bad_probe",
+   "s": 37.1,
+   "in": 4996,
+   "out": 95
+  },
+  {
+   "id": "oomkilled-2",
+   "gold": "oomkilled",
+   "pred": "bad_probe",
+   "s": 38.38,
+   "in": 4954,
+   "out": 187
+  },
+  {
+   "id": "oomkilled-4",
+   "gold": "oomkilled",
+   "pred": "bad_probe",
+   "s": 38.11,
+   "in": 4946,
+   "out": 154
+  },
+  {
+   "id": "oomkilled-5",
+   "gold": "oomkilled",
+   "pred": "bad_probe",
+   "s": 39.66,
+   "in": 5116,
+   "out": 187
+  }
+ ]
+}
