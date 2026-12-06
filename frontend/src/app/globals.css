@@ -2259,3 +2259,194 @@ th {
     display: none;
   }
 }
+
+/* S07 unsure / abstain */
+.abstention-clock {
+  border-color: rgb(60 207 126 / 35%);
+  background: var(--green-bg);
+  color: var(--green);
+}
+.abstention-voice-call-panel .voice-orb {
+  background: radial-gradient(
+    circle at 35% 30%,
+    #bdd4ff 0%,
+    #4c8dff 35%,
+    #234b9e 72%,
+    #10224c 100%
+  );
+  box-shadow:
+    0 0 60px rgb(76 141 255 / 45%),
+    inset 0 0 30px rgb(255 255 255 / 15%);
+}
+.abstention-voice-call-panel .voice-orb-ring {
+  border-color: rgb(76 141 255 / 25%);
+}
+.abstention-voice-call-panel .voice-orb-state {
+  color: var(--blue);
+}
+.abstention-transcript,
+.abstention-panel__body {
+  overflow-y: auto;
+}
+.abstention-tool {
+  display: inline-flex;
+  margin: 0 0 11px 35px;
+  padding: 5px 9px;
+  border: 1px solid rgb(60 207 126 / 40%);
+  border-radius: 7px;
+  background: var(--green-bg);
+  color: var(--green);
+  font-size: 11px;
+}
+.abstention-panel__body {
+  padding: 14px;
+}
+.abstention-card {
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-raised);
+}
+.abstention-card + .abstention-card {
+  margin-top: 10px;
+}
+.abstention-card h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.abstention-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.abstention-card--agent {
+  border-color: rgb(242 201 76 / 54%);
+  border-left: 3px solid var(--amber);
+  background: linear-gradient(90deg, var(--amber-bg), var(--panel-raised) 46%);
+  box-shadow: 0 0 24px rgb(242 201 76 / 12%);
+}
+.abstention-card__headline {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.abstention-scores {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.abstention-score__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.abstention-score {
+  height: 5px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--panel-button);
+}
+.abstention-score span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--dim);
+}
+.abstention-score--amber span {
+  background: var(--amber);
+}
+.abstention-rules {
+  display: grid;
+  gap: 3px;
+  margin: 12px 0 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0a0f17;
+  font-size: 11.5px;
+}
+.abstention-rules div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 9px;
+}
+.abstention-rules dt,
+.abstention-rules dd {
+  margin: 0;
+}
+.abstention-rules dd {
+  color: var(--muted);
+}
+.abstention-rule--fail {
+  color: var(--red) !important;
+}
+.abstention-rule--agrees {
+  color: var(--green) !important;
+}
+.abstention-card--locked {
+  border-color: rgb(255 95 95 / 48%);
+  border-left: 3px solid var(--red);
+  background: rgb(255 95 95 / 10%);
+}
+.abstention-card--locked h3 {
+  color: var(--red);
+}
+.abstention-card--locked p,
+.abstention-card--checks > p {
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+.abstention-card--checks {
+  border-color: rgb(76 141 255 / 45%);
+  border-left: 3px solid var(--blue);
+  background: linear-gradient(90deg, var(--blue-bg), var(--panel-raised) 46%);
+}
+.abstention-card--checks h3 {
+  color: var(--blue);
+}
+.abstention-checks {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.abstention-checks .button {
+  justify-content: flex-start;
+  text-align: left;
+}
+.abstention-card--checks > p {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.abstention-card pre {
+  margin: 7px 0 0;
+  padding: 9px 10px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0a0f17;
+  color: #c9d4e3;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+}
+.abstention-workflow-rail .workflow-rail__header {
+  margin-bottom: 16px;
+}
+@media (max-width: 700px) {
+  .abstention-grid .voice-call-panel {
+    min-height: 680px;
+  }
+  .abstention-rules div {
+    grid-template-columns: 1fr auto;
+  }
+  .abstention-rules dt {
+    grid-column: 1 / -1;
+  }
+}
