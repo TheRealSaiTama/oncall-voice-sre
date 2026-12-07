@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
+from . import audit
 from .config import RUNS
 
 
@@ -139,7 +140,15 @@ class IncidentStore:
                 )
             except sqlite3.IntegrityError as error:
                 raise StorageConflictError("incident or correlation identifier already exists") from error
-        return IncidentRecord(incident_id, correlation_id, stage, 0, timestamp, timestamp)
+        record = IncidentRecord(incident_id, correlation_id, stage, 0, timestamp, timestamp)
+        audit.write_lifecycle(
+            "browser-api",
+            "incident_created",
+            incident_id=record.incident_id,
+            correlation_id=record.correlation_id,
+            stage=record.stage,
+        )
+        return record
 
     def get_incident(self, incident_id: str) -> IncidentRecord:
         row = self._connection.execute(
@@ -193,7 +202,7 @@ class IncidentStore:
                 "UPDATE incidents SET stage = ?, version = ?, updated_at = ? WHERE incident_id = ?",
                 (next_stage, version, timestamp, incident_id),
             )
-        return IncidentEventRecord(
+        record = IncidentEventRecord(
             event_id=event_id,
             incident_id=incident_id,
             correlation_id=str(incident["correlation_id"]),
@@ -202,6 +211,17 @@ class IncidentStore:
             occurred_at=timestamp,
             payload=json.loads(encoded_payload),
         )
+        audit.write_lifecycle(
+            "browser-api",
+            "incident_event_recorded",
+            incident_id=record.incident_id,
+            correlation_id=record.correlation_id,
+            eventId=record.event_id,
+            eventType=record.event_type,
+            version=record.version,
+            stage=next_stage,
+        )
+        return record
 
     def events_after(self, incident_id: str, version: int = 0) -> list[IncidentEventRecord]:
         """Return the incident's event history in strictly increasing version order."""
@@ -228,7 +248,14 @@ class IncidentStore:
     ) -> ProjectionRecord:
         """Persist a public proposal projection without any approval token field."""
         return self._upsert_projection(
-            "proposals", "proposal_id", incident_id, proposal_id, payload, status=status, occurred_at=occurred_at
+            "proposals",
+            "proposal_id",
+            incident_id,
+            proposal_id,
+            payload,
+            status=status,
+            occurred_at=occurred_at,
+            audit_action="proposal_recorded",
         )
 
     def get_proposal(self, proposal_id: str) -> ProjectionRecord:
@@ -244,7 +271,14 @@ class IncidentStore:
         occurred_at: str | None = None,
     ) -> ProjectionRecord:
         return self._upsert_projection(
-            "voice_sessions", "voice_session_id", incident_id, voice_session_id, payload, status=status, occurred_at=occurred_at
+            "voice_sessions",
+            "voice_session_id",
+            incident_id,
+            voice_session_id,
+            payload,
+            status=status,
+            occurred_at=occurred_at,
+            audit_action="voice_session_recorded",
         )
 
     def get_voice_session(self, voice_session_id: str) -> ProjectionRecord:
@@ -260,7 +294,14 @@ class IncidentStore:
         occurred_at: str | None = None,
     ) -> ProjectionRecord:
         return self._upsert_projection(
-            "reports", "report_id", incident_id, report_id, payload, status=status, occurred_at=occurred_at
+            "reports",
+            "report_id",
+            incident_id,
+            report_id,
+            payload,
+            status=status,
+            occurred_at=occurred_at,
+            audit_action="report_recorded",
         )
 
     def get_report(self, report_id: str) -> ProjectionRecord:
@@ -301,7 +342,24 @@ class IncidentStore:
                 """,
                 (replay_id, incident_id, incident["correlation_id"], timestamp, checksum, encoded_payload),
             )
-        return ReplayRecord(replay_id, incident_id, str(incident["correlation_id"]), 1, timestamp, checksum, json.loads(encoded_payload))
+        record = ReplayRecord(
+            replay_id,
+            incident_id,
+            str(incident["correlation_id"]),
+            1,
+            timestamp,
+            checksum,
+            json.loads(encoded_payload),
+        )
+        audit.write_lifecycle(
+            "browser-api",
+            "replay_created",
+            incident_id=record.incident_id,
+            correlation_id=record.correlation_id,
+            replayId=record.replay_id,
+            checksum=record.checksum,
+        )
+        return record
 
     def get_replay(self, replay_id: str) -> ReplayRecord:
         row = self._connection.execute("SELECT * FROM replays WHERE replay_id = ?", (replay_id,)).fetchone()
@@ -326,6 +384,7 @@ class IncidentStore:
         *,
         status: str | None,
         occurred_at: str | None,
+        audit_action: str,
     ) -> ProjectionRecord:
         _require_text(record_id, id_column)
         if status is not None:
@@ -353,7 +412,26 @@ class IncidentStore:
                 """,
                 (record_id, incident_id, incident["correlation_id"], version, status, created_at, timestamp, encoded_payload),
             )
-        return ProjectionRecord(record_id, incident_id, str(incident["correlation_id"]), version, status, created_at, timestamp, json.loads(encoded_payload))
+        record = ProjectionRecord(
+            record_id,
+            incident_id,
+            str(incident["correlation_id"]),
+            version,
+            status,
+            created_at,
+            timestamp,
+            json.loads(encoded_payload),
+        )
+        audit.write_lifecycle(
+            "browser-api",
+            audit_action,
+            incident_id=record.incident_id,
+            correlation_id=record.correlation_id,
+            recordId=record.record_id,
+            status=record.status,
+            version=record.version,
+        )
+        return record
 
     def _get_projection(self, table: str, id_column: str, record_id: str) -> ProjectionRecord:
         row = self._connection.execute(f"SELECT * FROM {table} WHERE {id_column} = ?", (record_id,)).fetchone()

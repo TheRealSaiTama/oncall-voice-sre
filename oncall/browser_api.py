@@ -21,6 +21,8 @@ from datetime import datetime, timezone
 from http import HTTPStatus
 from typing import Any
 
+from .audit import redact_response
+
 API_VERSION = "v1"
 API_PREFIX = f"/api/{API_VERSION}"
 SESSION_PATH = f"{API_PREFIX}/session"
@@ -304,7 +306,7 @@ def _success_response(
     return _json_response(
         start_response,
         int(result.status),
-        {"apiVersion": API_VERSION, "data": dict(result.data), "meta": meta},
+        {"apiVersion": API_VERSION, "data": redact_response(result.data), "meta": meta},
         request_id,
     )
 
@@ -321,7 +323,7 @@ def _problem_response(
     if error.correlation_id is not None:
         problem["correlationId"] = error.correlation_id
     if error.details is not None:
-        problem["details"] = error.details
+        problem["details"] = redact_response(error.details)
     return _json_response(start_response, error.status, {"apiVersion": API_VERSION, "error": problem}, request_id)
 
 
