@@ -34,7 +34,7 @@ Superlinked has permission to republish this project as an example.
 [![Unit tests](https://img.shields.io/badge/pytest-33%2F33-2c7a4b?style=flat-square)](tests/)
 [![Smoke](https://img.shields.io/badge/cluster%20smoke-6%2F6%20healed-2c7a4b?style=flat-square)](#live-cluster-smoke-verification)
 
-**[Demo video (88 s)](https://therealsaitama.github.io/oncall-voice-sre/demo.html)** &middot;
+**[Demo video (2 min, narrated)](https://therealsaitama.github.io/oncall-voice-sre/demo.html)** &middot;
 **[3D blueprint](https://therealsaitama.github.io/oncall-voice-sre/)** &middot;
 **[Slides](https://therealsaitama.github.io/oncall-voice-sre/deck.pdf)** &middot;
 **[How to run (1-page PDF)](docs/how-to-run.pdf)** &middot;
@@ -2486,7 +2486,7 @@ python -m venv .venv
     <img src="docs/assets/deck-cover.png" alt="OnCall Voice SRE demo video and slides" width="100%" />
   </a>
   <p>
-    <a href="https://therealsaitama.github.io/oncall-voice-sre/demo.html"><strong>88-second demo video</strong></a> (Hinglish voice by Sarvam) &middot;
+    <a href="https://therealsaitama.github.io/oncall-voice-sre/demo.html"><strong>2-minute narrated demo</strong></a> (English narration plus the Hinglish call, voiced by Sarvam text-to-speech, with subtitles) &middot;
     <a href="https://therealsaitama.github.io/oncall-voice-sre/deck.pdf"><strong>14 slides, PDF</strong></a> &middot;
     <a href="docs/deck.pptx"><strong>PowerPoint</strong></a>
   </p>

@@ -1,37 +1,45 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile } from "remotion";
 import voice from "./voice.json";
-import { Alert, Consent, Cue, Diagnose, End, Honest, Problem, Refuse, Results, Title, Verify } from "./Scenes";
+import { Alert, Consent, Cue, Diagnose, End, Honest, Problem, Refuse, Results, Stack, Title, Verify } from "./Scenes";
 
 export const FPS = 30;
 const D = (voice as { durations: Record<string, number> }).durations;
 const fr = (s: number) => Math.round(s * FPS);
-const cue = (id: string, atSec: number): Cue => ({ id, at: fr(atSec), len: fr(D[id]) });
+const GAP = 0.35;            // seconds of silence between two lines in the same scene
 
-type Scene = { len: number; el: React.ReactNode; cues?: Cue[] };
-
-function build(): Scene[] {
-  const alertCues = [cue("a1", 0.6)];
-  const diagCues = [cue("a2", 0.5)];
-  const refuseCues = [cue("e1", 0.6), cue("a3", 0.6 + D.e1 + 0.5)];
-  const consentCues = [cue("a4", 0.5), cue("e2", 0.5 + D.a4 + 0.5)];
-  const verifyCues = [cue("a5", 1.6)];
-  const diagLen = fr(D.a2 + 1.6), verifyLen = fr(1.6 + D.a5 + 1.6);
-  return [
-    { len: fr(4.2), el: <Title /> },
-    { len: fr(5.6), el: <Problem /> },
-    { len: fr(0.6 + D.a1 + 1.0), el: <Alert cues={alertCues} />, cues: alertCues },
-    { len: diagLen, el: <Diagnose cues={diagCues} len={diagLen} />, cues: diagCues },
-    { len: fr(0.6 + D.e1 + 0.5 + D.a3 + 1.2), el: <Refuse cues={refuseCues} />, cues: refuseCues },
-    { len: fr(0.5 + D.a4 + 0.5 + D.e2 + 2.6), el: <Consent cues={consentCues} />, cues: consentCues },
-    { len: verifyLen, el: <Verify cues={verifyCues} len={verifyLen} />, cues: verifyCues },
-    { len: fr(8), el: <Results /> },
-    { len: fr(7), el: <Honest /> },
-    { len: fr(6), el: <End /> },
-  ];
+/** Lines in a scene play back to back with a short gap. Times come from the real clip lengths in voice.json. */
+function lay(lead: number, ids: string[]): { cues: Cue[]; end: number } {
+  let t = lead;
+  const cues = ids.map((id, i) => {
+    if (i) t += GAP;
+    const c = { id, at: fr(t), len: fr(D[id]) };
+    t += D[id];
+    return c;
+  });
+  return { cues, end: t };
 }
 
-const SCENES = build();
+type Plan = { lead: number; tail: number; ids: string[]; el: (cues: Cue[], len: number) => React.ReactNode };
+const PLAN: Plan[] = [
+  { lead: 0.4, tail: 0.6, ids: ["n1"], el: (c) => <Title cues={c} /> },
+  { lead: 0.3, tail: 0.7, ids: ["n2"], el: (c) => <Problem cues={c} /> },
+  { lead: 0.3, tail: 0.6, ids: ["n3", "a1"], el: (c) => <Alert cues={c} /> },
+  { lead: 0.3, tail: 0.7, ids: ["n4", "a2"], el: (c, len) => <Diagnose cues={c} len={len} /> },
+  { lead: 0.3, tail: 0.8, ids: ["n5"], el: (c) => <Stack cues={c} /> },
+  { lead: 0.5, tail: 0.6, ids: ["e1", "a3", "n6"], el: (c) => <Refuse cues={c} /> },
+  { lead: 0.4, tail: 0.6, ids: ["a4", "e2", "n7"], el: (c) => <Consent cues={c} /> },
+  { lead: 0.3, tail: 0.8, ids: ["n8", "a5"], el: (c, len) => <Verify cues={c} len={len} /> },
+  { lead: 0.3, tail: 1.0, ids: ["n9"], el: (c) => <Results cues={c} /> },
+  { lead: 0.3, tail: 1.2, ids: ["n10"], el: (c) => <Honest cues={c} /> },
+  { lead: 0.3, tail: 2.0, ids: ["n11"], el: (c) => <End cues={c} /> },
+];
+
+const SCENES = PLAN.map((s) => {
+  const { cues, end } = lay(s.lead, s.ids);
+  const len = fr(end + s.tail);
+  return { len, cues, node: s.el(cues, len) };
+});
 export const DEMO_FRAMES = SCENES.reduce((a, s) => a + s.len, 0);
 
 export const Demo: React.FC = () => {
@@ -42,8 +50,8 @@ export const Demo: React.FC = () => {
         const from = at; at += s.len;
         return (
           <Sequence key={i} from={from} durationInFrames={s.len}>
-            {s.el}
-            {(s.cues ?? []).map((c) => (
+            {s.node}
+            {s.cues.map((c) => (
               <Sequence key={c.id} from={c.at} durationInFrames={c.len + 2}>
                 <Audio src={staticFile(`voice/${c.id}.wav`)} />
               </Sequence>

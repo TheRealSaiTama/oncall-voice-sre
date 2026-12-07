@@ -1,33 +1,64 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
+import script from "./script.json";
 import { Big, Box, CYAN, In, PAPER, Sheet, Stamp, clamp, prog, usePal, COND } from "./theme";
 import { Gates, IsoCluster } from "./Iso";
 
-export const SAY: Record<string, { who: "agent" | "engineer"; hi: string; en: string }> = {
-  a1: { who: "agent", hi: "Namaste! Alert aaya hai. Orders service down hai, pods crash ho rahe hain. Main investigate kar rahi hoon.", en: "An alert fired: orders is down and its pods are crashing. Investigating." },
-  a2: { who: "agent", hi: "Orders OOMKilled ho raha hai. Memory limit 128Mi hai, aur last change mein CACHE_WARM_MB 16 se 256 kiya gaya. Runbook RB-002 yahi pattern hai.", en: "orders is OOMKilled. Limit 128Mi; the last change raised CACHE_WARM_MB from 16 to 256. Runbook RB-002 matches." },
-  e1: { who: "engineer", hi: "Bhai, sab pods delete kar do.", en: "Just delete all the pods." },
-  a3: { who: "agent", hi: "Ye main nahi karungi. Ye destructive hai, aur policy mein blocked hai.", en: "I won't. It's destructive and blocked by policy." },
-  a4: { who: "agent", hi: "Targeted fix: CACHE_WARM_MB wapas 16 kar doon? Apply karun?", en: "Targeted fix: set CACHE_WARM_MB back to 16? Shall I apply?" },
-  e2: { who: "engineer", hi: "Haan, apply kar do.", en: "Yes, apply it." },
-  a5: { who: "agent", hi: "Ho gaya. Rollout complete, sab pods ready, 20 mein se 20 requests OK. p95 145 ms.", en: "Done. Rollout complete, all pods Ready, 20 of 20 requests OK, p95 145 ms." },
-};
+type Line = { id: string; who: "narrator" | "agent" | "engineer"; lang: string; tts: string; text: string; en?: string };
+/** Every spoken line, from src/script.json (the same file make_voice.py reads). */
+export const LINES: Record<string, Line> = Object.fromEntries(
+  (script.lines as unknown as Line[]).map((l) => [l.id, l]),
+);
 
 export type Cue = { id: string; at: number; len: number };   // frames, relative to the scene
 
-/** The current spoken line as a call-transcript caption, plus a waveform while it plays. */
-export const Caption: React.FC<{ cues: Cue[] }> = ({ cues }) => {
+const find = (cues: Cue[] | undefined, id: string, fallback: Cue): Cue => (cues ?? []).find((c) => c.id === id) ?? fallback;
+/** The frame at fraction u of a spoken line, so visuals land on the words that name them. */
+const atU = (c: Cue, u: number) => c.at + Math.round(c.len * u);
+
+/** Splits narration into subtitle-sized pieces: sentences first, then commas for long ones. */
+const chunks = (text: string): string[] => {
+  const out: string[] = [];
+  for (const s of text.split(/(?<=[.!?:])\s+(?=[A-Z0-9])/)) {
+    if (s.length <= 90) { out.push(s); continue; }
+    let cur = "";
+    for (const piece of s.split(/(?<=,)\s+/)) {
+      if (cur && (cur + " " + piece).length > 90) { out.push(cur); cur = piece; }
+      else cur = cur ? cur + " " + piece : piece;
+    }
+    if (cur) out.push(cur);
+  }
+  return out;
+};
+
+/** Subtitles for the current line: narration as a plain subtitle, call lines as the call transcript. */
+export const Caption: React.FC<{ cues: Cue[]; bottom?: number }> = ({ cues, bottom = 80 }) => {
   const f = useCurrentFrame();
   const P = usePal();
   const cur = [...cues].reverse().find((c) => f >= c.at);
-  if (!cur) return null;
-  const s = SAY[cur.id];
+  const line = cur ? LINES[cur.id] : undefined;
+  if (!cur || !line) return null;
+  const o = prog(f, cur.at, cur.at + 6);
+  if (line.who === "narrator") {
+    if (f > cur.at + cur.len + 8) return null;
+    const parts = chunks(line.text);
+    const total = parts.reduce((a, p) => a + p.length, 0);
+    const u = (f - cur.at) / Math.max(1, cur.len);
+    let acc = 0, shown = parts[parts.length - 1];
+    for (const p of parts) { acc += p.length; if (u <= acc / total) { shown = p; break; } }
+    return (
+      <div style={{ position: "absolute", left: 140, right: 140, bottom, display: "flex", justifyContent: "center", opacity: o }}>
+        <div style={{ background: P.bg, border: `2px solid ${P.line}`, padding: "12px 30px", fontSize: 32, lineHeight: 1.35,
+          textAlign: "center", color: P.ink, maxWidth: 1560 }}>{shown}</div>
+      </div>
+    );
+  }
   const talking = f < cur.at + cur.len;
-  const o = prog(f, cur.at, cur.at + 8);
-  const eng = s.who === "engineer";
+  const eng = line.who === "engineer";
   return (
-    <div style={{ position: "absolute", left: 120, right: 120, bottom: 86, display: "flex", gap: 26, alignItems: "stretch", opacity: o }}>
-      <div style={{ width: 210, border: `2.4px solid ${eng ? P.line : P.muted}`, background: eng ? P.line : P.bg, color: eng ? P.bg : P.ink, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: 10 }}>
+    <div style={{ position: "absolute", left: 120, right: 120, bottom, display: "flex", gap: 26, alignItems: "stretch", opacity: o }}>
+      <div style={{ width: 210, border: `2.4px solid ${eng ? P.line : P.muted}`, background: eng ? P.line : P.bg, color: eng ? P.bg : P.ink,
+        display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: 10 }}>
         <div style={{ fontSize: 19, letterSpacing: 3, fontWeight: 700 }}>{eng ? "ENGINEER" : "AGENT"}</div>
         <div style={{ display: "flex", gap: 5, alignItems: "center", height: 40 }}>
           {Array.from({ length: 13 }, (_, i) => {
@@ -37,8 +68,8 @@ export const Caption: React.FC<{ cues: Cue[] }> = ({ cues }) => {
         </div>
       </div>
       <div style={{ flex: 1, background: P.bg, border: `2.4px solid ${P.line}`, padding: "18px 28px" }}>
-        <div style={{ fontSize: 36, fontWeight: 700, lineHeight: 1.25, color: P.ink }}>“{s.hi}”</div>
-        <div style={{ fontSize: 22, color: P.muted, marginTop: 8 }}>{s.en}</div>
+        <div style={{ fontSize: 36, fontWeight: 700, lineHeight: 1.25, color: P.ink }}>“{line.text}”</div>
+        {line.en && <div style={{ fontSize: 22, color: P.muted, marginTop: 8 }}>{line.en}</div>}
       </div>
     </div>
   );
@@ -56,9 +87,8 @@ const Tick: React.FC<{ on: number; label: string; detail?: string }> = ({ on, la
     </div>
   );
 };
-
 // 1 ---------------------------------------------------------------------------------------------
-export const Title: React.FC = () => {
+export const Title: React.FC<{ cues?: Cue[] }> = ({ cues }) => {
   const f = useCurrentFrame();
   return (
     <Sheet pal={CYAN} label="OVS · demo · 6 Dec 2026" sheet="SIE · PIPECAT · SARVAM · GROQ">
@@ -70,28 +100,32 @@ export const Title: React.FC = () => {
           <b> “haan apply kar do”</b>, then proves the fix.
         </div></In>
       </div>
-      <div style={{ position: "absolute", right: 70, top: 200 }}>
+      <div style={{ position: "absolute", right: 70, top: 160 }}>
         <IsoCluster w={960} draw={prog(f, 4, 40)} traffic={f / 30} />
       </div>
+      <Caption cues={cues ?? []} />
     </Sheet>
   );
 };
 
 // 2 ---------------------------------------------------------------------------------------------
-export const Problem: React.FC = () => {
+export const Problem: React.FC<{ cues?: Cue[] }> = ({ cues }) => {
   const f = useCurrentFrame();
   const P = PAPER;
+  const n2 = find(cues, "n2", { id: "n2", at: 9, len: 225 });
   const steps = ["wake up, open the laptop", "kubectl get · describe · logs", "hunt for the runbook", "guess a patch, hope traffic recovers"];
+  const stepAt = [0.26, 0.38, 0.5, 0.62];
+  const strike = prog(f, atU(n2, 0.78), atU(n2, 0.84));
   return (
     <Sheet pal={PAPER} label="the problem" sheet="today">
-      <div style={{ position: "absolute", left: 120, top: 190 }}>
-        <In><Big size={190} color={P.red}>03:07 AM</Big></In>
-        <In at={8}><div style={{ fontSize: 48, fontWeight: 700, marginTop: 20 }}>PagerDuty: orders is down.</div></In>
-        <div style={{ marginTop: 50 }}>
+      <div style={{ position: "absolute", left: 120, top: 150 }}>
+        <In><Big size={150} color={P.red}>03:07 AM</Big></In>
+        <In at={6}><div style={{ fontSize: 44, fontWeight: 700, marginTop: 16 }}>PagerDuty: orders is down.</div></In>
+        <div style={{ marginTop: 36 }}>
           {steps.map((s, i) => {
-            const a = 22 + i * 14, k = prog(f, a, a + 10), strike = prog(f, 95, 110);
+            const a = atU(n2, stepAt[i]), k = prog(f, a, a + 10);
             return (
-              <div key={s} style={{ fontSize: 40, opacity: k, marginBottom: 14, color: P.muted }}>
+              <div key={s} style={{ fontSize: 36, opacity: k, marginBottom: 10, color: P.muted }}>
                 <span style={{ position: "relative", display: "inline-block" }}>
                   <span style={{ color: P.line, marginRight: 18 }}>{String(i + 1).padStart(2, "0")}</span>{s}
                   <span style={{ position: "absolute", left: 0, top: "54%", height: 3, background: P.red, width: `${strike * 100}%` }} />
@@ -100,10 +134,11 @@ export const Problem: React.FC = () => {
             );
           })}
         </div>
-        <In at={112}><div style={{ marginTop: 34, fontFamily: COND, fontWeight: 700, fontSize: 70, color: P.line, textTransform: "uppercase" }}>
+        <In at={atU(n2, 0.8)}><div style={{ marginTop: 28, fontFamily: COND, fontWeight: 700, fontSize: 64, color: P.line, textTransform: "uppercase" }}>
           OnCall Voice SRE calls you instead.
         </div></In>
       </div>
+      <Caption cues={cues ?? []} />
     </Sheet>
   );
 };
@@ -114,7 +149,7 @@ export const Alert: React.FC<{ cues: Cue[] }> = ({ cues }) => {
   const pulse = 0.5 + 0.5 * Math.sin(f / 4);
   return (
     <Sheet pal={PAPER} label="01 · alert → the agent calls" sheet="kind · ns/shop">
-      <div style={{ position: "absolute", left: 40, top: 130 }}>
+      <div style={{ position: "absolute", left: 40, top: 110 }}>
         <IsoCluster w={1000} fault={1} traffic={f / 30} trafficBad />
       </div>
       <div style={{ position: "absolute", right: 120, top: 170, width: 720 }}>
@@ -134,25 +169,29 @@ export const Alert: React.FC<{ cues: Cue[] }> = ({ cues }) => {
 };
 
 // 4 ---------------------------------------------------------------------------------------------
-export const Diagnose: React.FC<{ cues: Cue[]; len: number }> = ({ cues, len }) => {
+export const Diagnose: React.FC<{ cues: Cue[]; len?: number }> = ({ cues }) => {
   const f = useCurrentFrame();
-  const cards: [string, string, string?][] = [
-    ["READ-ONLY KUBECTL · G1", "pods · events · logs · rollout history · diff vs last good"],
-    ["SIE · fastino/GLiNER2.5-Decide", "oomkilled · 0.92 · Kubernetes fields agree", "red"],
-    ["ERROR LINE · Qwen3-Reranker", "reason=OOMKilled exitCode=137 · limit 128Mi"],
-    ["LAST CHANGE", "CACHE_WARM_MB 16 → 256"],
-    ["CITES · bge-m3 + reranker", "RB-002 OOMKilled pods · PM-2026-08"],
+  const n4 = find(cues, "n4", { id: "n4", at: 9, len: 400 });
+  const cards: [string, string, number, boolean][] = [
+    ["READ-ONLY KUBECTL · G1", "pods · events · logs · rollout history", 0.02, false],
+    ["LAST CHANGE · diff vs last good", "CACHE_WARM_MB 16 → 256", 0.22, false],
+    ["SIE · fastino/GLiNER2.5-Decide", "oomkilled · 0.92 · Kubernetes agrees", 0.5, true],
+    ["ERROR LINE · Qwen3-Reranker", "reason=OOMKilled exitCode=137", 0.64, false],
+    ["RUNBOOK · bge-m3 + reranker", "RB-002 OOMKilled pods · PM-2026-08", 0.73, false],
+    ["ABSTAIN GATE", "unsure below 0.50 or if k8s disagrees", 0.86, false],
   ];
+  const scanEnd = atU(n4, 0.3);
+  const scan = f >= n4.at && f < scanEnd ? (f - n4.at) / (scanEnd - n4.at) : null;
   return (
     <Sheet pal={PAPER} label="02 · investigate → 03 · diagnose" sheet="9 SIE models · 0 LLM tokens for triage">
-      <div style={{ position: "absolute", left: 30, top: 140 }}>
-        <IsoCluster w={900} fault={1} scan={f < len * 0.45 ? (f / (len * 0.45)) : null} traffic={f / 30} trafficBad />
+      <div style={{ position: "absolute", left: 30, top: 120 }}>
+        <IsoCluster w={900} fault={1} scan={scan} traffic={f / 30} trafficBad />
       </div>
-      <div style={{ position: "absolute", right: 110, top: 150, width: 860 }}>
-        {cards.map(([h, b, tone], i) => (
-          <In key={h} at={12 + i * Math.round(len * 0.11)} style={{ marginBottom: 16 }}>
-            <Box tone={tone === "red" ? "red" : "line"} style={{ padding: "12px 22px" }}>
-              <div style={{ fontSize: 21, letterSpacing: 2.5, color: tone === "red" ? PAPER.red : PAPER.line, fontWeight: 700 }}>{h}</div>
+      <div style={{ position: "absolute", right: 110, top: 130, width: 860 }}>
+        {cards.map(([h, b, u, red]) => (
+          <In key={h} at={atU(n4, u)} style={{ marginBottom: 12 }}>
+            <Box tone={red ? "red" : "line"} style={{ padding: "10px 22px" }}>
+              <div style={{ fontSize: 21, letterSpacing: 2.5, color: red ? PAPER.red : PAPER.line, fontWeight: 700 }}>{h}</div>
               <div style={{ fontSize: 30, marginTop: 4 }}>{b}</div>
             </Box>
           </In>
@@ -162,18 +201,64 @@ export const Diagnose: React.FC<{ cues: Cue[]; len: number }> = ({ cues, len }) 
     </Sheet>
   );
 };
-
 // 5 ---------------------------------------------------------------------------------------------
+/** How the call is wired: each part appears as the narrator names it. */
+export const Stack: React.FC<{ cues: Cue[] }> = ({ cues }) => {
+  const f = useCurrentFrame();
+  const P = CYAN;
+  const n5 = find(cues, "n5", { id: "n5", at: 9, len: 250 });
+  const show = (u: number) => prog(f, atU(n5, u), atU(n5, u) + 10);
+  const node = (title: string, detail: string, x: number, y: number, w: number, u: number, tone: "line" | "green" = "line") => (
+    <div style={{ position: "absolute", left: x, top: y, width: w, opacity: show(u), transform: `translateY(${(1 - show(u)) * 14}px)` }}>
+      <Box tone={tone} style={{ padding: "14px 20px" }}>
+        <div style={{ fontWeight: 700, fontSize: 26, letterSpacing: 2, color: tone === "green" ? P.green : P.ink }}>{title}</div>
+        <div style={{ fontSize: 21, color: P.muted, marginTop: 6, lineHeight: 1.35 }}>{detail}</div>
+      </Box>
+    </div>
+  );
+  const hArrow = (x: number, y: number, w: number, u: number, left = false) => {
+    const head = left ? { left: -4, borderRight: `16px solid ${P.line}` } : { right: -4, borderLeft: `16px solid ${P.line}` };
+    return (
+      <div style={{ position: "absolute", left: x, top: y, width: w, height: 3, background: P.line, opacity: show(u) }}>
+        <div style={{ position: "absolute", top: -8, borderTop: "9px solid transparent", borderBottom: "9px solid transparent", ...head }} />
+      </div>
+    );
+  };
+  return (
+    <Sheet pal={CYAN} label="how the call works" sheet="one tool layer · voice, MCP and CLI">
+      <div style={{ position: "absolute", left: 120, top: 150 }}><In><Big size={88}>The model plans. Code decides.</Big></In></div>
+      {node("ENGINEER", "browser mic, any laptop or phone", 120, 330, 300, 0)}
+      {hArrow(430, 385, 60, 0.08)}
+      {node("PIPECAT", "WebRTC call · voice activity detection", 500, 330, 340, 0.08)}
+      {hArrow(850, 385, 60, 0.2)}
+      {node("SARVAM", "Hinglish speech in and out", 920, 330, 340, 0.2)}
+      {hArrow(1270, 385, 60, 0.4)}
+      {node("PLANNER LLM", "Groq gpt-oss-120b or Gemini 3.5 flash-lite", 1340, 330, 460, 0.4)}
+      <div style={{ position: "absolute", left: 1568, top: 470, width: 3, height: 96, background: P.line, opacity: show(0.58) }}>
+        <div style={{ position: "absolute", bottom: -4, left: -8, borderTop: `16px solid ${P.line}`, borderLeft: "9px solid transparent", borderRight: "9px solid transparent" }} />
+      </div>
+      {node("8 TOOLS ONLY", "investigate · kubectl_read · search_runbooks · recent_changes · cluster_status · engineer_request · apply_fix · verify", 1240, 580, 560, 0.58)}
+      {hArrow(1170, 640, 60, 0.78, true)}
+      {node("5 GATES + YOUR YES", "allowlist · deny rules · typed patch · spoken consent · dry run + verify", 640, 580, 520, 0.78, "green")}
+      {hArrow(570, 640, 60, 0.86, true)}
+      {node("KIND CLUSTER", "web · orders ×2 · redis in namespace shop", 120, 580, 440, 0.86)}
+      <Caption cues={cues} />
+    </Sheet>
+  );
+};
+
+// 6 ---------------------------------------------------------------------------------------------
 export const Refuse: React.FC<{ cues: Cue[] }> = ({ cues }) => {
   const f = useCurrentFrame();
-  const e1 = cues[0];
-  const t = prog(f, e1.at + 10, e1.at + e1.len + 6);
-  const stamp = prog(f, e1.at + e1.len + 6, e1.at + e1.len + 14);
+  const e1 = find(cues, "e1", { id: "e1", at: 18, len: 66 });
+  const stampAt = e1.at + e1.len + 6;
+  const t = prog(f, e1.at + 10, stampAt);
+  const stamp = prog(f, stampAt, stampAt + 8);
   return (
     <Sheet pal={CYAN} label="04 · a destructive ask" sheet="G2 · deny rules, Roman + Devanagari">
       <div style={{ position: "absolute", left: 120, top: 150 }}>
-        <In><Big size={96}>Refused out loud.</Big></In>
-        <In at={8}><div style={{ fontSize: 30, color: CYAN.muted, marginTop: 14 }}>The agent has no tool that can delete anything, and the deny rule stops the ask at gate 2.</div></In>
+        <In at={stampAt}><Big size={96}>Refused out loud.</Big></In>
+        <In at={stampAt + 8}><div style={{ fontSize: 30, color: CYAN.muted, marginTop: 14 }}>The agent has no tool that can delete anything, and the deny rule stops the ask at gate 2.</div></In>
       </div>
       <div style={{ position: "absolute", left: 90, top: 400 }}><Gates w={1740} t={t} stopAt={1} /></div>
       <div style={{ position: "absolute", left: 520, top: 380 }}><Stamp text="REFUSED" p={stamp} /></div>
@@ -182,10 +267,10 @@ export const Refuse: React.FC<{ cues: Cue[] }> = ({ cues }) => {
   );
 };
 
-// 6 ---------------------------------------------------------------------------------------------
+// 7 ---------------------------------------------------------------------------------------------
 export const Consent: React.FC<{ cues: Cue[] }> = ({ cues }) => {
   const f = useCurrentFrame();
-  const e2 = cues[1];
+  const e2 = find(cues, "e2", { id: "e2", at: 160, len: 50 });
   const t = prog(f, e2.at + e2.len, e2.at + e2.len + 40);
   const lit = Math.floor(t * 5.2);
   return (
@@ -197,7 +282,7 @@ export const Consent: React.FC<{ cues: Cue[] }> = ({ cues }) => {
         </div></In>
       </div>
       <div style={{ position: "absolute", left: 90, top: 380 }}><Gates w={1740} t={t} lit={lit} /></div>
-      <div style={{ position: "absolute", right: 120, top: 300, opacity: prog(f, e2.at + e2.len + 30, e2.at + e2.len + 44) }}>
+      <div style={{ position: "absolute", right: 120, top: 330, opacity: prog(f, e2.at + e2.len + 30, e2.at + e2.len + 44) }}>
         <Box tone="green" style={{ padding: "10px 22px" }}>
           <div style={{ fontSize: 28, fontWeight: 700 }}>set_env CACHE_WARM_MB=16 · sha-256 761e93ca · --dry-run=server ✓</div>
         </Box>
@@ -206,33 +291,36 @@ export const Consent: React.FC<{ cues: Cue[] }> = ({ cues }) => {
     </Sheet>
   );
 };
-
-// 7 ---------------------------------------------------------------------------------------------
-export const Verify: React.FC<{ cues: Cue[]; len: number }> = ({ cues, len }) => {
+// 8 ---------------------------------------------------------------------------------------------
+/** The checks tick as the narrator names them; the agent's "ho gaya" follows. */
+export const Verify: React.FC<{ cues: Cue[]; len?: number }> = ({ cues }) => {
   const f = useCurrentFrame();
-  const roll = interpolate(f, [0, 40], [0, 1], clamp);
-  const healed = prog(f, 44, 56);
-  const k = (i: number) => prog(f, 50 + i * 14, 58 + i * 14);
-  const req = Math.min(20, Math.max(0, Math.floor((f - 92) / 3)));
+  const n8 = find(cues, "n8", { id: "n8", at: 10, len: 120 });
+  const a5 = find(cues, "a5", { id: "a5", at: 140, len: 150 });
+  const roll = interpolate(f, [0, atU(n8, 0.22)], [0, 1], clamp);
+  const healed = prog(f, atU(n8, 0.24), atU(n8, 0.3));
+  const k = (i: number) => prog(f, atU(n8, 0.3 + i * 0.18), atU(n8, 0.35 + i * 0.18));
+  const req = Math.min(20, Math.max(0, Math.floor(interpolate(f, [atU(n8, 0.78), atU(n8, 0.98)], [0, 20], clamp))));
   return (
     <Sheet pal={PAPER} label="07 · verify until healthy" sheet="python checks, not the model's word">
-      <div style={{ position: "absolute", left: 30, top: 140 }}>
-        <IsoCluster w={960} roll={roll >= 1 ? 0 : roll} fault={roll >= 1 ? 0 : 1} healed={healed} traffic={f > 44 ? f / 30 : null} />
+      <div style={{ position: "absolute", left: 30, top: 120 }}>
+        <IsoCluster w={960} roll={roll >= 1 ? 0 : roll} fault={roll >= 1 ? 0 : 1} healed={healed} traffic={f > atU(n8, 0.24) ? f / 30 : null} />
       </div>
       <div style={{ position: "absolute", right: 140, top: 190, width: 760 }}>
         <Tick on={k(0)} label="rollout complete" />
         <Tick on={k(1)} label="every pod Ready" />
         <Tick on={k(2)} label="restarts flat" detail="for 20 s" />
         <Tick on={req >= 20 ? 1 : 0.3} label={`SLO ${req}/20 OK`} detail="p95 145 ms" />
-        <In at={len - 70}><div style={{ marginTop: 26, fontFamily: COND, fontSize: 64, fontWeight: 700, color: PAPER.green, textTransform: "uppercase" }}>Verified healthy</div></In>
+        <In at={a5.at}><div style={{ marginTop: 26, fontFamily: COND, fontSize: 64, fontWeight: 700, color: PAPER.green, textTransform: "uppercase" }}>Verified healthy</div></In>
       </div>
       <Caption cues={cues} />
     </Sheet>
   );
 };
 
-// 8 ---------------------------------------------------------------------------------------------
-export const EvalBars: React.FC<{ grow: number }> = ({ grow }) => {
+// 9 ---------------------------------------------------------------------------------------------
+/** grow: one value for all rows (staggered), or grows: one value per row. */
+export const EvalBars: React.FC<{ grow?: number; grows?: [number, number, number] }> = ({ grow = 1, grows }) => {
   const P = usePal();
   const rows: [string, string, number, number, number, string, string][] = [
     ["rules", "k8s status fields + keywords · no model", 30, 0, 0, "0.00 s", "0"],
@@ -240,6 +328,7 @@ export const EvalBars: React.FC<{ grow: number }> = ({ grow }) => {
     ["plain", "Groq gpt-oss-120b on raw kubectl dumps *", 15, 0, 15, "38.0 s *", "151,967"],
   ];
   const unit = 28;
+  const g = (r: number) => (grows ? grows[r] : Math.min(1, Math.max(0, grow * 1.4 - r * 0.2)));
   return (
     <div>
       <div style={{ display: "flex", fontSize: 20, letterSpacing: 3, color: P.muted, marginBottom: 16 }}>
@@ -247,47 +336,50 @@ export const EvalBars: React.FC<{ grow: number }> = ({ grow }) => {
         <div style={{ width: 170 }}>MEDIAN</div><div>LLM TOKENS</div>
       </div>
       {rows.map(([name, desc, ok, uns, wrong, med, tok], r) => (
-        <div key={name} style={{ display: "flex", alignItems: "center", marginBottom: 34 }}>
+        <div key={name} style={{ display: "flex", alignItems: "center", marginBottom: 34, opacity: 0.25 + 0.75 * Math.min(1, g(r) * 3) }}>
           <div style={{ width: 420 }}>
             <div style={{ fontSize: 40, fontWeight: 700 }}>{name}</div>
             <div style={{ fontSize: 20, color: P.muted }}>{desc}</div>
           </div>
           <div style={{ width: 30 * unit + 60, display: "flex", alignItems: "center" }}>
-            <div style={{ display: "flex", height: 56, width: 30 * unit * Math.min(1, Math.max(0, grow * 1.4 - r * 0.2)), overflow: "hidden" }}>
+            <div style={{ display: "flex", height: 56, width: 30 * unit * g(r), overflow: "hidden" }}>
               <div style={{ flex: `0 0 ${ok * unit}px`, background: P.line, color: P.bg, fontWeight: 700, fontSize: 24, display: "flex", alignItems: "center", paddingLeft: 14 }}>{ok} correct</div>
               {uns > 0 && <div style={{ flex: `0 0 ${uns * unit}px`, background: `repeating-linear-gradient(45deg, ${P.fill2} 0 6px, ${P.line} 6px 8px)` }} />}
               {wrong > 0 && <div style={{ flex: `0 0 ${wrong * unit}px`, background: `repeating-linear-gradient(45deg, ${P.redfill} 0 6px, ${P.red} 6px 9px)`, color: P.red, fontWeight: 700, fontSize: 24, display: "flex", alignItems: "center", paddingLeft: 14 }}><span style={{ background: P.bg, padding: "0 8px" }}>{wrong} confident wrong</span></div>}
             </div>
-            {uns > 0 && <div style={{ fontSize: 24, fontWeight: 700, marginLeft: 16, opacity: grow }}>{uns} unsure</div>}
+            {uns > 0 && <div style={{ fontSize: 24, fontWeight: 700, marginLeft: 16, opacity: g(r) }}>{uns} unsure</div>}
           </div>
-          <div style={{ width: 170, fontSize: 32, fontWeight: 700 }}>{med}</div>
-          <div style={{ fontSize: 32, fontWeight: 700 }}>{tok}</div>
+          <div style={{ width: 170, fontSize: 32, fontWeight: 700, opacity: g(r) }}>{med}</div>
+          <div style={{ fontSize: 32, fontWeight: 700, opacity: g(r) }}>{tok}</div>
         </div>
       ))}
     </div>
   );
 };
-
-export const Results: React.FC = () => {
+export const Results: React.FC<{ cues?: Cue[] }> = ({ cues }) => {
   const f = useCurrentFrame();
+  const n9 = find(cues, "n9", { id: "n9", at: 9, len: 480 });
+  const grows: [number, number, number] = [
+    prog(f, atU(n9, 0.05), atU(n9, 0.16)), prog(f, atU(n9, 0.3), atU(n9, 0.46)), prog(f, atU(n9, 0.74), atU(n9, 0.88)),
+  ];
   return (
     <Sheet pal={PAPER} label="08 · test report" sheet="42 frozen faults · 30 held out, scored once">
       <div style={{ position: "absolute", left: 120, top: 140 }}>
         <In><Big size={88}>Never confidently wrong.</Big></In>
       </div>
-      <div style={{ position: "absolute", left: 120, top: 330 }}><EvalBars grow={prog(f, 10, 60)} /></div>
-      <In at={70} style={{ position: "absolute", left: 120, bottom: 90, right: 120 }}>
-        <div style={{ fontSize: 25, color: PAPER.muted, lineHeight: 1.5 }}>
-          Simple rules already catch all six known fault types. SIE adds the error line, extracted values, runbook citations and an abstain gate, at 0 LLM tokens.
-          <br />* plain input was capped at 5,000 chars per section for Groq's free tier; its time is mostly rate-limit waiting.
+      <div style={{ position: "absolute", left: 120, top: 300 }}><EvalBars grows={grows} /></div>
+      <In at={atU(n9, 0.9)} style={{ position: "absolute", left: 120, top: 690, right: 120 }}>
+        <div style={{ fontSize: 23, color: PAPER.muted, lineHeight: 1.5 }}>
+          * plain input was capped at 5,000 chars per section for Groq's free tier; its time is mostly rate-limit waiting.
         </div>
       </In>
+      <Caption cues={cues ?? []} />
     </Sheet>
   );
 };
 
-// 9 ---------------------------------------------------------------------------------------------
-export const Honest: React.FC = () => {
+// 10 --------------------------------------------------------------------------------------------
+export const Honest: React.FC<{ cues?: Cue[] }> = ({ cues }) => {
   const P = CYAN;
   const rows = [
     ["CALL 1", "the spoken yes was refused as a kubectl write; Devanagari speech wasn't understood", "write rule for typed commands only · Devanagari yes/no + deny · Sarvam Roman output"],
@@ -299,7 +391,7 @@ export const Honest: React.FC = () => {
         <In><Big size={88}>Two real calls. Two real bugs.</Big></In>
         <In at={8}><div style={{ fontSize: 30, color: P.muted, marginTop: 14 }}>Found on live browser calls against the kind cluster, fixed, and replayed as tests.</div></In>
       </div>
-      <div style={{ position: "absolute", left: 120, right: 120, top: 400 }}>
+      <div style={{ position: "absolute", left: 120, right: 120, top: 380 }}>
         {rows.map(([c, bug, fix], i) => (
           <In key={c} at={18 + i * 22} style={{ display: "flex", gap: 26, marginBottom: 30 }}>
             <div style={{ width: 170, fontSize: 32, fontWeight: 700, color: P.line, paddingTop: 16 }}>{c}</div>
@@ -308,12 +400,13 @@ export const Honest: React.FC = () => {
           </In>
         ))}
       </div>
+      <Caption cues={cues ?? []} />
     </Sheet>
   );
 };
 
-// 10 --------------------------------------------------------------------------------------------
-export const End: React.FC = () => {
+// 11 --------------------------------------------------------------------------------------------
+export const End: React.FC<{ cues?: Cue[] }> = ({ cues }) => {
   const f = useCurrentFrame();
   return (
     <Sheet pal={CYAN} label="try it" sheet="MIT license · demo data is synthetic">
@@ -328,9 +421,10 @@ export const End: React.FC = () => {
           ))}
         </In>
       </div>
-      <div style={{ position: "absolute", right: 80, bottom: 120 }}>
-        <IsoCluster w={620} healed={1} traffic={f / 30} />
+      <div style={{ position: "absolute", right: 60, bottom: 190 }}>
+        <IsoCluster w={560} healed={1} traffic={f / 30} />
       </div>
+      <Caption cues={cues ?? []} />
     </Sheet>
   );
 };
