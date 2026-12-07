@@ -96,8 +96,8 @@ export const Title: React.FC<{ cues?: Cue[] }> = ({ cues }) => {
         <In><Big size={170}>OnCall</Big></In>
         <In at={6}><Big size={170} color={CYAN.line}>Voice SRE</Big></In>
         <In at={16}><div style={{ marginTop: 40, fontSize: 34, maxWidth: 820, lineHeight: 1.4 }}>
-          A Hinglish voice agent for the 3 am Kubernetes page. It fixes the cluster only after you say
-          <b> “haan apply kar do”</b>, then proves the fix.
+          A voice agent for the 3 am Kubernetes page. It speaks Hinglish, understands Hindi and English, and fixes the cluster only after you say
+          <b>yes</b>, then proves the fix.
         </div></In>
       </div>
       <div style={{ position: "absolute", right: 70, top: 160 }}>
@@ -231,7 +231,7 @@ export const Stack: React.FC<{ cues: Cue[] }> = ({ cues }) => {
       {hArrow(430, 385, 60, 0.08)}
       {node("PIPECAT", "WebRTC call · voice activity detection", 500, 330, 340, 0.08)}
       {hArrow(850, 385, 60, 0.2)}
-      {node("SARVAM", "Hinglish speech in and out", 920, 330, 340, 0.2)}
+      {node("SARVAM", "speech in and out · Hindi and English", 920, 330, 340, 0.2)}
       {hArrow(1270, 385, 60, 0.4)}
       {node("PLANNER LLM", "Groq gpt-oss-120b or Gemini 3.5 flash-lite", 1340, 330, 460, 0.4)}
       <div style={{ position: "absolute", left: 1568, top: 470, width: 3, height: 96, background: P.line, opacity: show(0.58) }}>
@@ -255,10 +255,10 @@ export const Refuse: React.FC<{ cues: Cue[] }> = ({ cues }) => {
   const t = prog(f, e1.at + 10, stampAt);
   const stamp = prog(f, stampAt, stampAt + 8);
   return (
-    <Sheet pal={CYAN} label="04 · a destructive ask" sheet="G2 · deny rules, Roman + Devanagari">
+    <Sheet pal={CYAN} label="04 · a destructive ask" sheet="G2 · deny rules + SIE safety model">
       <div style={{ position: "absolute", left: 120, top: 150 }}>
         <In at={stampAt}><Big size={96}>Refused out loud.</Big></In>
-        <In at={stampAt + 8}><div style={{ fontSize: 30, color: CYAN.muted, marginTop: 14 }}>The agent has no tool that can delete anything, and the deny rule stops the ask at gate 2.</div></In>
+        <In at={stampAt + 8}><div style={{ fontSize: 30, color: CYAN.muted, marginTop: 14 }}>The agent has no tool that can delete anything, and the request check stops the ask at gate 2.</div></In>
       </div>
       <div style={{ position: "absolute", left: 90, top: 400 }}><Gates w={1740} t={t} stopAt={1} /></div>
       <div style={{ position: "absolute", left: 520, top: 380 }}><Stamp text="REFUSED" p={stamp} /></div>
@@ -278,7 +278,7 @@ export const Consent: React.FC<{ cues: Cue[] }> = ({ cues }) => {
       <div style={{ position: "absolute", left: 120, top: 150, width: 1680 }}>
         <In><Big size={96}>The fix is read aloud first.</Big></In>
         <In at={8}><div style={{ fontSize: 30, color: CYAN.muted, marginTop: 14 }}>
-          apply_fix only accepts the engineer's own words, said after the read-out. A “kar do” said earlier doesn't count.
+          apply_fix only accepts the engineer's own words, said after the read-out. A “go ahead” said earlier doesn't count.
         </div></In>
       </div>
       <div style={{ position: "absolute", left: 90, top: 380 }}><Gates w={1740} t={t} lit={lit} /></div>
