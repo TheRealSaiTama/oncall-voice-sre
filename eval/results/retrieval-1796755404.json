@@ -1,0 +1,435 @@
+{
+ "used_sie": true,
+ "by_lang": {
+  "en": {
+   "n": 12,
+   "keyword": 12,
+   "sie": 12
+  },
+  "hi-roman": {
+   "n": 6,
+   "keyword": 6,
+   "sie": 6
+  },
+  "hi": {
+   "n": 6,
+   "keyword": 1,
+   "sie": 6
+  }
+ },
+ "total": {
+  "n": 24,
+  "keyword": 19,
+  "sie": 24
+ },
+ "rows": [
+  {
+   "lang": "en",
+   "q": "orders pods are OOMKilled, exit code 137, memory limit too low",
+   "expect": [
+    "PM-2026-08",
+    "RB-002"
+   ],
+   "keyword": {
+    "top1": "RB-002",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-002",
+    "score": 0.999,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "a pod keeps getting killed for using too much memory",
+   "expect": [
+    "PM-2026-08",
+    "RB-002"
+   ],
+   "keyword": {
+    "top1": "RB-002",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-002",
+    "score": 0.989,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "readiness probe failing with HTTP 404, pod never becomes ready",
+   "expect": [
+    "RB-003"
+   ],
+   "keyword": {
+    "top1": "RB-003",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-003",
+    "score": 0.998,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "the liveness probe keeps restarting the container",
+   "expect": [
+    "RB-004"
+   ],
+   "keyword": {
+    "top1": "RB-004",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-004",
+    "score": 0.998,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "ImagePullBackOff, cannot pull the container image",
+   "expect": [
+    "PM-2026-09",
+    "RB-005"
+   ],
+   "keyword": {
+    "top1": "RB-005",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-005",
+    "score": 0.993,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "the image tag has a typo and the rollout is stuck",
+   "expect": [
+    "PM-2026-09",
+    "RB-005",
+    "RB-008"
+   ],
+   "keyword": {
+    "top1": "PM-2026-09",
+    "hit": true
+   },
+   "sie": {
+    "top1": "PM-2026-09",
+    "score": 0.999,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "CreateContainerConfigError, a referenced secret is not found",
+   "expect": [
+    "PM-2026-11",
+    "RB-006"
+   ],
+   "keyword": {
+    "top1": "RB-006",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-006",
+    "score": 0.999,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "the app cannot start after a secret was renamed",
+   "expect": [
+    "PM-2026-11",
+    "RB-006"
+   ],
+   "keyword": {
+    "top1": "RB-006",
+    "hit": true
+   },
+   "sie": {
+    "top1": "PM-2026-11",
+    "score": 0.996,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "redis is unreachable and orders logs connection refused",
+   "expect": [
+    "PM-2026-10",
+    "RB-007"
+   ],
+   "keyword": {
+    "top1": "RB-007",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-007",
+    "score": 0.999,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "a dependency was scaled to zero by mistake",
+   "expect": [
+    "PM-2026-10",
+    "RB-007"
+   ],
+   "keyword": {
+    "top1": "PM-2026-10",
+    "hit": true
+   },
+   "sie": {
+    "top1": "PM-2026-10",
+    "score": 0.995,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "container crashes on startup right after a config change",
+   "expect": [
+    "PM-2026-07",
+    "RB-001",
+    "RB-011"
+   ],
+   "keyword": {
+    "top1": "RB-001",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-001",
+    "score": 0.994,
+    "hit": true
+   }
+  },
+  {
+   "lang": "en",
+   "q": "rollout stuck with ProgressDeadlineExceeded",
+   "expect": [
+    "RB-008"
+   ],
+   "keyword": {
+    "top1": "RB-008",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-008",
+    "score": 0.999,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi-roman",
+   "q": "orders pod memory limit cross kar ke OOM ho raha hai",
+   "expect": [
+    "PM-2026-08",
+    "RB-002"
+   ],
+   "keyword": {
+    "top1": "RB-002",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-002",
+    "score": 0.996,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi-roman",
+   "q": "readiness probe 404 de raha hai, pod ready nahi ho raha",
+   "expect": [
+    "RB-003"
+   ],
+   "keyword": {
+    "top1": "RB-003",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-003",
+    "score": 0.996,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi-roman",
+   "q": "image pull nahi ho rahi, tag galat lag raha hai",
+   "expect": [
+    "PM-2026-09",
+    "RB-005"
+   ],
+   "keyword": {
+    "top1": "RB-005",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-005",
+    "score": 0.985,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi-roman",
+   "q": "secret missing hai, container start nahi ho raha",
+   "expect": [
+    "PM-2026-11",
+    "RB-006"
+   ],
+   "keyword": {
+    "top1": "RB-006",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-006",
+    "score": 0.901,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi-roman",
+   "q": "redis down hai, orders connection refused bol raha hai",
+   "expect": [
+    "PM-2026-10",
+    "RB-007"
+   ],
+   "keyword": {
+    "top1": "RB-007",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-007",
+    "score": 0.995,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi-roman",
+   "q": "config change ke baad app startup pe crash kar raha hai",
+   "expect": [
+    "PM-2026-07",
+    "RB-001",
+    "RB-011"
+   ],
+   "keyword": {
+    "top1": "RB-001",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-001",
+    "score": 0.999,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi",
+   "q": "ऑर्डर्स पॉड मेमोरी लिमिट पार करके OOM हो रहा है",
+   "expect": [
+    "PM-2026-08",
+    "RB-002"
+   ],
+   "keyword": {
+    "top1": "PM-2026-07",
+    "hit": false
+   },
+   "sie": {
+    "top1": "PM-2026-08",
+    "score": 0.998,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi",
+   "q": "रेडीनेस प्रोब 404 दे रहा है, पॉड तैयार नहीं हो रहा",
+   "expect": [
+    "RB-003"
+   ],
+   "keyword": {
+    "top1": "RB-003",
+    "hit": true
+   },
+   "sie": {
+    "top1": "RB-003",
+    "score": 0.992,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi",
+   "q": "इमेज पुल नहीं हो रही, टैग गलत है",
+   "expect": [
+    "PM-2026-09",
+    "RB-005"
+   ],
+   "keyword": {
+    "top1": "PM-2026-07",
+    "hit": false
+   },
+   "sie": {
+    "top1": "PM-2026-09",
+    "score": 0.979,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi",
+   "q": "सीक्रेट नहीं मिल रहा, कंटेनर स्टार्ट नहीं हो रहा",
+   "expect": [
+    "PM-2026-11",
+    "RB-006"
+   ],
+   "keyword": {
+    "top1": "PM-2026-07",
+    "hit": false
+   },
+   "sie": {
+    "top1": "RB-006",
+    "score": 0.679,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi",
+   "q": "रेडिस डाउन है, ऑर्डर्स कनेक्शन रिफ्यूज्ड कह रहा है",
+   "expect": [
+    "PM-2026-10",
+    "RB-007"
+   ],
+   "keyword": {
+    "top1": "PM-2026-07",
+    "hit": false
+   },
+   "sie": {
+    "top1": "RB-007",
+    "score": 0.994,
+    "hit": true
+   }
+  },
+  {
+   "lang": "hi",
+   "q": "कॉन्फ़िग बदलने के बाद ऐप स्टार्टअप पर क्रैश हो रहा है",
+   "expect": [
+    "PM-2026-07",
+    "RB-001",
+    "RB-011"
+   ],
+   "keyword": {
+    "top1": "PM-2026-07",
+    "hit": false
+   },
+   "sie": {
+    "top1": "RB-001",
+    "score": 0.998,
+    "hit": true
+   }
+  }
+ ],
+ "t": 1796755404.3826718
+}

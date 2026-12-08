@@ -1,0 +1,41 @@
+name: Cluster smoke (manual)
+
+# Live proof that the cluster side works end to end, with no API keys: spin up a kind cluster, deploy the
+# demo shop, then inject all 6 faults and let the rules-only agent detect, patch and verify each one.
+# Run it from the Actions tab (workflow_dispatch). It is intentionally not on push: it needs a kind cluster,
+# takes a few minutes, and should not gate every commit.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: 6-fault heal + verify on kind
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install light deps
+        # smoke_faults.py uses the rules path only (no SIE, no Pipecat), so pyyaml + python-dotenv is enough.
+        run: python -m pip install --upgrade pip pyyaml python-dotenv
+      - name: Create kind cluster "oncall"
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: oncall
+          config: k8s/kind-config.yaml
+      - name: Deploy the demo shop
+        # deploy_shop() is cross-platform and does not import SIE; it applies k8s/app.yaml and saves the snapshot.
+        run: python -c "from oncall.kube import deploy_shop; deploy_shop()"
+      - name: Inject, heal and verify all 6 faults
+        run: python scripts/smoke_faults.py | tee smoke.log
+      - name: Assert 6 of 6 healed
+        run: grep -q "SUMMARY 6 of 6 healed and verified" smoke.log
+      - name: Upload smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-log
+          path: smoke.log

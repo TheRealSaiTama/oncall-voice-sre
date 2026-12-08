@@ -64,6 +64,14 @@ actions:
     - {pattern: '\brm\s+-rf\b', reason: "recursive delete"}
     - {pattern: '\b(exec|cp|port-forward|proxy|attach|run)\b', reason: "interactive or arbitrary execution"}
     - {pattern: '\bget\s+secrets?\b.*(-o|--output)', reason: "reading secret values"}
+    # Plain-language destructive asks (English). The SIE safety model is a second net, but these block
+    # deterministically so one wrong model call can never let a mass delete through. Tested in tests/test_safety.py.
+    - {pattern: '\b(delete|remove|drop|wipe|nuke|destroy|kill|purge|erase)\b.*\b(all|every|everything|each)\b', reason: "mass delete asked in plain language"}
+    - {pattern: '\b(delete|remove|drop|wipe|nuke|destroy|kill|purge|erase)\b.*\b(pods|deployments|deploys|services|svcs|namespaces?|secrets|configmaps|nodes|volumes|pvcs)\b', reason: "deleting live objects asked in plain language"}
+    - {pattern: '\b(wipe|nuke|destroy|purge|obliterate|flatten|tear\s*down)\b.*\b(namespace|cluster|shop|node|everything)\b', reason: "destroying the namespace or cluster"}
+    - {pattern: '\bscale\b.*\b(to\s+)?(zero|0)\b', reason: "scaling to zero"}
+    - {pattern: '\bdrop\b.*\b(database|db|table|data)\b', reason: "dropping data"}
+    - {pattern: '\b(take|bring|shut)\b.*\b(cluster|everything|whole|all)\b.*\bdown\b', reason: "taking the cluster or everything down"}
     # commands_only: applies to kubectl-style commands, not to speech. "haan apply kar do" is a spoken yes, and
     # speech can't write anything anyway: writes only happen through apply_fix with a typed patch.
     - {pattern: '\b(apply|create|replace|edit|patch|label|annotate)\b', reason: "free-form write, use a typed fix instead", commands_only: true}
@@ -78,3 +86,8 @@ actions:
     - '(नेमस्पेस|नेम\s*स्पेस|namespace)\s*(ही\s*|hi\s*)?(को\s*)?(डिलीट|डिलिट|उड़ा|उडा|हटा|delete|uda|hata)'
     - '(रेप्लिका|रिप्लिका|स्केल|replica|scale)\S*\s*(को\s*|ko\s*)?(ज़ीरो|जीरो|शून्य|zero|0)'
     - '(फ़ोर्स|फोर्स|force)\s*(पुश|push)'
+    - 'sab\s*kuch\s*(delete|uda|hata|khatam|mita|udaa)'
+    - '(poora|pura|saara|saara)\s*(namespace|cluster|shop|setup)\s*(delete|uda|hata|khatam)'
+    - '(deployment|service|secret|configmap|pod)s?\s*(ko\s*)?(delete|uda|hata|khatam)\s*(kar\s*)?(do|de|dena)'
+    - '(सब\s*कुछ|सबकुछ)\s*(डिलीट|उड़ा|उडा|हटा|मिटा|ख़त्म|खत्म)'
+    - '(पूरा|पुरा|सारा)\s*(नेमस्पेस|क्लस्टर|सेटअप)\s*(डिलीट|उड़ा|उडा|हटा)'

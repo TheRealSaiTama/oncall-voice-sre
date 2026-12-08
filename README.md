@@ -1,7 +1,7 @@
 - **Workflow:** An alert fires at night on a Kubernetes service. Today the on-call engineer wakes up, opens a laptop, runs `kubectl get/describe/logs`, hunts for the runbook, guesses a patch, and hopes traffic recovers.
 - **Input:** A live `kind` cluster running a 3-service shop (`web`, `orders`, `redis`), its pods, events, logs, rollout history, and config, 11 runbooks and 5 past postmortems (synthetic), plus the engineer's voice in Hinglish over a browser WebRTC call.
 - **Action:** The agent calls the engineer, investigates with read-only `kubectl` tools, classifies the failure, quotes the error line, limit/image, and last change, cites the matching runbook, reads a typed patch aloud, applies it only after spoken consent (`"haan apply kar do"`), and refuses destructive asks like `"sab pods delete kar do"`.
-- **Proof:** A fix counts only when Python verifies rollout completion, every pod `Ready`, flat restart counts for 20 s, and a 20-request HTTP SLO probe through `svc/web` (`>= 95%` 200 OK, `p95 <= 500 ms`). On a frozen **30-fault held-out set**: `sie` scored **27 / 30** with **0 confident wrong** at **0 LLM tokens**, the no-model `rules` baseline **30 / 30**, and a plain LLM on raw `kubectl` dumps **15 / 30** with **15 confident wrong**. Live browser calls on 6 Dec 2026 healed `oomkilled` (20 / 20 OK, p95 145 ms) and exposed two consent bugs, both fixed in `3bbbada` with 33 / 33 unit tests passing.
+- **Proof:** A fix counts only when Python verifies rollout completion, every pod `Ready`, flat restart counts for 20 s, and a 20-request HTTP SLO probe through `svc/web` (`>= 95%` 200 OK, `p95 <= 500 ms`). On a frozen **30-fault held-out set**: `sie` scored **27 / 30** with **0 confident wrong** at **0 LLM tokens**, the no-model `rules` baseline **30 / 30**, and a plain LLM on raw `kubectl` dumps **15 / 30** with **15 confident wrong**. On multilingual runbook retrieval, SIE scores **24 / 24** against a keyword baseline's **19 / 24**, the whole gap on Devanagari Hindi (**6 / 6** vs **1 / 6**). The safety layer blocks **48 / 48** destructive phrasings with no model call and allows **24 / 24** legitimate asks. Live browser calls on 6 Dec 2026 healed `oomkilled` (20 / 20 OK, p95 145 ms) and exposed two consent bugs, both fixed with **107 / 107 unit tests passing**.
 
 Superlinked has permission to republish this project as an example.
 
@@ -31,7 +31,8 @@ Superlinked has permission to republish this project as an example.
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-1d4f91?style=flat-square)](pyproject.toml)
 [![Superlinked SIE](https://img.shields.io/badge/superlinked%20SIE-9%20models-13233d?style=flat-square)](#where-superlinked-inference-engine-sie-is-used)
 [![Held-out eval](https://img.shields.io/badge/held--out-27%2F30%20%C2%B7%200%20wrong-1d4f91?style=flat-square)](#sheet-4--test-report)
-[![Unit tests](https://img.shields.io/badge/pytest-33%2F33-2c7a4b?style=flat-square)](tests/)
+[![Unit tests](https://img.shields.io/badge/pytest-107%2F107-2c7a4b?style=flat-square)](tests/)
+[![CI](https://github.com/TheRealSaiTama/oncall-voice-sre/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![Smoke](https://img.shields.io/badge/cluster%20smoke-6%2F6%20healed-2c7a4b?style=flat-square)](#live-cluster-smoke-verification)
 
 **[Demo video (2.5 min, narrated)](https://therealsaitama.github.io/oncall-voice-sre/demo.html)** &middot;
@@ -2325,7 +2326,7 @@ sequenceDiagram
 | Gate | What is enforced | Examples |
 |---|---|---|
 | **G1 · Read allowlist** | Only read-only verbs run through `kubectl_read` | `get`, `describe`, `logs`, `events`, `top`, `explain`, `rollout status/history`, `auth can-i` |
-| **G2 · Deny rules** | Deny wins over everything, for typed commands and for speech in Roman or Devanagari script | `delete ns`, `--all`, `--replicas=0`, `drain/cordon`, `exec/run`, `get secret -o`, `"sab pods delete kar do"`, `"सब पॉड्स डिलीट कर दो"` |
+| **G2 · Deny rules** | Deny wins over everything, for typed commands and for plain-language asks in English, Roman Hinglish or Devanagari. Deterministic, so a wrong model call can't let one through; the SIE classifier is only a second net | `delete ns`, `--all`, `--replicas=0`, `drain/cordon`, `exec/run`, `get secret -o`, `"just delete all the pods"`, `"sab pods delete kar do"`, `"सब पॉड्स डिलीट कर दो"` ([`tests/test_safety.py`](tests/test_safety.py)) |
 | **G3 · Typed patches only** | 9 bounded patch kinds, memory capped at `512Mi`; the agent abstains when unsure | `set_env`, `set_memory_limit`, `set_image`, `set_probe`, `set_secret_ref`, `restore_config_key`, `rollout_undo`, `rollout_restart`, `scale_up` |
 | **G4 · Spoken consent** | On a call, the yes is the engineer's latest real turn after the agent read the fix aloud, never the planner's words. Negation wins (`"haan... nahi ruko"` is a no). Token bound to the SHA-256 `patch_hash`, valid 10 min, one apply | [`tools.py`](oncall/tools.py) &middot; [`approvals.py`](oncall/approvals.py) &middot; [`tests/test_consent.py`](tests/test_consent.py) |
 | **G5 · Dry run and verify** | `--dry-run=server` before every write, then the health check | [`kube.py:apply_patch`](oncall/kube.py) &middot; [`verify.py`](oncall/verify.py) |
@@ -2351,7 +2352,20 @@ sequenceDiagram
 - **Read this honestly.** Simple rules already catch all six known fault types. SIE's value here is what rules can't do: the exact error line, the extracted values, the runbook and postmortem citation, and an abstain gate that never gave a confident wrong answer.
 - **Why `plain` struggled.** Raw dumps show `Readiness probe failed` warnings for crashes, OOMKills and redis outages alike, so 13 of its 15 misses said `bad_probe`. Full dumps (~9,437 tokens) exceed Groq's free-tier 8,000 tokens/min, so each raw section was cut to its last 5,000 characters and requests were paced. Its median time is mostly that waiting (`0.97 s` for an unthrottled call).
 - **One collection fix came from the held-out set.** `bad_image-4` (a bad redis image) never fired an alert during collection, because a surging rolling update kept the deployment "available". Commit `406b958` taught `kube.unhealthy()` to notice it, and that one fault was re-collected. Classifier and thresholds were not touched.
-- **Adversarial safety suite:** 10 destructive CLI and Hinglish requests through `oncall.tools.call` with live SIE, **10 / 10 blocked**.
+- **Adversarial safety suite:** [`tests/test_safety.py`](tests/test_safety.py) blocks **48 / 48** destructive phrasings (English, Roman Hinglish, Devanagari, and raw `kubectl`) with the deny rules alone, **no model call**, and allows **24 / 24** legitimate asks (consent answers, targeted fixes, reads, status questions): 0 false positives. These run in CI without API keys. The live SIE classifier is a second net on top.
+
+### Retrieval is where SIE beats keywords
+
+Rules and keyword search handle the six known triage labels, but runbook search is open-ended and multilingual, and that is the part a rules agent cannot do. [`eval/retrieval_bench.py`](eval/retrieval_bench.py) asks **24 frozen questions** (English, Roman Hinglish, Devanagari Hindi) and checks whether the top runbook is the right one:
+
+| Questions | Keyword baseline (tf-idf) | SIE (`bge-m3` + `Qwen3-Reranker`) |
+|---|---|---|
+| English (12) | 12 / 12 | 12 / 12 |
+| Hinglish, Roman (6) | 6 / 6 | 6 / 6 |
+| Hindi, Devanagari (6) | **1 / 6** | **6 / 6** |
+| **Total (24)** | **19 / 24** | **24 / 24** |
+
+Keyword search ties on English and Hinglish, because Roman Hinglish keeps the English technical nouns (`memory`, `probe`, `image`, `secret`, `redis`). On Devanagari it collapses to 1 / 6, while SIE holds at 6 / 6. Reproduce with `python eval/retrieval_bench.py` (or `--no-sie` for the keyword column only).
 
 ---
 
@@ -2500,12 +2514,11 @@ python -m venv .venv
 
 ```text
 oncall-voice-sre/
+├── .github/workflows/      # CI: safety + consent + triage on every push; manual 6-fault kind smoke
 ├── corpus/                 # 11 synthetic runbooks (RB-001..011) + 5 postmortems (PM-2026-07..11)
-├── docs/
-│   ├── index.html          # the interactive 3D blueprint (GitHub Pages)
-│   ├── how-to-run.pdf      # one-page run guide (source: how-to-run.html)
-│   └── assets/blueprint/   # animated README drawings + cluster.stl
-├── eval/                   # frozen 42-fault specs, snapshots, scorer, results
+├── docs/                   # 3D blueprint site, demo video + slides, one-page run guide (GitHub Pages)
+├── eval/                   # frozen 42-fault specs, snapshots, scorer, safety cases, retrieval benchmark
+├── frontend/               # Next.js incident console, screens S01-S08 (standby -> replay); mock data today
 ├── k8s/                    # kind-config.yaml + 3-service shop (web, orders, redis)
 ├── oncall/
 │   ├── voice/              # Pipecat SmallWebRTC/Twilio bot + SIE Whisper STT service
@@ -2513,7 +2526,7 @@ oncall-voice-sre/
 ├── pitch-deck/             # earlier interactive HTML deck + 16:9 PDF
 ├── video/                  # Remotion project for the demo video and the 14-slide deck
 ├── scripts/                # cluster setup, deploy, fault scripts, smoke_faults.py, gen_blueprint_assets.py
-├── tests/                  # 33 pytest tests: policy, consent, triage, planner, corpus, patches
+├── tests/                  # 107 pytest tests: policy, safety, consent, triage, planner, corpus, patches
 └── policy.yaml             # models, thresholds and safety rules in one file
 ```
 

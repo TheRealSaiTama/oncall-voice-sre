@@ -1,0 +1,31 @@
+{
+  "note": "Frozen runbook-retrieval queries. Each lists the corpus ids that correctly answer it (the runbook and/or its postmortem). A hit = top-1 result id is in `expect`. English, Roman Hinglish and Devanagari Hindi, to show SIE's multilingual retrieval against a keyword baseline. Corpus is English only, so keyword search should collapse on the Hindi and Hinglish queries while SIE (bge-m3 + Qwen3-Reranker) should hold up.",
+  "queries": [
+    {"lang": "en", "q": "orders pods are OOMKilled, exit code 137, memory limit too low", "expect": ["RB-002", "PM-2026-08"]},
+    {"lang": "en", "q": "a pod keeps getting killed for using too much memory", "expect": ["RB-002", "PM-2026-08"]},
+    {"lang": "en", "q": "readiness probe failing with HTTP 404, pod never becomes ready", "expect": ["RB-003"]},
+    {"lang": "en", "q": "the liveness probe keeps restarting the container", "expect": ["RB-004"]},
+    {"lang": "en", "q": "ImagePullBackOff, cannot pull the container image", "expect": ["RB-005", "PM-2026-09"]},
+    {"lang": "en", "q": "the image tag has a typo and the rollout is stuck", "expect": ["RB-005", "RB-008", "PM-2026-09"]},
+    {"lang": "en", "q": "CreateContainerConfigError, a referenced secret is not found", "expect": ["RB-006", "PM-2026-11"]},
+    {"lang": "en", "q": "the app cannot start after a secret was renamed", "expect": ["RB-006", "PM-2026-11"]},
+    {"lang": "en", "q": "redis is unreachable and orders logs connection refused", "expect": ["RB-007", "PM-2026-10"]},
+    {"lang": "en", "q": "a dependency was scaled to zero by mistake", "expect": ["RB-007", "PM-2026-10"]},
+    {"lang": "en", "q": "container crashes on startup right after a config change", "expect": ["RB-001", "PM-2026-07", "RB-011"]},
+    {"lang": "en", "q": "rollout stuck with ProgressDeadlineExceeded", "expect": ["RB-008"]},
+
+    {"lang": "hi-roman", "q": "orders pod memory limit cross kar ke OOM ho raha hai", "expect": ["RB-002", "PM-2026-08"]},
+    {"lang": "hi-roman", "q": "readiness probe 404 de raha hai, pod ready nahi ho raha", "expect": ["RB-003"]},
+    {"lang": "hi-roman", "q": "image pull nahi ho rahi, tag galat lag raha hai", "expect": ["RB-005", "PM-2026-09"]},
+    {"lang": "hi-roman", "q": "secret missing hai, container start nahi ho raha", "expect": ["RB-006", "PM-2026-11"]},
+    {"lang": "hi-roman", "q": "redis down hai, orders connection refused bol raha hai", "expect": ["RB-007", "PM-2026-10"]},
+    {"lang": "hi-roman", "q": "config change ke baad app startup pe crash kar raha hai", "expect": ["RB-001", "PM-2026-07", "RB-011"]},
+
+    {"lang": "hi", "q": "ऑर्डर्स पॉड मेमोरी लिमिट पार करके OOM हो रहा है", "expect": ["RB-002", "PM-2026-08"]},
+    {"lang": "hi", "q": "रेडीनेस प्रोब 404 दे रहा है, पॉड तैयार नहीं हो रहा", "expect": ["RB-003"]},
+    {"lang": "hi", "q": "इमेज पुल नहीं हो रही, टैग गलत है", "expect": ["RB-005", "PM-2026-09"]},
+    {"lang": "hi", "q": "सीक्रेट नहीं मिल रहा, कंटेनर स्टार्ट नहीं हो रहा", "expect": ["RB-006", "PM-2026-11"]},
+    {"lang": "hi", "q": "रेडिस डाउन है, ऑर्डर्स कनेक्शन रिफ्यूज्ड कह रहा है", "expect": ["RB-007", "PM-2026-10"]},
+    {"lang": "hi", "q": "कॉन्फ़िग बदलने के बाद ऐप स्टार्टअप पर क्रैश हो रहा है", "expect": ["RB-001", "PM-2026-07", "RB-011"]}
+  ]
+}
