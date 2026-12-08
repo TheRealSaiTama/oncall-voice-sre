@@ -29,4 +29,4 @@ jobs:
       - name: Run safety, consent and triage tests
         # python -m pytest puts the repo root on sys.path so `oncall` and `eval` import without installing the
         # heavy pipecat/sie-sdk stack. These four files have no such imports.
-        run: python -m pytest tests/test_policy.py tests/test_safety.py tests/test_consent.py tests/test_triage.py -q
+        run: python -m pytest tests/test_policy.py tests/test_safety.py tests/test_consent.py tests/test_triage.py tests/test_eval_repro.py -q
