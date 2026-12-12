@@ -37,7 +37,7 @@ test("matches the approved S08 replay hierarchy, recorded runs, preview, and wor
   ).toBeTruthy();
   expect(
     screen.getByText(
-      "Plays the recorded events through the same console screens (S03 to S06). Every screen shows the purple REPLAY badge.",
+      "Plays the recorded events through the same console screens (S03 to S06). Every screen shows the REPLAY badge.",
     ),
   ).toBeTruthy();
   expect(

@@ -98,7 +98,7 @@ const s08PresentationState = {
     runsSourceSuffix: "Nothing here is generated.",
     title: "oomkilled · 5 Dec 2026 20:22:20",
     description:
-      "Plays the recorded events through the same console screens (S03 to S06). Every screen shows the purple REPLAY badge.",
+      "Plays the recorded events through the same console screens (S03 to S06). Every screen shows the REPLAY badge.",
     speedControls: [
       { label: "0.5×", speed: 0.5, isSelected: false },
       { label: "1×", speed: 1, isSelected: true },
