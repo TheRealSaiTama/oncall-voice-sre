@@ -147,6 +147,11 @@
         "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
         "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
         "timestamp": 1797080167289
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797080537592
       }
     ],
     "4.1 Create `oncall/console/events.py` with `EventLog` (line-number ids, partial-line safe tailing, skipped-line counter)": [
@@ -154,6 +159,16 @@
         "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
         "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
         "timestamp": 1797079007408
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797080600243
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797080759475
       }
     ],
     "4.3 Create `oncall/console/reducer.py` with `reduce(events, now)` and `open_incident(views)`, using the stage table in the design": [
@@ -161,6 +176,16 @@
         "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
         "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
         "timestamp": 1797079007471
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797080787533
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797081200900
       }
     ],
     "5.1 Create `oncall/console/snapshot.py`: services with health, keys as SET/MISSING, doctor models, newest eval per mode, up to 10 recent incidents, and `cluster_ok: false` with empty services when kubectl fails": [
@@ -168,6 +193,16 @@
         "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
         "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
         "timestamp": 1797079007531
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797081239562
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797081602918
       }
     ],
     "6.1 Create `oncall/console_api.py` (`python -m oncall.console_api`): `ThreadingHTTPServer` on `127.0.0.1:8770`, the GET routes from the design, a JSON error for every other method or path, the CORS allowlist, and a `redact()` pass on every response": [
@@ -175,6 +210,16 @@
         "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
         "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
         "timestamp": 1797079007599
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797081641350
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797082188313
       }
     ],
     "6.2 Add the SSE hub on `GET /api/events`: `Last-Event-ID` and `?since=` resume, the open incident's events on a fresh connect, a keep-alive after 15 s idle, and a 200 ms tail poll": [
@@ -182,6 +227,16 @@
         "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
         "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
         "timestamp": 1797079007666
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797082216099
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797082840586
       }
     ],
     "6.3 Add the chaos routes, gated by `ONCALL_CONSOLE_CHAOS=1`, refusing during an open incident and for unknown faults or services, audited with actor `console`": [
@@ -189,6 +244,16 @@
         "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
         "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
         "timestamp": 1797079007731
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797082852834
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797083320203
       }
     ],
     "7. Checkpoint: API": [
@@ -238,6 +303,27 @@
         "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
         "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
         "timestamp": 1797080143266
+      }
+    ],
+    "4. Build the event log reader and the incident reducer": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797081201848
+      }
+    ],
+    "5. Build the snapshot": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797081604108
+      }
+    ],
+    "6. Build the HTTP server": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797083320747
       }
     ]
   }

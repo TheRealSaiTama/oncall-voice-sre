@@ -9,6 +9,8 @@ def _isolated_logs(tmp_path, monkeypatch):
     monkeypatch.setattr(approvals, "QUEUE", tmp_path / "approvals.jsonl")
     from oncall import cli
     monkeypatch.setattr(cli, "DOCTOR_FILE", tmp_path / "doctor.json")
+    from oncall.console import snapshot
+    monkeypatch.setattr(snapshot, "DOCTOR_FILE", tmp_path / "doctor.json")   # reads what cli doctor writes
     incident._reset()            # an incident opened by one test must not tag the next test's records
     yield
     incident._reset()

@@ -48,16 +48,16 @@ Build bottom-up: incident identity and new events in the agent first, then the p
   - [x] 2.10 Make `oncall.cli doctor` write its result to `runs/doctor.json`
     - _Requirements: 1.3_
 
-- [-] 3. Checkpoint: backend events
+- [x] 3. Checkpoint: backend events
   - Run `pytest -v` and make sure every existing and new test passes; ask the user if questions arise.
 
-- [ ] 4. Build the event log reader and the incident reducer
-  - [~] 4.1 Create `oncall/console/events.py` with `EventLog` (line-number ids, partial-line safe tailing, skipped-line counter)
+- [x] 4. Build the event log reader and the incident reducer
+  - [x] 4.1 Create `oncall/console/events.py` with `EventLog` (line-number ids, partial-line safe tailing, skipped-line counter)
     - _Requirements: 3.2, 3.3, 3.5_
   - [ ]* 4.2 Write property test for event ids and resume
     - **Property 8: Event ids increase and resume is exact**
     - **Validates: Requirements 3.2, 3.3**
-  - [~] 4.3 Create `oncall/console/reducer.py` with `reduce(events, now)` and `open_incident(views)`, using the stage table in the design
+  - [x] 4.3 Create `oncall/console/reducer.py` with `reduce(events, now)` and `open_incident(views)`, using the stage table in the design
     - _Requirements: 2.3, 2.5, 5.3, 5.4, 7.6, 8.2, 9.4, 9.5, 9.6_
   - [ ]* 4.4 Write property tests for the reducer
     - **Property 6: Stages stay inside the console vocabulary**
@@ -68,8 +68,8 @@ Build bottom-up: incident identity and new events in the agent first, then the p
     - **Property 18: Recovered requires a matching earlier apply**
     - **Validates: Requirements 2.3, 2.5, 5.3, 5.4, 8.1, 8.2, 9.4, 9.5, 9.6, 11.2**
 
-- [ ] 5. Build the snapshot
-  - [~] 5.1 Create `oncall/console/snapshot.py`: services with health, keys as SET/MISSING, doctor models, newest eval per mode, up to 10 recent incidents, and `cluster_ok: false` with empty services when kubectl fails
+- [x] 5. Build the snapshot
+  - [x] 5.1 Create `oncall/console/snapshot.py`: services with health, keys as SET/MISSING, doctor models, newest eval per mode, up to 10 recent incidents, and `cluster_ok: false` with empty services when kubectl fails
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
   - [ ]* 5.2 Write property tests for the snapshot
     - **Property 1: Snapshot never leaks key values**
@@ -78,12 +78,12 @@ Build bottom-up: incident identity and new events in the agent first, then the p
     - **Property 4: Recent incidents are bounded and ordered**
     - **Validates: Requirements 1.1, 1.2, 1.4, 1.5, 11.1, 12.4**
 
-- [ ] 6. Build the HTTP server
-  - [~] 6.1 Create `oncall/console_api.py` (`python -m oncall.console_api`): `ThreadingHTTPServer` on `127.0.0.1:8770`, the GET routes from the design, a JSON error for every other method or path, the CORS allowlist, and a `redact()` pass on every response
+- [x] 6. Build the HTTP server
+  - [x] 6.1 Create `oncall/console_api.py` (`python -m oncall.console_api`): `ThreadingHTTPServer` on `127.0.0.1:8770`, the GET routes from the design, a JSON error for every other method or path, the CORS allowlist, and a `redact()` pass on every response
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 12.1, 12.2, 12.3, 12.4, 12.5_
-  - [~] 6.2 Add the SSE hub on `GET /api/events`: `Last-Event-ID` and `?since=` resume, the open incident's events on a fresh connect, a keep-alive after 15 s idle, and a 200 ms tail poll
+  - [x] 6.2 Add the SSE hub on `GET /api/events`: `Last-Event-ID` and `?since=` resume, the open incident's events on a fresh connect, a keep-alive after 15 s idle, and a 200 ms tail poll
     - _Requirements: 3.1, 3.3, 3.4, 3.6_
-  - [~] 6.3 Add the chaos routes, gated by `ONCALL_CONSOLE_CHAOS=1`, refusing during an open incident and for unknown faults or services, audited with actor `console`
+  - [ ] 6.3 Add the chaos routes, gated by `ONCALL_CONSOLE_CHAOS=1`, refusing during an open incident and for unknown faults or services, audited with actor `console`
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6_
   - [ ]* 6.4 Write property tests for the HTTP layer
     - **Property 19: Chaos routes are gated**
@@ -93,23 +93,23 @@ Build bottom-up: incident identity and new events in the agent first, then the p
   - [ ]* 6.5 Write example tests: delivery within 1 s on a temp log, keep-alive with a fake clock, a route table with no approve or apply routes, default bind on loopback, and replay with kubectl and SIE patched to raise
     - _Requirements: 3.1, 3.6, 11.3, 12.1, 12.2_
 
-- [~] 7. Checkpoint: API
+- [ ] 7. Checkpoint: API
   - Run `pytest -v`, start `python -m oncall.console_api`, and `curl` `/api/snapshot` and `/api/events`; ask the user if questions arise.
 
 - [ ] 8. Add the frontend live provider
-  - [~] 8.1 Create `frontend/src/lib/live/console-api.ts` (typed client and `EventSource` wrapper with 1 s to 10 s backoff) and `reduce.ts` (TypeScript port of the stage rules)
+  - [ ] 8.1 Create `frontend/src/lib/live/console-api.ts` (typed client and `EventSource` wrapper with 1 s to 10 s backoff) and `reduce.ts` (TypeScript port of the stage rules)
     - _Requirements: 13.1, 13.3_
-  - [~] 8.2 Create `frontend/src/lib/live/mappers.ts` that builds the existing S01 to S04 presentation states from the snapshot and incident view, using model labels from the data
+  - [ ] 8.2 Create `frontend/src/lib/live/mappers.ts` that builds the existing S01 to S04 presentation states from the snapshot and incident view, using model labels from the data
     - _Requirements: 5.4, 13.2_
   - [ ]* 8.3 Write property test for the mappers with fast-check
     - **Property 22: Live mappers produce renderable presentation states**
     - **Validates: Requirements 13.2**
-  - [~] 8.4 Create `frontend/src/lib/live/live-provider.tsx` and switch `page.tsx` to it: live mode when `NEXT_PUBLIC_CONSOLE_API_URL` is set, an offline banner when unreachable, and the local providers otherwise
+  - [ ] 8.4 Create `frontend/src/lib/live/live-provider.tsx` and switch `page.tsx` to it: live mode when `NEXT_PUBLIC_CONSOLE_API_URL` is set, an offline banner when unreachable, and the local providers otherwise
     - _Requirements: 13.1, 13.3, 13.4, 13.5_
   - [ ]* 8.5 Write component tests for live versus local mode and the offline banner
     - _Requirements: 13.1, 13.4, 13.5_
 
-- [~] 9. Final checkpoint: end to end
+- [ ] 9. Final checkpoint: end to end
   - Run every backend and frontend test. Then inject `oomkilled`, make one voice call with the console open in live mode, and check that the console moves through every stage to recovered, with the audit log as the oracle; ask the user if questions arise.
 
 ## Notes
