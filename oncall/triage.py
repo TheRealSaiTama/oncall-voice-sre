@@ -8,6 +8,7 @@ otherwise the agent says it is unsure."""
 from __future__ import annotations
 
 import re, time, uuid
+from contextlib import contextmanager
 from dataclasses import dataclass, field, asdict
 from typing import Any
 
@@ -205,18 +206,43 @@ def rules_guess(ev: dict) -> str | None:
     return None
 
 
+@contextmanager
+def _step(name: str):
+    """Write investigation_step started/finished around one step, so the console can show progress."""
+    audit.write("agent", "investigation_step", step=name, phase="started")
+    t = time.time()
+    ok = False
+    try:
+        yield
+        ok = True
+    finally:
+        extra = {} if ok else {"error": True}
+        audit.write("agent", "investigation_step", step=name, phase="finished",
+                    duration_s=round(max(0.0, time.time() - t), 3), **extra)
+
+
+def _decide_model(sie) -> str | None:
+    """The classifier model that actually answered: the last successful 'decide' call in the SIE client log."""
+    for c in reversed(getattr(sie, "log", None) or []):
+        if c.get("task") == "decide" and c.get("ok"):
+            return c.get("model")
+    return (policy().get("models", {}).get("decide") or {}).get("primary")
+
+
 def investigate(sie, dep: str | None = None) -> Diagnosis:
     t0 = time.time()
     dep = dep or pick_target()
     if not dep:
         raise RuntimeError("nothing unhealthy right now")
-    ev = collect(dep)
+    with _step("collect"):
+        ev = collect(dep)
     text = evidence_text(ev)
     th = policy()["thresholds"]
     labels = policy()["failure_types"]
 
     t1 = time.time()
-    ranked = sie.classify(text, labels, task="decide", instruction="What is the root cause of this Kubernetes incident?")
+    with _step("classify"):
+        ranked = sie.classify(text, labels, task="decide", instruction="What is the root cause of this Kubernetes incident?")
     top, score = ranked[0]
     second = ranked[1][1] if len(ranked) > 1 else 0.0
     guess = rules_guess(ev)
@@ -232,15 +258,19 @@ def investigate(sie, dep: str | None = None) -> Diagnosis:
     # which line explains it: rerank candidate lines against the failure description
     cands = [l for l in (ev["logs"].splitlines() + ev["events"]) if LINE_HINT.search(l)][-25:]
     error_line = None
-    if cands:
-        rr = sie.rerank(labels.get(top, top), {str(i): c for i, c in enumerate(cands)},
-                        instruction="Find the log or event line that shows this failure")
-        error_line = cands[int(max(rr, key=rr.get))].strip()[:300]
-    ents = sie.entities(error_line, ["config key", "config value", "memory size", "container image", "secret name",
-                                     "host and port", "http path", "exit code"]) if error_line else []
+    with _step("error_line"):
+        if cands:
+            rr = sie.rerank(labels.get(top, top), {str(i): c for i, c in enumerate(cands)},
+                            instruction="Find the log or event line that shows this failure")
+            error_line = cands[int(max(rr, key=rr.get))].strip()[:300]
+    with _step("entities"):
+        ents = sie.entities(error_line, ["config key", "config value", "memory size", "container image", "secret name",
+                                         "host and port", "http path", "exit code"]) if error_line else []
 
-    cites = corpus.search(sie, f"{top}: {error_line or ''}")
-    patch = None if unsure_reason else patches.propose(dep, top, ev["change"], ev["facts"])
+    with _step("cite"):
+        cites = corpus.search(sie, f"{top}: {error_line or ''}")
+    with _step("propose"):
+        patch = None if unsure_reason else patches.propose(dep, top, ev["change"], ev["facts"])
     if not unsure_reason and patch is None:
         unsure_reason = "I know the failure type but found no small safe fix"
 
@@ -250,6 +280,10 @@ def investigate(sie, dep: str | None = None) -> Diagnosis:
                   last_change=ev["change"], citations=cites, patch=patch,
                   timings={"collect_s": ev["collect_s"], "classify_s": round(classify_s, 2), "total_s": round(time.time() - t0, 2)})
     audit.write("agent", "diagnosis", diagnosis=d.id, deployment=dep, failure_type=d.failure_type, confidence=d.confidence,
-                unsure=d.unsure, reason=unsure_reason, error_line=error_line, citations=[c["id"] for c in cites],
+                unsure=d.unsure, reason=unsure_reason, error_line=error_line,
+                ranked=[[k, v] for k, v in d.ranked], model=_decide_model(sie), rules_guess=guess, entities=ents,
+                last_change=ev["change"],
+                citations=[{"id": c["id"], "title": c.get("title"), "score": c.get("score"), "match": c.get("match")}
+                           for c in cites],
                 patch=patch.describe() if patch else None, timings=d.timings)
     return d

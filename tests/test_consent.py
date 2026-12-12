@@ -15,7 +15,7 @@ PATCH = Patch("set_env", "orders", {"name": "CACHE_WARM_MB", "value": "16"}, why
 def applied(monkeypatch):
     calls = []
     monkeypatch.setattr(tools, "apply_patch", lambda patch, token: calls.append((patch, token)) or {"ok": True})
-    monkeypatch.setattr(tools, "verify", lambda dep: {"healthy": True, "checks": {}, "slo": {}, "problems": []})
+    monkeypatch.setattr(tools, "verify", lambda dep, **kw: {"healthy": True, "checks": {}, "slo": {}, "problems": []})
     return calls
 
 

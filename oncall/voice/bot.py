@@ -27,7 +27,7 @@ from pipecat.transports.base_transport import TransportParams
 
 from ..planner import resolve_planner
 
-from .. import audit
+from .. import audit, incident
 from ..alerts import firing
 from ..config import RUNS, policy
 from ..sie import Sie
@@ -49,6 +49,37 @@ Rules:
 5. After apply_fix, say what the checks showed (rollout, pods ready, restarts, SLO). If not healthy, say so.
 6. You only have the tools given. You cannot run writes any other way.
 7. Everything you write is spoken aloud. Never say tool names, JSON, code, markdown or asterisks."""
+
+
+def transport_name(runner_args) -> str:
+    """'twilio' for a Twilio media-stream websocket, 'webrtc' for the browser client."""
+    from pipecat.runner.types import WebSocketRunnerArguments
+    return "twilio" if isinstance(runner_args, WebSocketRunnerArguments) else "webrtc"
+
+
+def record_call_started(transport: str, alert: dict | None, t: float | None = None) -> float:
+    """Write `call_started` (the open incident id is added by audit.write) and return the start time."""
+    t = time.time() if t is None else t
+    audit.write("agent", "call_started", transport=transport, alert=alert)
+    return t
+
+
+def record_call_ended(started: float | None, transcript_file: str, t: float | None = None) -> dict:
+    """Write `call_ended` with the call length in seconds (0 if the call never connected)."""
+    t = time.time() if t is None else t
+    duration = round(max(0.0, t - started), 3) if started is not None else 0.0
+    return audit.write("agent", "call_ended", duration_s=duration, transcript_file=transcript_file)
+
+
+def record_turn(session: Session, role: str, text: str, t: float, note=None) -> dict | None:
+    """One finished call turn: call-log note, session transcript (apply_fix reads it), and a `transcript_turn`
+    event with the exact text. Empty turns are skipped."""
+    if not text:
+        return None
+    if note is not None:
+        note(role, text)
+    session.transcript.append((role, text, t))
+    return audit.write(role, "transcript_turn", speaker=role, text=text, t_end=t)
 
 
 def _schemas() -> ToolsSchema:
@@ -107,6 +138,8 @@ async def bot(runner_args: RunnerArguments):
         llm.register_function(name, handler, cancel_on_interruption=False)
 
     alert = firing(for_s=0)
+    if alert and incident.current() is None:
+        alert["incident"] = incident.open_incident(alert)
     opening = f"ALERT: {alert['why']}" if alert else "No alert right now, the engineer called in."
     context = LLMContext(messages=[{"role": "user", "content": f"[system event] {opening}. Greet the engineer and start."}],
                          tools=_schemas())
@@ -114,25 +147,25 @@ async def bot(runner_args: RunnerArguments):
 
     @agg.user().event_handler("on_user_turn_stopped")
     async def _u(aggregator, strategy, message):
-        if message.content:
-            note("engineer", message.content); session.transcript.append(("engineer", message.content, time.time()))
+        record_turn(session, "engineer", message.content, time.time(), note)
 
     @agg.assistant().event_handler("on_assistant_turn_stopped")
     async def _a(aggregator, message):
-        if message.content:
-            note("agent", message.content); session.transcript.append(("agent", message.content, time.time()))
+        record_turn(session, "agent", message.content, time.time(), note)
 
     pipeline = Pipeline([transport.input(), stt, agg.user(), llm, tts, transport.output(), agg.assistant()])
     task = PipelineTask(pipeline, params=PipelineParams(enable_metrics=True))
+    kind = transport_name(runner_args)
+    call_state = {"started": None}
 
     @transport.event_handler("on_client_connected")
     async def _connected(t, client):
-        audit.write("agent", "call_started", alert=alert)
+        call_state["started"] = record_call_started(kind, alert)   # incident opened above, so it carries the id
         await task.queue_frames([LLMRunFrame()])
 
     @transport.event_handler("on_client_disconnected")
     async def _gone(t, client):
-        audit.write("agent", "call_ended", transcript_file=str(call_log))
+        record_call_ended(call_state["started"], str(call_log))
         await task.cancel()
 
     await PipelineRunner(handle_sigint=runner_args.handle_sigint).run(task)

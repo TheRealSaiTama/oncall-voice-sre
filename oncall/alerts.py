@@ -3,7 +3,7 @@ waiting in a known bad state, or restarting. Fires once per incident and returns
 from __future__ import annotations
 
 import time
-from . import audit
+from . import incident
 from .kube import pods, replica_drift, unhealthy
 
 BAD_WAITING = {"CrashLoopBackOff", "ImagePullBackOff", "ErrImagePull", "CreateContainerConfigError", "InvalidImageName"}
@@ -41,7 +41,7 @@ def wait_for_alert(timeout_s: int = 180, poll_s: float = 3.0) -> dict | None:
     while time.time() - t0 < timeout_s:
         a = firing()
         if a:
-            audit.write("alertmanager", "alert_fired", **a)
+            a["incident"] = incident.open_incident(a)
             return a
         time.sleep(poll_s)
     return None

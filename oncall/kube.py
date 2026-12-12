@@ -258,18 +258,28 @@ def apply_patch(patch: Patch, approval: dict) -> dict:
         mi = int(str(patch.params["limit"]).rstrip("Mi"))
         if mi > policy()["actions"]["max_memory_limit_mi"]:
             raise Blocked(f"memory limit {mi}Mi is above the policy cap")
-    results = []
-    for args in patch.commands():
-        dry_code, dry_out = kubectl([*args, "--dry-run=server"]) if args[2:3] != ["rollout"] else (0, "skipped")
+    proposal, patch_hash = approval.get("id"), approval.get("patch_hash")
+    cmds = patch.commands()
+    # Server dry run every command before changing anything. `rollout` subcommands have no dry run.
+    checkable = [a for a in cmds if a[2:3] != ["rollout"]]
+    for args in checkable:
+        dry_code, dry_out = kubectl([*args, "--dry-run=server"])
         if dry_code != 0:
-            audit.write("agent", "apply_dry_run_failed", patch=patch.key(), args=args, out=dry_out[:400])
+            audit.write("agent", "dry_run", proposal=proposal, passed=False, error=dry_out.strip()[:400],
+                        patch=patch.key(), args=args)
             raise Blocked(f"server dry run failed: {dry_out[:200]}")
+    audit.write("agent", "dry_run", proposal=proposal, passed=True, patch=patch.key(),
+                **({} if checkable else {"skipped": True}))
+    results = []
+    for args in cmds:
         code, out = kubectl(args)
         results.append({"args": args, "code": code, "out": out.strip()[:300]})
         if code != 0:
             break
-    rec = audit.write("agent", "apply", patch=patch.key(), approval=approval.get("id"), results=results)
-    return {"ok": all(r["code"] == 0 for r in results), "results": results, "audit_id": rec["id"]}
+    ok = bool(results) and all(r["code"] == 0 for r in results)
+    rec = audit.write("agent", "apply", patch=patch.key(), approval=proposal, proposal=proposal,
+                      patch_hash=patch_hash, ok=ok, results=results)
+    return {"ok": ok, "results": results, "audit_id": rec["id"]}
 
 
 def read_command(text: str) -> str:

@@ -7,7 +7,7 @@ from pathlib import Path
 from . import audit
 from .config import RUNS
 
-KEEP = {"inject", "alert_fired", "call_started", "diagnosis", "proposed", "approval_answer", "request_refused", "blocked",
+KEEP = {"inject", "alert_fired", "call_started", "diagnosis", "proposal", "proposed", "approval_answer", "request_refused", "blocked",
         "apply", "verify", "call_ended"}
 
 

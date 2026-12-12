@@ -7,7 +7,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from . import approvals, audit, corpus
+from . import approvals, audit, corpus, incident
 from .kube import Blocked, apply_patch, last_change, read_command, unhealthy
 from .policy import check_request
 from .triage import Diagnosis, investigate
@@ -65,6 +65,8 @@ def t_investigate(s: Session, deployment: str | None = None) -> dict:
     d = investigate(s.sie, deployment or None)
     s.diagnosis = d
     s.proposal = approvals.propose(d.patch, d.id) if d.patch else None
+    if d.unsure and s.proposal is None:
+        incident.close("abstained", diagnosis=d.id, reason=d.unsure_reason)
     return {"summary": d.spoken(), "diagnosis_id": d.id, "failure_type": d.failure_type, "confidence": d.confidence,
             "unsure": d.unsure, "unsure_reason": d.unsure_reason, "error_line": d.error_line,
             "memory_limit": d.facts.get("memory_limit"), "image": d.facts.get("image"),
@@ -94,7 +96,10 @@ def t_engineer_request(s: Session, utterance: str) -> dict:
     if s.proposal and s.proposal.get("status") == "pending":
         verdict = approvals.interpret(utterance)
         out["answer_to_pending_fix"] = verdict
-        if s.voice and s.diagnosis and s.diagnosis.patch and _spoken_consent(s)[0] is None:
+        if approvals.consent(s.proposal) == "declined":
+            out["next"] = (f"They already declined proposal {s.proposal['id']}; it will not be applied. "
+                           "Call investigate to propose again if they want a fix.")
+        elif s.voice and s.diagnosis and s.diagnosis.patch and _spoken_consent(s)[0] is None:
             out["next"] = ("You have not read the proposed fix out loud yet, so this is not a yes to it. Read the fix, "
                            "ask 'apply karun?', and wait for their answer.")
         elif verdict == "yes":
@@ -109,6 +114,14 @@ def t_apply_fix(s: Session, proposal_id: str, engineer_words: str) -> dict:
     """Apply the proposed fix ONLY after reading it out and hearing an explicit yes. Pass the engineer's exact words."""
     if not s.proposal or s.proposal["id"] != proposal_id or not s.diagnosis or not s.diagnosis.patch:
         return {"applied": False, "reason": "no such pending proposal"}
+    approvals.expire_if_due(s.proposal)
+    state = approvals.consent(s.proposal)
+    if state == "declined":
+        return {"applied": False, "reason": f"the engineer declined proposal {proposal_id}. Do not apply it. "
+                "If they want a fix later, call investigate to propose again."}
+    if state == "expired":
+        return {"applied": False, "reason": f"proposal {proposal_id} expired: no explicit yes within 10 minutes. "
+                "Call investigate to propose again."}
     if s.proposal.get("status") != "pending":
         return {"applied": False, "reason": f"proposal {proposal_id} is already {s.proposal.get('status')}"}
     words = engineer_words
@@ -117,21 +130,31 @@ def t_apply_fix(s: Session, proposal_id: str, engineer_words: str) -> dict:
         if heard is None:
             audit.write("agent", "blocked", reason="apply before spoken consent", proposal=proposal_id,
                         planner_words=engineer_words, why=why)
+            approvals.set_consent(s.proposal, "blocked", words=engineer_words, reason=why)
             return {"applied": False, "reason": why}
         words = heard       # what the engineer actually said, not what the planner passed in
         audit.write("agent", "consent_from_transcript", proposal=proposal_id, heard=heard, planner_words=engineer_words)
     ans = approvals.approve_by_voice(s.proposal, words)
     if not ans["approved"]:
+        if ans.get("state") == "declined":
+            incident.close("declined", proposal=proposal_id, words=words)   # only reached on the move to declined
+            return {"applied": False, "reason": f"the engineer said no ('{words}'). Do not apply. Proposal "
+                    f"{proposal_id} is declined; call investigate to propose again if they want a fix."}
+        if ans.get("state") == "expired":
+            return {"applied": False, "reason": f"proposal {proposal_id} expired: no explicit yes within 10 minutes. "
+                    "Call investigate to propose again."}
         return {"applied": False, "reason": f"approval was '{ans['verdict']}', not an explicit yes. Ask again clearly."}
     try:
         res = apply_patch(s.diagnosis.patch, ans["token"])
     except Blocked as e:
         return {"applied": False, "reason": str(e)}
     target = "orders" if s.diagnosis.failure_type == "dependency_down" else s.diagnosis.patch.deployment
-    v = verify(target)
+    v = verify(target, proposal=proposal_id)
     if s.diagnosis.patch.deployment != target:
-        v2 = verify(s.diagnosis.patch.deployment); v["dependency"] = v2["checks"]
+        v2 = verify(s.diagnosis.patch.deployment, proposal=proposal_id); v["dependency"] = v2["checks"]
     s.proposal["status"] = "applied"
+    if res["ok"] and v["healthy"]:         # an unhealthy verify leaves the incident open
+        incident.close("recovered", proposal=proposal_id, deployment=target)
     return {"applied": res["ok"], "verified_healthy": v["healthy"], "checks": v["checks"], "slo": v["slo"],
             "problems": v["problems"]}
 
@@ -169,6 +192,8 @@ NEEDS_SIE = {"investigate", "search_runbooks", "engineer_request"}
 
 def call(s: Session, name: str, args: dict) -> dict:
     audit.write("agent", "tool_call", tool=name, args=args)
+    if s.proposal:
+        approvals.expire_if_due(s.proposal)      # any tool touching an incident past expiry records the expiry once
     if s.sie is None and name in NEEDS_SIE:
         import os
         from .sie import Sie

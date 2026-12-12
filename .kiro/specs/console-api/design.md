@@ -198,6 +198,7 @@ stateDiagram-v2
   blocked --> declined: negation
   awaiting --> expired: now > expires
   unclear --> expired: now > expires
+  blocked --> expired: now > expires
   approved --> [*]: apply
   declined --> [*]
   expired --> [*]

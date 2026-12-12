@@ -124,7 +124,7 @@ Out of scope:
 1. WHEN a Proposal is created, THE Agent SHALL set its Consent_State to `awaiting` and write a `consent_changed` Event.
 2. WHEN the engineer's answer to a Proposal is interpreted, THE Agent SHALL write a `consent_changed` Event with Consent_State `approved` for an explicit yes, `declined` for a negation, or `unclear` otherwise, including the words the decision was based on.
 3. IF an apply is attempted on a voice call before a Read_Out of the Proposal, or before the engineer answered after the Read_Out, THEN THE Agent SHALL refuse the apply and write a `consent_changed` Event with Consent_State `blocked` and the reason.
-4. WHEN a Proposal's expiry time passes while its Consent_State is `awaiting` or `unclear`, THE Agent SHALL set its Consent_State to `expired` and write a `consent_changed` Event.
+4. WHEN a Proposal's expiry time passes while its Consent_State is `awaiting`, `unclear` or `blocked`, THE Agent SHALL set its Consent_State to `expired` and write a `consent_changed` Event. A `blocked` Proposal is still waiting for a yes, so a refused early apply does not keep it alive past its expiry.
 5. IF an apply is attempted on a Proposal whose Consent_State is `expired` or `declined`, THEN THE Agent SHALL refuse the apply.
 6. WHEN the Console requests the open Incident, THE Console_API SHALL return the current Consent_State of each Proposal and the seconds remaining until its expiry.
 

@@ -7,13 +7,40 @@ Usage:
 """
 from __future__ import annotations
 
-import argparse, io, json, os, wave
+import argparse, io, json, os, tempfile, time, wave
+from typing import TYPE_CHECKING
 
-from .config import policy
+from .config import RUNS, policy
 from .kube import deploy_shop, kubectl
-from .sie import Sie
 from .triage import investigate
 from .verify import verify
+
+if TYPE_CHECKING:                       # sie_sdk is heavy; import it only where a live client is built
+    from .sie import Sie
+
+DOCTOR_FILE = RUNS / "doctor.json"      # read by the console snapshot; tests redirect it in conftest.py
+_KEYS = ("SIE_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "SARVAM_API_KEY")
+
+
+def _write_doctor(result: dict) -> None:
+    """Write the doctor result atomically. Any key value that leaked into an error or preview is masked."""
+    text = json.dumps(result, indent=2, default=str)
+    for k in _KEYS:
+        v = os.environ.get(k) or ""
+        if len(v) >= 8:
+            text = text.replace(json.dumps(v)[1:-1], "***")
+    DOCTOR_FILE.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=DOCTOR_FILE.parent, prefix=".doctor-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, DOCTOR_FILE)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def _silent_wav(seconds: float = 0.5, sample_rate: int = 16000) -> bytes:
@@ -27,8 +54,15 @@ def _silent_wav(seconds: float = 0.5, sample_rate: int = 16000) -> bytes:
 
 
 def run_doctor(sie: Sie | None = None) -> dict:
-    env_status = {k: ("SET" if os.environ.get(k) else "MISSING")
-                  for k in ("SIE_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "SARVAM_API_KEY")}
+    """Probe env keys, the cluster and one call per model, and save the result to DOCTOR_FILE."""
+    result = _probe(sie)
+    _write_doctor(result)
+    return result
+
+
+def _probe(sie: Sie | None) -> dict:
+    probed_at = int(time.time())
+    env_status = {k: ("SET" if os.environ.get(k) else "MISSING") for k in _KEYS}
     try:
         k_code, k_out = kubectl(["cluster-info"], timeout=10)
         cluster_ok = k_code == 0
@@ -37,11 +71,14 @@ def run_doctor(sie: Sie | None = None) -> dict:
 
     models_out: dict[str, dict] = {}
     if not os.environ.get("SIE_API_KEY") and not os.environ.get("SIE_BASE_URL") and sie is None:
-        return {"env": env_status, "cluster_ok": cluster_ok,
+        return {"probed_at": probed_at, "env": env_status, "cluster_ok": cluster_ok,
                 "cluster_msg": k_out.strip()[:200], "models": models_out,
                 "error": "SIE_API_KEY not set in environment or .env"}
 
-    client = sie or Sie()
+    if sie is None:
+        from .sie import Sie
+        sie = Sie()
+    client = sie
     probes = [
         ("classify", lambda: client.classify(
             "OOMKilled exit code 137 on container orders (memory limit 128Mi)",
@@ -79,10 +116,12 @@ def run_doctor(sie: Sie | None = None) -> dict:
 
     for task, fn in probes:
         before = len(client.log)
+        t = int(time.time())
         try:
             res = fn()
             rec = client.log[-1] if len(client.log) > before else {}
             models_out[task] = {
+                "probed_at": t,
                 "ok": True,
                 "model": rec.get("model"),
                 "ms": rec.get("ms"),
@@ -92,13 +131,15 @@ def run_doctor(sie: Sie | None = None) -> dict:
         except Exception as e:
             rec = client.log[-1] if len(client.log) > before else {}
             models_out[task] = {
+                "probed_at": t,
                 "ok": False,
                 "model": rec.get("model") or policy()["models"].get(task, {}).get("primary"),
                 "ms": rec.get("ms"),
                 "error": str(e)[:200],
             }
 
-    return {"env": env_status, "cluster_ok": cluster_ok, "models": models_out, "summary": client.summary()}
+    return {"probed_at": probed_at, "env": env_status, "cluster_ok": cluster_ok,
+            "models": models_out, "summary": client.summary()}
 
 
 def main() -> None:
@@ -118,6 +159,7 @@ def main() -> None:
         deploy_shop()
         print(json.dumps({"deployed": True}))
     elif args.cmd == "investigate":
+        from .sie import Sie
         d = investigate(Sie(), args.deployment)
         print(json.dumps(d.to_dict(), indent=2, default=str))
     elif args.cmd == "verify":

@@ -10,6 +10,7 @@ from . import audit
 from .config import RUNS
 
 QUEUE = RUNS / "approvals.jsonl"
+TTL_S = 600          # a proposal and its approval token both lapse after 10 minutes
 
 YES = re.compile(r"\b(haan|haa|han|ha+n ji|yes|yep|ok(ay)?|theek hai|thik hai|kar do|karo|apply|approve[d]?|go ahead|chalo|done|confirm(ed)?)\b", re.I)
 NO = re.compile(r"\b(nahi|nahin|nai|mat|ruko|ruk|wait|no|cancel|stop|abhi nahi|hold|don'?t|band karo)\b", re.I)
@@ -34,12 +35,16 @@ def _h(patch) -> str:
 
 def propose(patch, diagnosis_id: str | None = None) -> dict:
     QUEUE.parent.mkdir(parents=True, exist_ok=True)
+    created = time.time()
     rec = {"id": "P" + uuid.uuid4().hex[:5].upper(), "patch_hash": _h(patch), "patch": json.loads(patch.key()),
            "text": patch.describe(), "why": patch.why, "diagnosis": diagnosis_id, "status": "pending",
-           "created": time.time()}
+           "created": created, "expires": created + TTL_S}
     with QUEUE.open("a") as f:
         f.write(json.dumps(rec) + "\n")
-    audit.write("agent", "proposed", proposal=rec["id"], text=rec["text"], why=patch.why)
+    # Was "proposed" before the console API; readers accept both names for old logs.
+    audit.write("agent", "proposal", proposal=rec["id"], kind=patch.kind, text=rec["text"], why=patch.why,
+                patch_hash=rec["patch_hash"], created=created, expires=rec["expires"])
+    audit.write("agent", "consent_changed", proposal=rec["id"], state="awaiting")
     return rec
 
 
@@ -53,14 +58,48 @@ def interpret(utterance: str) -> str:
     return "unclear"
 
 
+FINAL = ("declined", "expired")           # no answer moves a proposal out of these; the agent must propose again
+EXPIRABLE = ("awaiting", "unclear", "blocked")
+
+
+def consent(proposal: dict) -> str:
+    """The proposal's Consent_State. Proposals made before consent tracking count as awaiting."""
+    return proposal.get("consent", "awaiting")
+
+
+def set_consent(proposal: dict, state: str, words: str | None = None, reason: str | None = None) -> None:
+    proposal["consent"] = state
+    extra = {k: v for k, v in (("words", words), ("reason", reason)) if v is not None}
+    audit.write("agent", "consent_changed", proposal=proposal["id"], state=state, **extra)
+
+
+def expire_if_due(proposal: dict, now: float | None = None) -> bool:
+    """Mark a proposal expired once its expiry has passed without a yes. Writes consent_changed only on the
+    transition, so it is safe to call on every tool call. Blocked counts as still waiting: a refused early apply
+    must not keep a stale fix alive past its 10 minutes."""
+    exp = proposal.get("expires")
+    if exp is None or proposal.get("status") != "pending" or consent(proposal) not in EXPIRABLE:
+        return False
+    if (time.time() if now is None else now) <= exp:
+        return False
+    proposal["status"] = "expired"
+    set_consent(proposal, "expired", reason="no explicit yes within 10 minutes")
+    return True
+
+
 def approve_by_voice(proposal: dict, utterance: str, who: str = "on-call") -> dict:
+    expire_if_due(proposal)
     v = interpret(utterance)
     audit.write(who, "approval_answer", proposal=proposal["id"], utterance=utterance, verdict=v)
+    if consent(proposal) in FINAL:            # a declined or expired proposal stays that way, even after a yes
+        return {"approved": False, "verdict": v, "state": consent(proposal)}
+    state = {"yes": "approved", "no": "declined"}.get(v, "unclear")
+    set_consent(proposal, state, words=utterance)
     if v != "yes":
-        return {"approved": False, "verdict": v}
+        return {"approved": False, "verdict": v, "state": state}
     token = {"id": proposal["id"], "patch_hash": proposal["patch_hash"], "who": who, "utterance": utterance,
              "at": time.time()}
-    return {"approved": True, "verdict": v, "token": token}
+    return {"approved": True, "verdict": v, "state": state, "token": token}
 
 
 def check_token(token: dict, patch) -> None:
@@ -68,5 +107,5 @@ def check_token(token: dict, patch) -> None:
     if not token or token.get("patch_hash") != _h(patch):
         audit.write("agent", "blocked", reason="apply without a matching approval", patch=patch.key())
         raise KBlocked("no approval for this exact patch")
-    if time.time() - token.get("at", 0) > 600:
+    if time.time() - token.get("at", 0) > TTL_S:
         raise KBlocked("approval older than 10 minutes, ask again")

@@ -1,0 +1,244 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `oncall/incident.py` with `open_incident`, `current` and `close`, and make `audit.write` add `incident` while one is open": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079006525
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079048789
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079279025
+      }
+    ],
+    "1.3 Add `hypothesis` to the `dev` extra in `pyproject.toml`": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079006707
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079055329
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079278339
+      }
+    ],
+    "2.1 Emit `investigation_step` events around each step of `triage.investigate`, and extend the `diagnosis` event with ranked types, model id, rules guess, entities, last change and cited scores": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079006917
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079304736
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079559998
+      }
+    ],
+    "2.3 Write the `proposal` event with `patch_hash`, `created` and `expires = created + 600`, plus `consent_changed awaiting`": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079006988
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079310020
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079560994
+      }
+    ],
+    "2.5 Write `consent_changed` (approved, declined, unclear, blocked, expired) from `approvals` and `tools.t_apply_fix`, and refuse apply for `expired` or `declined` proposals": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007052
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079587758
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079831493
+      }
+    ],
+    "2.7 Emit `dry_run` from `kube.apply_patch`, add `proposal`, `patch_hash` and `ok` to `apply`, and emit `verify_progress` plus the proposal id from `verify.verify`": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007132
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079839013
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797080142166
+      }
+    ],
+    "2.8 Emit `call_started`, `transcript_turn` and `call_ended` from `voice/bot.py`": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007221
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079315660
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079562502
+      }
+    ],
+    "2.10 Make `oncall.cli doctor` write its result to `runs/doctor.json`": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007272
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079325673
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079562824
+      }
+    ],
+    "3. Checkpoint: backend events": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007339
+      },
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797080167289
+      }
+    ],
+    "4.1 Create `oncall/console/events.py` with `EventLog` (line-number ids, partial-line safe tailing, skipped-line counter)": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007408
+      }
+    ],
+    "4.3 Create `oncall/console/reducer.py` with `reduce(events, now)` and `open_incident(views)`, using the stage table in the design": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007471
+      }
+    ],
+    "5.1 Create `oncall/console/snapshot.py`: services with health, keys as SET/MISSING, doctor models, newest eval per mode, up to 10 recent incidents, and `cluster_ok: false` with empty services when kubectl fails": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007531
+      }
+    ],
+    "6.1 Create `oncall/console_api.py` (`python -m oncall.console_api`): `ThreadingHTTPServer` on `127.0.0.1:8770`, the GET routes from the design, a JSON error for every other method or path, the CORS allowlist, and a `redact()` pass on every response": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007599
+      }
+    ],
+    "6.2 Add the SSE hub on `GET /api/events`: `Last-Event-ID` and `?since=` resume, the open incident's events on a fresh connect, a keep-alive after 15 s idle, and a 200 ms tail poll": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007666
+      }
+    ],
+    "6.3 Add the chaos routes, gated by `ONCALL_CONSOLE_CHAOS=1`, refusing during an open incident and for unknown faults or services, audited with actor `console`": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007731
+      }
+    ],
+    "7. Checkpoint: API": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007792
+      }
+    ],
+    "8.1 Create `frontend/src/lib/live/console-api.ts` (typed client and `EventSource` wrapper with 1 s to 10 s backoff) and `reduce.ts` (TypeScript port of the stage rules)": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007883
+      }
+    ],
+    "8.2 Create `frontend/src/lib/live/mappers.ts` that builds the existing S01 to S04 presentation states from the snapshot and incident view, using model labels from the data": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079007951
+      }
+    ],
+    "8.4 Create `frontend/src/lib/live/live-provider.tsx` and switch `page.tsx` to it: live mode when `NEXT_PUBLIC_CONSOLE_API_URL` is set, an offline banner when unreachable, and the local providers otherwise": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079008005
+      }
+    ],
+    "9. Final checkpoint: end to end": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079008060
+      }
+    ],
+    "1. Add incident identity to the audit log": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797079279138
+      }
+    ],
+    "2. Emit the missing agent events": [
+      {
+        "executionId": "e0a0c358-5751-456d-8fbc-cbbdcd4343e1",
+        "chatSessionId": "sess_ba213638-3756-4ea0-9847-a8fe9d664747",
+        "timestamp": 1797080143266
+      }
+    ]
+  }
+}
