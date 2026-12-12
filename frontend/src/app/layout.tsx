@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./screens.css";
+import "./animations.css";
 
-const sans = Bricolage_Grotesque({
+const sans = Inter({
   variable: "--font-ui",
   subsets: ["latin"],
 });
 
-const mono = JetBrains_Mono({
+const mono = Geist_Mono({
   variable: "--font-code",
   subsets: ["latin"],
 });

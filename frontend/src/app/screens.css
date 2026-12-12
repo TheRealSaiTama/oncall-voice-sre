@@ -1,5 +1,5 @@
 .evidence-drawer__close:hover {
-  border-color: rgb(255 95 95 / 60%);
+  border-color: var(--red);
   color: var(--red);
 }
 .evidence-drawer__body {
@@ -13,7 +13,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px;
-  border: 1px solid rgb(60 207 126 / 32%);
+  border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--green-bg);
 }
@@ -27,10 +27,10 @@
 .evidence-drawer__section h3 {
   margin: 0 0 10px;
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .evidence-drawer__facts {
   display: grid;
@@ -115,11 +115,11 @@
 
 /* S04 consent gate */
 .consent-voice-call-panel .voice-orb {
-  background: rgb(61 220 151 / 8%);
+  background: var(--green-bg);
   box-shadow: none;
 }
 .consent-voice-call-panel .voice-orb-ring {
-  border-color: rgb(60 207 126 / 25%);
+  border-color: var(--green);
 }
 .consent-voice-call-panel .voice-orb-state {
   color: var(--green);
@@ -131,9 +131,9 @@
   display: inline-flex;
   margin: 0 0 11px 35px;
   padding: 5px 9px;
-  border: 1px solid rgb(255 95 95 / 42%);
+  border: 1px solid var(--red);
   border-radius: 6px;
-  background: rgb(255 95 95 / 12%);
+  background: transparent;
   color: var(--red);
   font-size: 11px;
 }
@@ -153,9 +153,9 @@
   border-left: 3px solid var(--blue);
 }
 .consent-card--proposal {
-  border-color: rgb(242 201 76 / 54%);
+  border-color: var(--amber);
   border-left: 3px solid var(--amber);
-  background: rgb(255 181 71 / 8%);
+  background: var(--amber-bg);
   box-shadow: none;
 }
 .consent-card__value-row,
@@ -227,9 +227,9 @@
 .blocked-request-card {
   margin-top: 10px;
   padding: 9px 13px;
-  border: 1px solid rgb(255 95 95 / 48%);
+  border: 1px solid var(--red);
   border-radius: 6px;
-  background: rgb(255 95 95 / 10%);
+  background: var(--panel-raised);
   color: var(--text);
   font-size: 11.5px;
 }
@@ -252,12 +252,12 @@
 
 /* S05 applying and verification */
 .verifying-clock {
-  border-color: rgb(242 201 76 / 35%);
+  border-color: var(--line);
   background: var(--amber-bg);
   color: var(--amber);
 }
 .investigating-service-card--amber {
-  border-color: rgb(242 201 76 / 60%);
+  border-color: var(--amber);
 }
 .investigating-service-card--amber h3,
 .investigating-service-card--amber .investigating-service-detail {
@@ -304,11 +304,11 @@
   font-size: 11px;
 }
 .verifying-voice-call-panel .voice-orb {
-  background: rgb(157 180 255 / 8%);
+  background: var(--blue-bg);
   box-shadow: none;
 }
 .verifying-voice-call-panel .voice-orb-ring {
-  border-color: rgb(76 141 255 / 25%);
+  border-color: var(--blue);
 }
 .verifying-voice-call-panel .voice-orb-state {
   color: var(--blue);
@@ -320,14 +320,14 @@
   display: inline-flex;
   margin: 0 0 11px 35px;
   padding: 5px 9px;
-  border: 1px solid rgb(242 201 76 / 40%);
+  border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--amber-bg);
   color: var(--amber);
   font-size: 11px;
 }
 .verification-tool--complete {
-  border-color: rgb(60 207 126 / 40%);
+  border-color: var(--line);
   background: var(--green-bg);
   color: var(--green);
 }
@@ -347,10 +347,10 @@
 .verification-card h3 {
   margin: 0;
   color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .verification-card__heading {
   display: flex;
@@ -360,8 +360,8 @@
 }
 .verification-card--consent {
   border-left: 3px solid var(--green);
-  border-color: rgb(60 207 126 / 50%);
-  background: rgb(61 220 151 / 8%);
+  border-color: var(--green);
+  background: var(--green-bg);
 }
 .verification-card--consent p {
   margin: 7px 0 0;
@@ -496,10 +496,10 @@
 }
 .verification-metrics dt {
   color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .verification-metrics dd {
   margin: 5px 0 0;
@@ -570,7 +570,7 @@
 
 /* S06 resolved incident report */
 .report-clock {
-  border-color: rgb(60 207 126 / 35%);
+  border-color: var(--line);
   background: var(--green-bg);
   color: var(--green);
 }
@@ -587,8 +587,8 @@
   justify-content: space-between;
   gap: 18px;
   padding: 18px 22px;
-  border: 1px solid rgb(60 207 126 / 35%);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--panel);
 }
 .report-banner__meta,
@@ -607,8 +607,8 @@
   max-width: 940px;
   margin: 8px 0 0;
   font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.3px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.2;
 }
 .report-actions {
@@ -628,15 +628,15 @@
   min-width: 0;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--panel);
 }
 .report-metric dt {
   color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .report-metric dd {
   margin: 4px 0 0;
@@ -736,7 +736,7 @@
 .report-summary-source {
   margin-left: auto;
   padding: 4px 9px;
-  border: 1px solid rgb(242 201 76 / 35%);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--amber-bg);
   color: var(--amber);
@@ -775,9 +775,9 @@
 }
 .report-reference-tag {
   padding: 3px 7px;
-  border: 1px solid rgb(167 139 250 / 45%);
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgb(167 139 250 / 12%);
+  background: var(--blue-bg);
   color: var(--blue);
   font-size: 11px;
 }
@@ -840,16 +840,16 @@
 
 /* S07 unsure / abstain */
 .abstention-clock {
-  border-color: rgb(60 207 126 / 35%);
+  border-color: var(--line);
   background: var(--green-bg);
   color: var(--green);
 }
 .abstention-voice-call-panel .voice-orb {
-  background: rgb(157 180 255 / 8%);
+  background: var(--blue-bg);
   box-shadow: none;
 }
 .abstention-voice-call-panel .voice-orb-ring {
-  border-color: rgb(76 141 255 / 25%);
+  border-color: var(--blue);
 }
 .abstention-voice-call-panel .voice-orb-state {
   color: var(--blue);
@@ -862,7 +862,7 @@
   display: inline-flex;
   margin: 0 0 11px 35px;
   padding: 5px 9px;
-  border: 1px solid rgb(60 207 126 / 40%);
+  border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--green-bg);
   color: var(--green);
@@ -883,10 +883,10 @@
 .abstention-card h3 {
   margin: 0;
   color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .abstention-card__heading {
   display: flex;
@@ -895,9 +895,9 @@
   gap: 8px;
 }
 .abstention-card--agent {
-  border-color: rgb(242 201 76 / 54%);
+  border-color: var(--amber);
   border-left: 3px solid var(--amber);
-  background: rgb(255 181 71 / 8%);
+  background: var(--amber-bg);
   box-shadow: none;
 }
 .abstention-card__headline {
@@ -961,9 +961,9 @@
   color: var(--green) !important;
 }
 .abstention-card--locked {
-  border-color: rgb(255 95 95 / 48%);
+  border-color: var(--red);
   border-left: 3px solid var(--red);
-  background: rgb(255 95 95 / 10%);
+  background: var(--panel-raised);
 }
 .abstention-card--locked h3 {
   color: var(--red);
@@ -974,9 +974,9 @@
   font-size: 12px;
 }
 .abstention-card--checks {
-  border-color: rgb(76 141 255 / 45%);
+  border-color: var(--blue);
   border-left: 3px solid var(--blue);
-  background: rgb(157 180 255 / 8%);
+  background: var(--blue-bg);
 }
 .abstention-card--checks h3 {
   color: var(--blue);
@@ -1024,11 +1024,11 @@
 /* S08 recorded incident replay */
 :root {
   --violet: var(--blue);
-  --violet-bg: rgb(167 139 250 / 12%);
+  --violet-bg: rgb(59 130 246 / 10%);
 }
 .status-chip.violet {
-  border-color: rgb(167 139 250 / 45%);
-  background: var(--violet-bg);
+  border-color: var(--line);
+  background: transparent;
   color: var(--violet);
 }
 .status-chip.violet .status-dot {
@@ -1036,7 +1036,7 @@
   box-shadow: none;
 }
 .replay-clock {
-  border-color: rgb(167 139 250 / 45%);
+  border-color: var(--line);
   background: var(--violet-bg);
   color: var(--violet);
 }
@@ -1066,8 +1066,8 @@
   background: var(--panel-raised);
 }
 .recorded-run--selected {
-  border-color: var(--violet);
-  background: var(--violet-bg);
+  border-color: var(--line-strong);
+  background: var(--panel-raised);
 }
 .recorded-run__heading,
 .recorded-run__meta {
@@ -1101,7 +1101,7 @@
 }
 .replay-player-panel {
   padding: 16px 18px 12px;
-  border-color: rgb(167 139 250 / 45%);
+  border-color: var(--line);
 }
 .replay-player__header,
 .replay-preview-panel__header {
@@ -1134,7 +1134,7 @@
   flex: none;
 }
 .replay-speed-control--selected {
-  box-shadow: 0 0 0 2px rgb(167 139 250 / 25%);
+  box-shadow: none;
 }
 .replay-timeline {
   position: relative;
@@ -1243,10 +1243,10 @@
 .replay-workflow-rail h3 {
   margin: 0;
   color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .replay-preview-service {
   display: flex;
@@ -1259,10 +1259,10 @@
   border-radius: 6px;
 }
 .replay-preview-service--red {
-  border-color: rgb(255 95 95 / 60%);
+  border-color: var(--red);
 }
 .replay-preview-service--green {
-  border-color: rgb(60 207 126 / 40%);
+  border-color: var(--green);
 }
 .replay-preview-service strong {
   font-size: 12px;
@@ -1294,9 +1294,9 @@
   font-size: 11.5px;
 }
 .replay-preview-fix {
-  border-color: rgb(242 201 76 / 54%);
+  border-color: var(--amber);
   border-left: 3px solid var(--amber);
-  background: rgb(255 181 71 / 8%);
+  background: var(--amber-bg);
 }
 .replay-preview-fix p {
   margin: 8px 0 0;
@@ -1350,7 +1350,7 @@
   border-color: var(--blue);
   background: var(--blue);
   box-shadow: 0 0 0 4px var(--blue-bg);
-  color: white;
+  color: var(--text);
 }
 .replay-workflow-step__line {
   height: 2px;
@@ -1418,7 +1418,7 @@
   cursor: pointer;
 }
 .recorded-run:hover {
-  border-color: rgb(167 139 250 / 65%);
+  border-color: var(--line-strong);
 }
 .recorded-run:focus-visible {
   outline: 2px solid var(--violet);

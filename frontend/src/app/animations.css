@@ -1,0 +1,67 @@
+/* ===========================================================
+   Motion layer. Loaded after globals.css and screens.css.
+   Subtle, fast, standard-SaaS motion: staggered panel entrance,
+   hover feedback, a live pulse on status dots. Respects reduced motion.
+   =========================================================== */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes dot-pulse {
+  0%   { box-shadow: 0 0 0 0 currentColor; }
+  70%  { box-shadow: 0 0 0 5px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Entrance: top bar, then the left column, then detail panels */
+.topbar { animation: rise-in 0.35s ease-out both; }
+.recorded-runs-panel,
+.replay-player-panel,
+.replay-preview-panel,
+.replay-workflow-rail,
+[class$="-panel"],
+[class*="-card "],
+[class$="-card"] {
+  animation: rise-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.recorded-runs-panel { animation-delay: 0.05s; }
+.replay-player-panel { animation-delay: 0.1s; }
+.replay-preview-panel { animation-delay: 0.18s; }
+.replay-workflow-rail { animation-delay: 0.26s; }
+.recorded-runs-list > * { animation: rise-in 0.4s ease-out both; }
+.recorded-runs-list > *:nth-child(1) { animation-delay: 0.10s; }
+.recorded-runs-list > *:nth-child(2) { animation-delay: 0.14s; }
+.recorded-runs-list > *:nth-child(3) { animation-delay: 0.18s; }
+.recorded-runs-list > *:nth-child(4) { animation-delay: 0.22s; }
+.recorded-runs-list > *:nth-child(5) { animation-delay: 0.26s; }
+.recorded-runs-list > *:nth-child(6) { animation-delay: 0.30s; }
+.recorded-runs-list > *:nth-child(7) { animation-delay: 0.34s; }
+.recorded-runs-list > *:nth-child(n+8) { animation-delay: 0.38s; }
+
+/* Hover and press feedback on every interactive element */
+button,
+a,
+[role="button"],
+.recorded-runs-list > * {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease,
+    opacity 0.15s ease;
+}
+.recorded-runs-list > *:hover { border-color: var(--line-strong); background-color: var(--panel-raised); }
+button:hover:not(:disabled) { border-color: var(--line-strong); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:focus-visible,
+a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* Live indicator: soft pulse ring on status dots */
+.status-dot { color: inherit; animation: dot-pulse 2s ease-out infinite; }
+
+/* Smooth progress on the replay timeline */
+.replay-timeline__track * { transition: width 0.3s linear, left 0.3s linear, background-color 0.2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
